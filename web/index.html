@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lean-danish-law · Neuro-Symbolic Danish &amp; EU Legal Workbench</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">§</div>
+      <div>
+        <h1>lean-danish-law</h1>
+        <p class="subtitle">Pure-Kernel Lean 4 Proofs · EUR-Lex Citation Graph · Local Apple M5 MLX LoRA Copilot</p>
+      </div>
+    </div>
+    <div class="header-metrics" id="headerMetrics">
+      <span class="pill pill-emerald">Loading corpus…</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="chat">
+      <span class="tab-icon">✦</span> Ask Legal Copilot <span class="tab-badge">MLX LoRA</span>
+    </button>
+    <button class="tab" data-tab="graph">
+      <span class="tab-icon">◈</span> EUR-Lex &amp; Citation Graph
+    </button>
+    <button class="tab" data-tab="blueprint">
+      <span class="tab-icon">⊢</span> Proven Lean 4 Blueprint
+    </button>
+    <button class="tab" data-tab="thesis">
+      <span class="tab-icon">⚖</span> Tax "What-If" Lab
+    </button>
+    <button class="tab" data-tab="search">
+      <span class="tab-icon">⌕</span> Corpus &amp; EUR-Lex Explorer
+    </button>
+  </nav>
+
+  <main class="workspace">
+    <!-- TAB 1: NEURO-SYMBOLIC LEGAL COPILOT CHAT -->
+    <section id="tab-chat" class="panel active">
+      <div class="chat-layout">
+        <aside class="chat-sidebar">
+          <div class="card">
+            <h3>Model &amp; Verifier Stack</h3>
+            <div id="llmMeta" class="kv-list">
+              <div class="kv"><span>Base Model</span><code>Qwen2.5-3B-4bit</code></div>
+              <div class="kv"><span>Adapter</span><code>danish-law-lora</code></div>
+              <div class="kv"><span>Tool Accuracy</span><strong class="txt-emerald">100.0% (base 49%)</strong></div>
+              <div class="kv"><span>Arg Accuracy</span><strong class="txt-emerald">99.0% (base 47%)</strong></div>
+              <div class="kv"><span>Oracle</span><code>Lean 4 + SQLite FTS5</code></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Try a "What-If" or Legal Query</h3>
+            <div class="prompt-chips">
+              <button class="chip" data-prompt="Hvad hvis vi sænker selskabsskatten til 10% for grønne industrivirksomheder i Nordjylland ved bekendtgørelse uden lov (inkl. store koncerner over 750 mio. EUR)? Hvilke love støder det imod?">
+                🇩🇰 10% selskabsskat i Nordjylland ved bekendtgørelse?
+              </button>
+              <button class="chip" data-prompt="What breaks across Danish legislation if Folketinget repeals § 19 of Forvaltningsloven (`lta:2014:433`)?">
+                💥 Repeal blast radius: Forvaltningsloven § 19
+              </button>
+              <button class="chip" data-prompt="Findes der ombudsmandsudtalelser eller administrative afgørelser om § 19 i Forvaltningsloven (`lta:2014:433`)?">
+                ⚖️ Ombudsman &amp; Admin rulings on § 19
+              </button>
+              <button class="chip" data-prompt="What does Artikel 6 of GDPR (`celex:32016R0679`) state, and is it currently in force?">
+                🇪🇺 EUR-Lex GDPR Article 6 (consolidated)
+              </button>
+              <button class="chip" data-prompt="What if we set corporate income tax to 15% for small startups under 50 employees by Folketinget statute (capped under €300k/3yr de minimis)? What Danish or EU laws would this run afoul of?">
+                ✅ 15% startup tax under €300k de minimis
+              </button>
+              <button class="chip" data-prompt='Hvordan defineres begrebet "personoplysninger" i dansk lovgivning?'>
+                📖 Statutory definition of "personoplysninger"
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <div class="chat-main">
+          <div id="chatMessages" class="chat-messages">
+            <div class="msg msg-system">
+              <div class="msg-title">Neuro-Symbolic Glass-Box Verification</div>
+              <p>
+                Every question is routed through your local fine-tuned <strong>Apple M5 MLX LoRA</strong>, which emits a structured
+                <code>&lt;tool_call&gt;</code> executed deterministically against our <strong>39,971-document SQLite/FTS5 corpus</strong>
+                or compiled <strong>Lean 4 kernel oracle</strong>. Click any <code>doc_id</code> pill in an answer to inspect its
+                verbatim text and EUR-Lex citation graph.
+              </p>
+            </div>
+          </div>
+
+          <form id="chatForm" class="chat-input-bar">
+            <input
+              id="chatInput"
+              type="text"
+              placeholder="Ask in Danish or English (e.g., Hvad hvis vi sænker momsen til 10% for én bestemt virksomhed?)"
+              autocomplete="off"
+              required
+            />
+            <button type="submit" id="chatSendBtn" class="btn btn-primary">Ask Verified LLM</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EUR-LEX & DANISH CITATION GRAPH -->
+    <section id="tab-graph" class="panel">
+      <div class="graph-toolbar">
+        <div class="toolbar-group">
+          <label for="graphDocInput">Center Document ID</label>
+          <input id="graphDocInput" type="text" value="lta:2024:289" placeholder="lta:2024:289 or celex:32016R0679" />
+          <button id="graphLoadBtn" class="btn btn-primary">Load Network</button>
+        </div>
+        <div class="toolbar-hubs">
+          <span class="muted">Landmarks:</span>
+          <button class="hub-btn" data-doc="lta:2024:289">Databeskyttelsesloven ↔ GDPR</button>
+          <button class="hub-btn" data-doc="lta:1953:169">Grundloven (1953)</button>
+          <button class="hub-btn" data-doc="lta:2014:433">Forvaltningsloven</button>
+          <button class="hub-btn" data-doc="lta:2025:1089">Minimumsbeskatningsloven</button>
+          <button class="hub-btn" data-doc="celex:32016R0679">EU GDPR (CELEX)</button>
+          <button class="hub-btn" data-doc="celex:32013R0575">EU CRR Banking (CELEX)</button>
+        </div>
+      </div>
+
+      <div class="graph-layout">
+        <div class="graph-stage-wrap">
+          <div class="graph-legend">
+            <span class="leg"><i class="dot dot-gold"></i>Constitutional / Treaty</span>
+            <span class="leg"><i class="dot dot-blue"></i>EU Law (CELEX)</span>
+            <span class="leg"><i class="dot dot-emerald"></i>Danish Statute</span>
+            <span class="leg"><i class="dot dot-violet"></i>Executive Order (BEK)</span>
+            <span class="leg"><i class="dot dot-amber"></i>Precedent (FOB / ADM)</span>
+            <span class="leg-tip">Drag nodes · Scroll to zoom · Click node to inspect</span>
+          </div>
+          <svg id="graphSvg" class="graph-svg" viewBox="0 0 960 600"></svg>
+          <div id="graphStatsOverlay" class="graph-overlay">Loading graph…</div>
+        </div>
+
+        <aside class="inspector-drawer" id="docInspector">
+          <div class="inspector-empty">Click any node in the graph to inspect provisions, ELI links, and repeal blast radius.</div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 3: PROVEN LEAN 4 BLUEPRINT -->
+    <section id="tab-blueprint" class="panel">
+      <div class="blueprint-header">
+        <div>
+          <h2>Lean 4 Pure-Kernel Proof Blueprint</h2>
+          <p class="muted">
+            Inspired by <strong>Lean Blueprint (Verso)</strong> &amp; <strong>Paperproof</strong>: every column traces
+            live SHA-256 <code>SourceAnchor</code>s fetched from Retsinformation.dk → executable pure-kernel Lean 4 modules →
+            formally proved theorems (<strong>0 <code>sorry</code> · 0 <code>native_decide</code></strong>).
+          </p>
+        </div>
+        <div id="blueprintBadges" class="header-metrics"></div>
+      </div>
+
+      <div class="blueprint-dag-wrap">
+        <svg id="blueprintSvg" class="blueprint-svg" viewBox="0 0 1180 420"></svg>
+      </div>
+
+      <div class="blueprint-grid">
+        <div id="blueprintModules" class="module-cards"></div>
+        <div id="blueprintCodePane" class="code-pane card">
+          <h3>Select a Module, Anchor, or Theorem</h3>
+          <p class="muted">Click any node in the Blueprint DAG or theorem chip to inspect its exact Lean 4 declaration, proof kernel status, and SHA-256 legislative anchor.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INTERACTIVE TAX POLICY "WHAT-IF" LAB -->
+    <section id="tab-thesis" class="panel">
+      <div class="thesis-layout">
+        <form id="thesisForm" class="card thesis-controls">
+          <h2>Interactive Lean 4 Tax Policy Lab</h2>
+          <p class="muted">Executes compiled <code>.lake/build/bin/danish-law --test-thesis -</code> live against <em>Grundloven</em> §§ 3/43/70, TFEU State Aid, EU Pillar Two (15%), VAT &amp; Energy Tax Directives.</p>
+
+          <label class="field">
+            <span>Proposal Description</span>
+            <input type="text" name="description" value="Lower corporate tax to 10% for green-tech manufacturing in North Jutland" />
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Tax Kind</span>
+              <select name="taxKind">
+                <option value="corporateIncome" selected>Corporate Income Tax (Selskabsskat)</option>
+                <option value="personalIncome">Personal Income Tax (Indkomstskat)</option>
+                <option value="vat">VAT (Moms)</option>
+                <option value="energyExcise">Energy Excise (Energiafgift)</option>
+                <option value="property">Property Tax (Ejendomsskat)</option>
+                <option value="capitalGains">Capital Gains (Aktie-/kapitalindkomst)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Proposed Rate: <strong id="rateVal">10%</strong></span>
+              <input type="range" name="proposedRatePct" min="0" max="50" value="10" id="rateSlider" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Target Group</span>
+            <select name="targetGroup">
+              <option value="allTaxpayers">All taxpayers nationwide (Universal)</option>
+              <option value="specificSector">Specific industry / sector</option>
+              <option value="specificRegion" selected>Specific geographic region (e.g. North Jutland)</option>
+              <option value="smallEnterprises">Small startups / SMEs</option>
+              <option value="nationalityOrResidency">Danish citizens / domestic residency only</option>
+              <option value="religionOrDescent">Protected class (religion / descent)</option>
+              <option value="individualNamedEntity">Single named company (Tvind / ad hominem)</option>
+            </select>
+          </label>
+
+          <div class="toggles-grid">
+            <label class="toggle"><input type="checkbox" name="enactedByStatute" /> Enacted by Folketinget Statute (uncheck = Executive Order)</label>
+            <label class="toggle"><input type="checkbox" name="affectsLargeMultinationalsOver750mEur" checked /> Applies to MNE groups ≥ €750M revenue (Pillar Two)</label>
+            <label class="toggle"><input type="checkbox" name="cappedUnderDeMinimis300kEur" /> Capped under EU De Minimis (€300k / 3yr)</label>
+            <label class="toggle"><input type="checkbox" name="structuredUnderGBER" /> Structured under EU GBER (Reg. 651/2014)</label>
+            <label class="toggle"><input type="checkbox" name="notifiedToEUCommissionBeforeEntry" /> Pre-notified to EU Commission (TFEU Art. 108(3))</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Run Compiled Lean 4 Kernel Verifier</button>
+        </form>
+
+        <div id="thesisResult" class="thesis-result">
+          <div class="card">
+            <h3>Waiting for Evaluation…</h3>
+            <p class="muted">Adjust parameters or click "Run Compiled Lean 4 Kernel Verifier".</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: CORPUS & EUR-LEX SEARCH EXPLORER -->
+    <section id="tab-search" class="panel">
+      <div class="search-bar card">
+        <form id="searchForm" class="search-form">
+          <input id="searchInput" type="text" placeholder="Full-text BM25 search across 753,505 Danish & EU provisions (e.g. inhabilitet, ekspropriation, statsstøtte, moms)…" />
+          <select id="searchCorpus">
+            <option value="">All 7 Corpora (39,971 docs)</option>
+            <option value="statute">Primary Statutes (1,545)</option>
+            <option value="bek">Executive Orders / BEKs (8,601)</option>
+            <option value="eu">Consolidated EU Law / CELEX (2,874)</option>
+            <option value="extra_danish">Treaties, Circulars &amp; Guides (13,650)</option>
+            <option value="fob">Ombudsman Rulings / FOB (2,551)</option>
+            <option value="admin_ruling">Administrative Rulings / ADM (10,000)</option>
+            <option value="bill">Folketinget Bills / LFF (750)</option>
+          </select>
+          <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+
+        <form id="defForm" class="def-form">
+          <input id="defInput" type="text" placeholder="Lookup formal F2 statutory definition (e.g. forbruger, personoplysninger, virksomhed)…" />
+          <button type="submit" class="btn btn-secondary">Lookup Definition</button>
+        </form>
+      </div>
+
+      <div class="search-columns">
+        <div class="card">
+          <h3 id="searchResultsHeading">Search Results</h3>
+          <div id="searchResults" class="results-list">
+            <p class="muted">Enter any Danish or English legal keyword above to query all 39,971 documents in milliseconds.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Top EU Regulations &amp; Directives Cited in Danish Law (EUR-Lex)</h3>
+          <div id="topEuTable" class="results-list">Loading…</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/app.js"></script>
+</body>
+</html>

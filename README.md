@@ -72,6 +72,10 @@ python3 tools/gen_training_data.py
 .venv-mlx/bin/python tools/ask_law.py --adapter adapters/danish-law-lora \
   --question "Hvad hvis vi sænker selskabsskatten til 10% for grønne industrivirksomheder i Nordjylland ved bekendtgørelse uden lov?"
 
+# Launch the interactive Neuro-Symbolic Web GUI (Copilot Chat, EUR-Lex Graph, Lean 4 Blueprint & Tax Lab)
+.venv-mlx/bin/python tools/web_server.py --host 127.0.0.1 --port 8765
+# Then open http://127.0.0.1:8765
+
 # Run forensic F1/F2/F4 pipelines (per-fault CSVs, 200-row audit, definitions, amendment tracing)
 python3 tools/export_faults.py && python3 tools/audit_precision.py
 python3 tools/check_definitions.py && python3 tools/trace_faults.py
