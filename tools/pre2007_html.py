@@ -230,6 +230,7 @@ def parse_pre2007_html(
     # Pending structured paragraf div (id from DIV attr, waiting for first block)
     in_par_div = False
     pending_par_div_id: Optional[str] = None
+    pending_kap_id: str = ""
     awaiting_kap_title = False
 
     def finalize_par() -> None:
@@ -370,17 +371,24 @@ def parse_pre2007_html(
         if cls in ("TITLE", "TITEL", "SUB-TITLE", "TITEL-KOMMENTAR", "HYMNE", "INDLEDNING", "INDLEDNING2"):
             continue
 
-        # Chapter heading?
-        if cls in ("KTITLE1", "KAPITEL", "KAPITELOVERSKRIFT") or (
-            not in_par_div and _KAP_HEAD_RE.match(txt) and len(txt) < 160
+        # Chapter heading? (Opus R3 #22: in flat HTML, reject prose like `Kapitel 3 finder anvendelse...`!)
+        is_explicit_kap_cls = cls in ("KTITLE1", "KAPITEL", "KAPITELOVERSKRIFT")
+        m_k = _KAP_HEAD_RE.match(txt) if (is_explicit_kap_cls or (not in_par_div and len(txt) < 120)) else None
+        if is_explicit_kap_cls or (
+            m_k is not None
+            and not re.search(
+                r"\b(?:finder|gælder|omfatter|træder|ophæves|ændres|skal|kan|må|er\s+gældende|vedrører)\b",
+                m_k.group(4) or "",
+                re.IGNORECASE,
+            )
         ):
-            m_k = _KAP_HEAD_RE.match(txt)
             if m_k:
                 disp = m_k.group(1) or f"Kapitel {m_k.group(2)}{m_k.group(3) or ''}"
                 ktitle = clean_ws(m_k.group(4) or "")
-                start_kap(disp, ktitle)
+                start_kap(disp, ktitle, attr_id=pending_kap_id)
             else:
-                start_kap(txt, "")
+                start_kap(txt, "", attr_id=pending_kap_id)
+            pending_kap_id = ""
             continue
 
         if cls in ("KTITLE2", "KAPITELTITEL") or (

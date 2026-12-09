@@ -2,24 +2,24 @@
   "seed": 20261209,
   "methodology": "Independent textual-grounding verification + non-valid fault triage (Opus Round 3 #1/#2/#9/#10/#11). Recall is measured separately on data/gold_citations.json, NOT on this extracted-citation sample.",
   "sample_size": 200,
-  "true_positives": 191,
-  "false_positives": 9,
-  "unweighted_precision": 0.955,
+  "true_positives": 198,
+  "false_positives": 2,
+  "unweighted_precision": 0.99,
   "unweighted_ci95": [
-    0.9167,
-    0.9761
+    0.9643,
+    0.9973
   ],
-  "pool_weighted_precision": 0.9422,
+  "pool_weighted_precision": 0.9989,
   "strata": {
     "statute_internal": {
-      "poolSize": 119859,
+      "poolSize": 119798,
       "n": 50,
-      "tp": 47,
-      "fp": 3,
-      "precision": 0.94,
+      "tp": 50,
+      "fp": 0,
+      "precision": 1.0,
       "ci95": [
-        0.8378,
-        0.9794
+        0.9286,
+        1.0
       ]
     },
     "statute_cross_act": {
@@ -34,38 +34,38 @@
       ]
     },
     "bek_all": {
-      "poolSize": 196989,
+      "poolSize": 196847,
       "n": 50,
-      "tp": 47,
-      "fp": 3,
-      "precision": 0.94,
+      "tp": 50,
+      "fp": 0,
+      "precision": 1.0,
       "ci95": [
-        0.8378,
-        0.9794
+        0.9286,
+        1.0
       ]
     },
     "danish_to_eu": {
-      "poolSize": 1172,
+      "poolSize": 1167,
       "n": 50,
-      "tp": 48,
-      "fp": 2,
-      "precision": 0.96,
+      "tp": 49,
+      "fp": 1,
+      "precision": 0.98,
       "ci95": [
-        0.8654,
-        0.989
+        0.895,
+        0.9965
       ]
     }
   },
   "fault_list_triage": {
-    "total_non_valid": 14,
-    "real_fault_or_gap": 2,
-    "eu_unconsolidated_oj": 6,
-    "extraction_fp": 6
+    "total_non_valid": 7,
+    "real_fault_or_gap": 4,
+    "eu_unconsolidated_oj": 3,
+    "extraction_fp": 0
   },
   "verdicts": [
     {
       "sample_id": "statute_internal_01",
-      "row_fingerprint": "e11efab2d109444f",
+      "row_fingerprint": "2b351e8db84a0e85",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -74,7 +74,7 @@
     },
     {
       "sample_id": "statute_internal_02",
-      "row_fingerprint": "d09b9bf401a32b5f",
+      "row_fingerprint": "ff99f9b4948b4e07",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -83,7 +83,7 @@
     },
     {
       "sample_id": "statute_internal_03",
-      "row_fingerprint": "386d3b38f5d827ee",
+      "row_fingerprint": "1db9927711f6a4cd",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -92,7 +92,7 @@
     },
     {
       "sample_id": "statute_internal_04",
-      "row_fingerprint": "42ca6a7a96d52b62",
+      "row_fingerprint": "ad703bca349fc2c4",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -101,25 +101,25 @@
     },
     {
       "sample_id": "statute_internal_05",
-      "row_fingerprint": "1df86a72a14ea4d2",
+      "row_fingerprint": "4574c2f3daa31921",
       "stratum": "statute_internal",
-      "status": "missing",
+      "status": "valid",
       "verdict": "TP",
-      "class": "range_expansion_gap",
-      "note": "Verbatim § range written in statute; intermediate § absent in target"
+      "class": "text_grounded_and_lean_verified",
+      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
     },
     {
       "sample_id": "statute_internal_06",
-      "row_fingerprint": "7ea71f6750e37c92",
+      "row_fingerprint": "48a2d9353bdc2d4f",
       "stratum": "statute_internal",
-      "status": "missing",
-      "verdict": "FP",
-      "class": "long_list_or_historical_clause",
-      "note": "Missing target caused by >120-char multi-§ list or historical/repeal clause"
+      "status": "valid",
+      "verdict": "TP",
+      "class": "text_grounded_and_lean_verified",
+      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
     },
     {
       "sample_id": "statute_internal_07",
-      "row_fingerprint": "6e3ac546e16288a0",
+      "row_fingerprint": "e17d10c1aca1d4dd",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -128,7 +128,7 @@
     },
     {
       "sample_id": "statute_internal_08",
-      "row_fingerprint": "fe87bdef0961a1d6",
+      "row_fingerprint": "4248f622f8396c60",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -137,7 +137,7 @@
     },
     {
       "sample_id": "statute_internal_09",
-      "row_fingerprint": "d7f878c32ae6ad0c",
+      "row_fingerprint": "53bb93ddbd4fe05f",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -146,7 +146,7 @@
     },
     {
       "sample_id": "statute_internal_10",
-      "row_fingerprint": "f74b008491cbb318",
+      "row_fingerprint": "622d6943ada2c38e",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -155,7 +155,7 @@
     },
     {
       "sample_id": "statute_internal_11",
-      "row_fingerprint": "c123d44efb2c7d52",
+      "row_fingerprint": "010b4999accae31a",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -164,7 +164,7 @@
     },
     {
       "sample_id": "statute_internal_12",
-      "row_fingerprint": "68ddea224450f5a0",
+      "row_fingerprint": "a4c4a5dbd5593c0c",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -173,7 +173,7 @@
     },
     {
       "sample_id": "statute_internal_13",
-      "row_fingerprint": "fa59acbfad7ebd69",
+      "row_fingerprint": "85b2f11b1ee59e11",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -182,7 +182,7 @@
     },
     {
       "sample_id": "statute_internal_14",
-      "row_fingerprint": "4602f603ef163058",
+      "row_fingerprint": "2d19f6682d0e945c",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -191,7 +191,7 @@
     },
     {
       "sample_id": "statute_internal_15",
-      "row_fingerprint": "4932543968ec40cb",
+      "row_fingerprint": "a634d99ff413a466",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -200,7 +200,7 @@
     },
     {
       "sample_id": "statute_internal_16",
-      "row_fingerprint": "77350cb4b8dd1e67",
+      "row_fingerprint": "7f3a23a6a5e05991",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -209,7 +209,7 @@
     },
     {
       "sample_id": "statute_internal_17",
-      "row_fingerprint": "ed60c97b69564f75",
+      "row_fingerprint": "343f6c2d237f9c13",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -218,7 +218,7 @@
     },
     {
       "sample_id": "statute_internal_18",
-      "row_fingerprint": "8eed33c644adc260",
+      "row_fingerprint": "6fa648625887f4c0",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -227,16 +227,16 @@
     },
     {
       "sample_id": "statute_internal_19",
-      "row_fingerprint": "fb1406a5d2536e6d",
+      "row_fingerprint": "435e0a099008a6d3",
       "stratum": "statute_internal",
-      "status": "missing",
-      "verdict": "FP",
-      "class": "long_list_or_historical_clause",
-      "note": "Missing target caused by >120-char multi-§ list or historical/repeal clause"
+      "status": "valid",
+      "verdict": "TP",
+      "class": "text_grounded_and_lean_verified",
+      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
     },
     {
       "sample_id": "statute_internal_20",
-      "row_fingerprint": "543f2b499276c37a",
+      "row_fingerprint": "ee8c44bd11c06117",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -245,7 +245,7 @@
     },
     {
       "sample_id": "statute_internal_21",
-      "row_fingerprint": "760c1ab90170e410",
+      "row_fingerprint": "58de4af1d20756cd",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -254,7 +254,7 @@
     },
     {
       "sample_id": "statute_internal_22",
-      "row_fingerprint": "490d7304bf73cd03",
+      "row_fingerprint": "d67fefbf2943fce7",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -263,7 +263,7 @@
     },
     {
       "sample_id": "statute_internal_23",
-      "row_fingerprint": "00a330b85e52616e",
+      "row_fingerprint": "058cb2a9cd56f2dc",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -272,7 +272,7 @@
     },
     {
       "sample_id": "statute_internal_24",
-      "row_fingerprint": "0a82f3a307d8f208",
+      "row_fingerprint": "a8c1ebe87e61e91b",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -281,7 +281,7 @@
     },
     {
       "sample_id": "statute_internal_25",
-      "row_fingerprint": "0da6a7ab130e9fe4",
+      "row_fingerprint": "0b3a4d3c293bcc50",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -290,7 +290,7 @@
     },
     {
       "sample_id": "statute_internal_26",
-      "row_fingerprint": "212a9541fdf180fd",
+      "row_fingerprint": "35c7db5ce5042ab0",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -299,7 +299,7 @@
     },
     {
       "sample_id": "statute_internal_27",
-      "row_fingerprint": "50fb005deb35a0b2",
+      "row_fingerprint": "cc4178a8fbfd7940",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -308,7 +308,7 @@
     },
     {
       "sample_id": "statute_internal_28",
-      "row_fingerprint": "90415bc5e5dbb7fd",
+      "row_fingerprint": "daedf46c01334d4a",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -317,7 +317,7 @@
     },
     {
       "sample_id": "statute_internal_29",
-      "row_fingerprint": "a45f17f25b78eea0",
+      "row_fingerprint": "ef9d164b72e98caa",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -326,7 +326,7 @@
     },
     {
       "sample_id": "statute_internal_30",
-      "row_fingerprint": "78b7392b2ccea911",
+      "row_fingerprint": "a87925e58fbb0ff3",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -335,7 +335,7 @@
     },
     {
       "sample_id": "statute_internal_31",
-      "row_fingerprint": "d1c769af305f41c9",
+      "row_fingerprint": "019912a4c6f0686b",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -344,7 +344,7 @@
     },
     {
       "sample_id": "statute_internal_32",
-      "row_fingerprint": "67f4266d615f60a6",
+      "row_fingerprint": "110fbfec9bb79955",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -353,7 +353,7 @@
     },
     {
       "sample_id": "statute_internal_33",
-      "row_fingerprint": "5d49493ad8a0068c",
+      "row_fingerprint": "8c45f2def05ec313",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -362,7 +362,7 @@
     },
     {
       "sample_id": "statute_internal_34",
-      "row_fingerprint": "d32ac085ce5d4621",
+      "row_fingerprint": "d1c896fe79a037a2",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -371,7 +371,7 @@
     },
     {
       "sample_id": "statute_internal_35",
-      "row_fingerprint": "bd67f0a0df4ea517",
+      "row_fingerprint": "7cdd543a67db9a62",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -380,7 +380,7 @@
     },
     {
       "sample_id": "statute_internal_36",
-      "row_fingerprint": "c8a9acf9cc4e178b",
+      "row_fingerprint": "a2e542a1846506f7",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -389,7 +389,7 @@
     },
     {
       "sample_id": "statute_internal_37",
-      "row_fingerprint": "032e7fbc68f36441",
+      "row_fingerprint": "a6c02a3b42020e69",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -398,7 +398,7 @@
     },
     {
       "sample_id": "statute_internal_38",
-      "row_fingerprint": "49d94d937ea7bcce",
+      "row_fingerprint": "3e0fcf00de0d2a9b",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -407,7 +407,7 @@
     },
     {
       "sample_id": "statute_internal_39",
-      "row_fingerprint": "5d4c68b981c59029",
+      "row_fingerprint": "4aaa9a0d21bb707c",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -416,7 +416,7 @@
     },
     {
       "sample_id": "statute_internal_40",
-      "row_fingerprint": "e1554fc9e3098226",
+      "row_fingerprint": "60752d1c5d5c3c3d",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -425,7 +425,7 @@
     },
     {
       "sample_id": "statute_internal_41",
-      "row_fingerprint": "0f8a4c01095d9344",
+      "row_fingerprint": "508a3a3da1e94150",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -434,7 +434,7 @@
     },
     {
       "sample_id": "statute_internal_42",
-      "row_fingerprint": "3f808aa98efdd4b4",
+      "row_fingerprint": "85dfcd718fa321b2",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -443,7 +443,7 @@
     },
     {
       "sample_id": "statute_internal_43",
-      "row_fingerprint": "797e540eee3b302e",
+      "row_fingerprint": "09f03f6492b43adf",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -452,7 +452,7 @@
     },
     {
       "sample_id": "statute_internal_44",
-      "row_fingerprint": "958a12edc1b00cdf",
+      "row_fingerprint": "8a684c2d8f4dfbd5",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -461,16 +461,16 @@
     },
     {
       "sample_id": "statute_internal_45",
-      "row_fingerprint": "f87c69ed680602d7",
+      "row_fingerprint": "79d86fb4def3b666",
       "stratum": "statute_internal",
-      "status": "missing",
-      "verdict": "FP",
-      "class": "long_list_or_historical_clause",
-      "note": "Missing target caused by >120-char multi-§ list or historical/repeal clause"
+      "status": "valid",
+      "verdict": "TP",
+      "class": "text_grounded_and_lean_verified",
+      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
     },
     {
       "sample_id": "statute_internal_46",
-      "row_fingerprint": "2d508ad61154057e",
+      "row_fingerprint": "c3a444fe9b84ea0d",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -479,7 +479,7 @@
     },
     {
       "sample_id": "statute_internal_47",
-      "row_fingerprint": "34edb8f2884f24c7",
+      "row_fingerprint": "42878a9b7bb2bf6f",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -488,7 +488,7 @@
     },
     {
       "sample_id": "statute_internal_48",
-      "row_fingerprint": "ab83a1cfd1b61193",
+      "row_fingerprint": "b277e2bf84eb0de7",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -497,7 +497,7 @@
     },
     {
       "sample_id": "statute_internal_49",
-      "row_fingerprint": "50f1bf42a8de35e8",
+      "row_fingerprint": "e6e9e3464e39d223",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -506,7 +506,7 @@
     },
     {
       "sample_id": "statute_internal_50",
-      "row_fingerprint": "5a220edef2c6acbf",
+      "row_fingerprint": "05d06147f7d6e299",
       "stratum": "statute_internal",
       "status": "valid",
       "verdict": "TP",
@@ -965,7 +965,7 @@
     },
     {
       "sample_id": "bek_all_01",
-      "row_fingerprint": "1b9958159d493b57",
+      "row_fingerprint": "5a736e956b339c03",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -974,7 +974,7 @@
     },
     {
       "sample_id": "bek_all_02",
-      "row_fingerprint": "cfe2edeb3069225b",
+      "row_fingerprint": "12e6cd98428ed53e",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -983,7 +983,7 @@
     },
     {
       "sample_id": "bek_all_03",
-      "row_fingerprint": "954da9a55c53435d",
+      "row_fingerprint": "20bc6566e65560d3",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -992,7 +992,7 @@
     },
     {
       "sample_id": "bek_all_04",
-      "row_fingerprint": "72d284c45f922488",
+      "row_fingerprint": "ad5255fb421ce026",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1001,7 +1001,7 @@
     },
     {
       "sample_id": "bek_all_05",
-      "row_fingerprint": "6b2c944b8dcbe127",
+      "row_fingerprint": "a7a43bf381a9753c",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1010,16 +1010,16 @@
     },
     {
       "sample_id": "bek_all_06",
-      "row_fingerprint": "96e44a9daf4b435a",
+      "row_fingerprint": "56f4ba8dae63acea",
       "stratum": "bek_all",
       "status": "missing",
-      "verdict": "FP",
-      "class": "long_list_or_historical_clause",
-      "note": "Missing target caused by >120-char multi-§ list or historical/repeal clause"
+      "verdict": "TP",
+      "class": "range_expansion_gap",
+      "note": "Verbatim § range written in statute; intermediate § absent in target"
     },
     {
       "sample_id": "bek_all_07",
-      "row_fingerprint": "45cea7d1e75990d8",
+      "row_fingerprint": "960d8ba06d53f4ce",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1028,7 +1028,7 @@
     },
     {
       "sample_id": "bek_all_08",
-      "row_fingerprint": "3e96f02666581cd6",
+      "row_fingerprint": "415d3182234eb447",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1037,7 +1037,7 @@
     },
     {
       "sample_id": "bek_all_09",
-      "row_fingerprint": "5a69a8953a1b8101",
+      "row_fingerprint": "f9a084a253ddb115",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1046,7 +1046,7 @@
     },
     {
       "sample_id": "bek_all_10",
-      "row_fingerprint": "a7a65a2f8881456d",
+      "row_fingerprint": "d8a427ffb1aaadb8",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1055,7 +1055,7 @@
     },
     {
       "sample_id": "bek_all_11",
-      "row_fingerprint": "3f84d8d5deeb10c9",
+      "row_fingerprint": "fa18b508c26f3b79",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1064,16 +1064,16 @@
     },
     {
       "sample_id": "bek_all_12",
-      "row_fingerprint": "143d65cc6efd05fa",
+      "row_fingerprint": "3d9a721f5e955b55",
       "stratum": "bek_all",
-      "status": "valid",
+      "status": "missing",
       "verdict": "TP",
-      "class": "text_grounded_and_lean_verified",
-      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
+      "class": "candidate_real_dangling_ref",
+      "note": "Verbatim citation grounded in text; target absent in current consolidation"
     },
     {
       "sample_id": "bek_all_13",
-      "row_fingerprint": "c483b683c42098bd",
+      "row_fingerprint": "4646646ce57ed5d3",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1082,7 +1082,7 @@
     },
     {
       "sample_id": "bek_all_14",
-      "row_fingerprint": "d2d4573577219021",
+      "row_fingerprint": "9b7811c926081266",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1091,7 +1091,7 @@
     },
     {
       "sample_id": "bek_all_15",
-      "row_fingerprint": "b1c0ef5df670c56e",
+      "row_fingerprint": "0f2976c9d6b10ac7",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1100,7 +1100,7 @@
     },
     {
       "sample_id": "bek_all_16",
-      "row_fingerprint": "37c844d82949ca48",
+      "row_fingerprint": "c98a7f854c0aa188",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1109,7 +1109,7 @@
     },
     {
       "sample_id": "bek_all_17",
-      "row_fingerprint": "29c9e22f88badedc",
+      "row_fingerprint": "9aeadeaa71e7dd52",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1118,7 +1118,7 @@
     },
     {
       "sample_id": "bek_all_18",
-      "row_fingerprint": "e26193b605fc2d92",
+      "row_fingerprint": "b679dbe616f91d69",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1127,7 +1127,7 @@
     },
     {
       "sample_id": "bek_all_19",
-      "row_fingerprint": "ca1481087a089248",
+      "row_fingerprint": "8e4762bbd48e1136",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1136,7 +1136,7 @@
     },
     {
       "sample_id": "bek_all_20",
-      "row_fingerprint": "7d4cd75a11035468",
+      "row_fingerprint": "1808a4993bb47dcb",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1145,7 +1145,7 @@
     },
     {
       "sample_id": "bek_all_21",
-      "row_fingerprint": "6df322179461b37a",
+      "row_fingerprint": "0a3bea2e9a81ec0c",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1154,7 +1154,7 @@
     },
     {
       "sample_id": "bek_all_22",
-      "row_fingerprint": "48282358c215fbf0",
+      "row_fingerprint": "84f4ddcc4d651b9c",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1163,7 +1163,7 @@
     },
     {
       "sample_id": "bek_all_23",
-      "row_fingerprint": "a4fa861563d74358",
+      "row_fingerprint": "8e525c4bd360f5ee",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1172,7 +1172,7 @@
     },
     {
       "sample_id": "bek_all_24",
-      "row_fingerprint": "f58d99a06317a1ee",
+      "row_fingerprint": "d8fc59d60003a51b",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1181,7 +1181,7 @@
     },
     {
       "sample_id": "bek_all_25",
-      "row_fingerprint": "dcd3bd8e15d4e6d1",
+      "row_fingerprint": "c65b5b44e2a15908",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1190,7 +1190,7 @@
     },
     {
       "sample_id": "bek_all_26",
-      "row_fingerprint": "6164b4add2f3698f",
+      "row_fingerprint": "6173bf996788d4ac",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1199,7 +1199,7 @@
     },
     {
       "sample_id": "bek_all_27",
-      "row_fingerprint": "a90a7459d97d472c",
+      "row_fingerprint": "6c9b4896cd28e1ae",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1208,7 +1208,7 @@
     },
     {
       "sample_id": "bek_all_28",
-      "row_fingerprint": "cd4e613d3bdbd655",
+      "row_fingerprint": "2eb039d45fa3d005",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1217,7 +1217,7 @@
     },
     {
       "sample_id": "bek_all_29",
-      "row_fingerprint": "5cfc14cc18e42565",
+      "row_fingerprint": "e02f5d3212907743",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1226,7 +1226,7 @@
     },
     {
       "sample_id": "bek_all_30",
-      "row_fingerprint": "60f9ec04342e3b59",
+      "row_fingerprint": "d58681e74fad2855",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1235,7 +1235,7 @@
     },
     {
       "sample_id": "bek_all_31",
-      "row_fingerprint": "bf2c0dfdc965bb53",
+      "row_fingerprint": "9e3b0f7ff15731dd",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1244,16 +1244,16 @@
     },
     {
       "sample_id": "bek_all_32",
-      "row_fingerprint": "2eaf94af01b86029",
+      "row_fingerprint": "db707f9b75cd6b26",
       "stratum": "bek_all",
-      "status": "missing",
-      "verdict": "FP",
-      "class": "foreign_law_citation",
-      "note": "Foreign statute syntax (e.g. German StVZO Abs.) misread as Danish §"
+      "status": "valid",
+      "verdict": "TP",
+      "class": "text_grounded_and_lean_verified",
+      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
     },
     {
       "sample_id": "bek_all_33",
-      "row_fingerprint": "acde59e1d6fdec62",
+      "row_fingerprint": "73633ee7a51b9546",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1262,7 +1262,7 @@
     },
     {
       "sample_id": "bek_all_34",
-      "row_fingerprint": "4ac65f2bb1c86ee9",
+      "row_fingerprint": "d834f2a55064d98a",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1271,16 +1271,16 @@
     },
     {
       "sample_id": "bek_all_35",
-      "row_fingerprint": "fa021bcf42b0c6d2",
+      "row_fingerprint": "a14ec57e99edfabc",
       "stratum": "bek_all",
-      "status": "valid",
+      "status": "missing",
       "verdict": "TP",
-      "class": "text_grounded_and_lean_verified",
-      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
+      "class": "candidate_real_dangling_ref",
+      "note": "Verbatim citation grounded in text; target absent in current consolidation"
     },
     {
       "sample_id": "bek_all_36",
-      "row_fingerprint": "fdfeb028ffd777aa",
+      "row_fingerprint": "ec57461d428392e2",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1289,16 +1289,16 @@
     },
     {
       "sample_id": "bek_all_37",
-      "row_fingerprint": "62b0066ab28452d8",
+      "row_fingerprint": "90942a48d16f9e7b",
       "stratum": "bek_all",
-      "status": "missing",
-      "verdict": "FP",
-      "class": "long_list_or_historical_clause",
-      "note": "Missing target caused by >120-char multi-§ list or historical/repeal clause"
+      "status": "valid",
+      "verdict": "TP",
+      "class": "text_grounded_and_lean_verified",
+      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
     },
     {
       "sample_id": "bek_all_38",
-      "row_fingerprint": "de66d23b19108b32",
+      "row_fingerprint": "b9f0562e668bae54",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1307,7 +1307,7 @@
     },
     {
       "sample_id": "bek_all_39",
-      "row_fingerprint": "e22e4abf1af9b714",
+      "row_fingerprint": "16949be42137677f",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1316,7 +1316,7 @@
     },
     {
       "sample_id": "bek_all_40",
-      "row_fingerprint": "3f7d622f23cb1742",
+      "row_fingerprint": "b4696169f312dd1c",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1325,7 +1325,7 @@
     },
     {
       "sample_id": "bek_all_41",
-      "row_fingerprint": "6fc59b3d961bcd5c",
+      "row_fingerprint": "ededb278c413bd11",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1334,7 +1334,7 @@
     },
     {
       "sample_id": "bek_all_42",
-      "row_fingerprint": "84354c883c3666da",
+      "row_fingerprint": "612aee67ab7fa4e3",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1343,7 +1343,7 @@
     },
     {
       "sample_id": "bek_all_43",
-      "row_fingerprint": "8b7ff57a1f30d082",
+      "row_fingerprint": "c19a1cfc83fe64ac",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1352,7 +1352,7 @@
     },
     {
       "sample_id": "bek_all_44",
-      "row_fingerprint": "04f9329e9709bd2c",
+      "row_fingerprint": "0e6b9255d90892f1",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1361,7 +1361,7 @@
     },
     {
       "sample_id": "bek_all_45",
-      "row_fingerprint": "c572874f894f9861",
+      "row_fingerprint": "b1271405d9602518",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1370,7 +1370,7 @@
     },
     {
       "sample_id": "bek_all_46",
-      "row_fingerprint": "3c1768719825cc7f",
+      "row_fingerprint": "5dd18d9e49e92b94",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1379,7 +1379,7 @@
     },
     {
       "sample_id": "bek_all_47",
-      "row_fingerprint": "9d768b12cf3fa88e",
+      "row_fingerprint": "740d32a9b3adf078",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1388,7 +1388,7 @@
     },
     {
       "sample_id": "bek_all_48",
-      "row_fingerprint": "005d3459071a83eb",
+      "row_fingerprint": "f160564fbe2badad",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1397,7 +1397,7 @@
     },
     {
       "sample_id": "bek_all_49",
-      "row_fingerprint": "807d6558c073b070",
+      "row_fingerprint": "5eb252daedc413bb",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1406,7 +1406,7 @@
     },
     {
       "sample_id": "bek_all_50",
-      "row_fingerprint": "caafff2e668bec08",
+      "row_fingerprint": "725207920aafad36",
       "stratum": "bek_all",
       "status": "valid",
       "verdict": "TP",
@@ -1415,7 +1415,7 @@
     },
     {
       "sample_id": "danish_to_eu_01",
-      "row_fingerprint": "1d620318460f23f3",
+      "row_fingerprint": "dc9319dcbc8e3e3e",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1424,7 +1424,7 @@
     },
     {
       "sample_id": "danish_to_eu_02",
-      "row_fingerprint": "bd19945ca96e8f80",
+      "row_fingerprint": "2e9eb3000d13bba9",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1433,7 +1433,7 @@
     },
     {
       "sample_id": "danish_to_eu_03",
-      "row_fingerprint": "384d3d2caffbf910",
+      "row_fingerprint": "7d00b26c1b23799a",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1442,7 +1442,7 @@
     },
     {
       "sample_id": "danish_to_eu_04",
-      "row_fingerprint": "879f920dd3f13673",
+      "row_fingerprint": "b5478e2c80220945",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1451,7 +1451,7 @@
     },
     {
       "sample_id": "danish_to_eu_05",
-      "row_fingerprint": "3762666348d9f435",
+      "row_fingerprint": "65f04225c0713d78",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1460,7 +1460,7 @@
     },
     {
       "sample_id": "danish_to_eu_06",
-      "row_fingerprint": "76e047e6d8742dde",
+      "row_fingerprint": "e3bba34ee3d6871b",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1469,7 +1469,7 @@
     },
     {
       "sample_id": "danish_to_eu_07",
-      "row_fingerprint": "b6d46470074e1412",
+      "row_fingerprint": "f4482a3244546d79",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1478,7 +1478,7 @@
     },
     {
       "sample_id": "danish_to_eu_08",
-      "row_fingerprint": "750e8b1a7d2f22a8",
+      "row_fingerprint": "7ea5c29949d3b9d5",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1487,7 +1487,7 @@
     },
     {
       "sample_id": "danish_to_eu_09",
-      "row_fingerprint": "38ff3b671bbb3c51",
+      "row_fingerprint": "df75ab81b2a5043d",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1496,7 +1496,7 @@
     },
     {
       "sample_id": "danish_to_eu_10",
-      "row_fingerprint": "75c180c41ba6ba8c",
+      "row_fingerprint": "1f921a02c32c634c",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1505,7 +1505,7 @@
     },
     {
       "sample_id": "danish_to_eu_11",
-      "row_fingerprint": "af0e3e78e97e27e8",
+      "row_fingerprint": "ffdb33126b043834",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1514,7 +1514,7 @@
     },
     {
       "sample_id": "danish_to_eu_12",
-      "row_fingerprint": "78bd8fb77ba95053",
+      "row_fingerprint": "85c218ee938b9b14",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1523,7 +1523,7 @@
     },
     {
       "sample_id": "danish_to_eu_13",
-      "row_fingerprint": "5091ddb483ca5857",
+      "row_fingerprint": "eabc4e05082ce644",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1541,7 +1541,16 @@
     },
     {
       "sample_id": "danish_to_eu_15",
-      "row_fingerprint": "7b5f72ee3a1a9826",
+      "row_fingerprint": "a55fc21d012a080b",
+      "stratum": "danish_to_eu",
+      "status": "valid",
+      "verdict": "FP",
+      "class": "target_not_evidenced_in_text",
+      "note": "Target celex:32013R0952 (EU-toldkodeksen (Union Customs Code)) not independently evidenced in stykke text"
+    },
+    {
+      "sample_id": "danish_to_eu_16",
+      "row_fingerprint": "15062cb67668fd4f",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1549,17 +1558,8 @@
       "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
     },
     {
-      "sample_id": "danish_to_eu_16",
-      "row_fingerprint": "fe778ccbc392aa60",
-      "stratum": "danish_to_eu",
-      "status": "missing",
-      "verdict": "TP",
-      "class": "eu_unconsolidated_oj",
-      "note": "Valid extraction; EU Cellar OJ text predates later consolidated article/litra amendment"
-    },
-    {
       "sample_id": "danish_to_eu_17",
-      "row_fingerprint": "089ce0e2d18e137d",
+      "row_fingerprint": "894cd6f60465335f",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1568,7 +1568,7 @@
     },
     {
       "sample_id": "danish_to_eu_18",
-      "row_fingerprint": "dc9319dcbc8e3e3e",
+      "row_fingerprint": "1252e7360c4a32bf",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1577,12 +1577,12 @@
     },
     {
       "sample_id": "danish_to_eu_19",
-      "row_fingerprint": "9888f863ed9ccdb8",
+      "row_fingerprint": "0d1660730266f2ad",
       "stratum": "danish_to_eu",
-      "status": "missing",
+      "status": "valid",
       "verdict": "TP",
-      "class": "eu_unconsolidated_oj",
-      "note": "Valid extraction; EU Cellar OJ text predates later consolidated article/litra amendment"
+      "class": "text_grounded_and_lean_verified",
+      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
     },
     {
       "sample_id": "danish_to_eu_20",
@@ -1595,7 +1595,7 @@
     },
     {
       "sample_id": "danish_to_eu_21",
-      "row_fingerprint": "320e3c598ebfd195",
+      "row_fingerprint": "783fca875d3e94d0",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1622,7 +1622,7 @@
     },
     {
       "sample_id": "danish_to_eu_24",
-      "row_fingerprint": "e685353c2f5369d0",
+      "row_fingerprint": "21745f7f851d7f02",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1631,16 +1631,16 @@
     },
     {
       "sample_id": "danish_to_eu_25",
-      "row_fingerprint": "cab3ff366e8b1672",
+      "row_fingerprint": "5e78b213a3b090d1",
       "stratum": "danish_to_eu",
-      "status": "valid",
+      "status": "missing",
       "verdict": "TP",
-      "class": "text_grounded_and_lean_verified",
-      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
+      "class": "eu_unconsolidated_oj",
+      "note": "Valid extraction; EU Cellar OJ text predates later consolidated article/litra amendment"
     },
     {
       "sample_id": "danish_to_eu_26",
-      "row_fingerprint": "fb435744a1de204c",
+      "row_fingerprint": "299dbc5b20f367a6",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1649,7 +1649,7 @@
     },
     {
       "sample_id": "danish_to_eu_27",
-      "row_fingerprint": "659d9050a5c0f258",
+      "row_fingerprint": "68c533bafe236bc3",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1658,7 +1658,7 @@
     },
     {
       "sample_id": "danish_to_eu_28",
-      "row_fingerprint": "363750e3df8e7a1f",
+      "row_fingerprint": "8618b24c3065065f",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1667,7 +1667,7 @@
     },
     {
       "sample_id": "danish_to_eu_29",
-      "row_fingerprint": "ebb20533f2c5ade3",
+      "row_fingerprint": "72aebc9cabaa469c",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1676,7 +1676,7 @@
     },
     {
       "sample_id": "danish_to_eu_30",
-      "row_fingerprint": "3afc5382f4ae07a4",
+      "row_fingerprint": "8bab897951c208ed",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1685,7 +1685,7 @@
     },
     {
       "sample_id": "danish_to_eu_31",
-      "row_fingerprint": "8b19b35dd845b7bf",
+      "row_fingerprint": "8aab93de684aa541",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1694,7 +1694,7 @@
     },
     {
       "sample_id": "danish_to_eu_32",
-      "row_fingerprint": "25d88e919eb97b0f",
+      "row_fingerprint": "0466f5c06999baac",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1703,12 +1703,12 @@
     },
     {
       "sample_id": "danish_to_eu_33",
-      "row_fingerprint": "df305a174eff3382",
+      "row_fingerprint": "a808868f24c6554b",
       "stratum": "danish_to_eu",
-      "status": "missing",
+      "status": "valid",
       "verdict": "TP",
-      "class": "eu_unconsolidated_oj",
-      "note": "Valid extraction; EU Cellar OJ text predates later consolidated article/litra amendment"
+      "class": "text_grounded_and_lean_verified",
+      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
     },
     {
       "sample_id": "danish_to_eu_34",
@@ -1721,7 +1721,7 @@
     },
     {
       "sample_id": "danish_to_eu_35",
-      "row_fingerprint": "73e43c7ba9e7b1a2",
+      "row_fingerprint": "4818fa2de83828e6",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1730,16 +1730,16 @@
     },
     {
       "sample_id": "danish_to_eu_36",
-      "row_fingerprint": "01f1123763f4e9ea",
+      "row_fingerprint": "9259bf92cf831e43",
       "stratum": "danish_to_eu",
-      "status": "valid",
-      "verdict": "FP",
-      "class": "target_not_evidenced_in_text",
-      "note": "Target celex:32014R0600 (MiFIR-forordningen) not independently evidenced in stykke text"
+      "status": "missing",
+      "verdict": "TP",
+      "class": "eu_unconsolidated_oj",
+      "note": "Valid extraction; EU Cellar OJ text predates later consolidated article/litra amendment"
     },
     {
       "sample_id": "danish_to_eu_37",
-      "row_fingerprint": "be57de5beac44dd0",
+      "row_fingerprint": "e874f98359adc8f1",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1748,7 +1748,7 @@
     },
     {
       "sample_id": "danish_to_eu_38",
-      "row_fingerprint": "8a5c927226be9222",
+      "row_fingerprint": "99362ccc00bba489",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1757,7 +1757,7 @@
     },
     {
       "sample_id": "danish_to_eu_39",
-      "row_fingerprint": "ffef6c318be4d676",
+      "row_fingerprint": "227083c52fefd32f",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1766,7 +1766,7 @@
     },
     {
       "sample_id": "danish_to_eu_40",
-      "row_fingerprint": "f752b6bd92a9db7b",
+      "row_fingerprint": "ebbf3d89497b4faa",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1775,25 +1775,25 @@
     },
     {
       "sample_id": "danish_to_eu_41",
-      "row_fingerprint": "0590d315d96c2868",
+      "row_fingerprint": "202be0448e9c9e4e",
       "stratum": "danish_to_eu",
       "status": "valid",
-      "verdict": "FP",
-      "class": "target_not_evidenced_in_text",
-      "note": "Target celex:32023R1114 (MiCA-forordningen om markeder for krypto) not independently evidenced in stykke text"
+      "verdict": "TP",
+      "class": "text_grounded_and_lean_verified",
+      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
     },
     {
       "sample_id": "danish_to_eu_42",
-      "row_fingerprint": "1caabc7dc34eb837",
+      "row_fingerprint": "c7a3bb153e4b46e3",
       "stratum": "danish_to_eu",
-      "status": "missing",
+      "status": "valid",
       "verdict": "TP",
-      "class": "eu_unconsolidated_oj",
-      "note": "Valid extraction; EU Cellar OJ text predates later consolidated article/litra amendment"
+      "class": "text_grounded_and_lean_verified",
+      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
     },
     {
       "sample_id": "danish_to_eu_43",
-      "row_fingerprint": "f31ad819d4cee9e4",
+      "row_fingerprint": "ecb4c7e70c1195e0",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1802,16 +1802,16 @@
     },
     {
       "sample_id": "danish_to_eu_44",
-      "row_fingerprint": "7ebc71be64fb82e9",
+      "row_fingerprint": "15bdb819e04bfbc0",
       "stratum": "danish_to_eu",
-      "status": "valid",
+      "status": "missing",
       "verdict": "TP",
-      "class": "text_grounded_and_lean_verified",
-      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
+      "class": "eu_unconsolidated_oj",
+      "note": "Valid extraction; EU Cellar OJ text predates later consolidated article/litra amendment"
     },
     {
       "sample_id": "danish_to_eu_45",
-      "row_fingerprint": "a89b813c5afcd712",
+      "row_fingerprint": "bd45aac56d31b66a",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1820,16 +1820,16 @@
     },
     {
       "sample_id": "danish_to_eu_46",
-      "row_fingerprint": "db73b6e8a719a35d",
+      "row_fingerprint": "a81482ca19e2b343",
       "stratum": "danish_to_eu",
-      "status": "missing",
+      "status": "valid",
       "verdict": "TP",
-      "class": "eu_unconsolidated_oj",
-      "note": "Valid extraction; EU Cellar OJ text predates later consolidated article/litra amendment"
+      "class": "text_grounded_and_lean_verified",
+      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
     },
     {
       "sample_id": "danish_to_eu_47",
-      "row_fingerprint": "0466f5c06999baac",
+      "row_fingerprint": "de89b4617752bafa",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1838,7 +1838,7 @@
     },
     {
       "sample_id": "danish_to_eu_48",
-      "row_fingerprint": "de8f922be294704d",
+      "row_fingerprint": "dd0252c706b110a1",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1847,7 +1847,7 @@
     },
     {
       "sample_id": "danish_to_eu_49",
-      "row_fingerprint": "64c1d96251672033",
+      "row_fingerprint": "407c647d67664b52",
       "stratum": "danish_to_eu",
       "status": "valid",
       "verdict": "TP",
@@ -1856,12 +1856,12 @@
     },
     {
       "sample_id": "danish_to_eu_50",
-      "row_fingerprint": "39b0a7c76fc4ad1d",
+      "row_fingerprint": "1062f04f6c3079f4",
       "stratum": "danish_to_eu",
-      "status": "missing",
+      "status": "valid",
       "verdict": "TP",
-      "class": "eu_unconsolidated_oj",
-      "note": "Valid extraction; EU Cellar OJ text predates later consolidated article/litra amendment"
+      "class": "text_grounded_and_lean_verified",
+      "note": "Verbatim citation and target independently grounded in text + verified active in Lean 4"
     }
   ]
 }

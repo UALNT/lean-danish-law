@@ -853,8 +853,9 @@ def extract_references(
             continue
         before = text[max(0, m.start() - 80) : m.start()]
         after = text[m.end() : min(len(text), m.end() + 140)]
-        # EU Regulation / GDPR `artikel 6, stk. 1` is an EU article citation, not a Danish § stk.
-        if re.search(r"\b(?:artikel|art\.)\s+\d+[^.;:]{0,40}$", before, re.IGNORECASE):
+        # EU Regulation / GDPR / Treaty `artikel 6, stk. 1, og stk. 2` is handled by Section 4 (not Danish § stk.)
+        # Opus R3 #17: allow `stk.` inside the lookback so `artikel 6, stk. 1, og stk. 2` doesn't leak `stk. 2` as Danish internal!
+        if re.search(r"\b(?:artikel|art\.)\s+\d+(?:[^;:]{0,55})$", before, re.IGNORECASE) and not re.search(r"§\s*\d+", before[-55:]):
             continue
 
         stk_val = int(m.group("stk"))

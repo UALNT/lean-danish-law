@@ -79,6 +79,18 @@ class _CellarHtmlParser(HTMLParser):
         self._stop = False
         self._tr_stack: List[List[str]] = []
         self._td_stack: List[List[str]] = []
+        # Consolidated EU XHTML (`0YYYY...`) state: `<span class="no-parag">1.</span>`, `<div class="grid-list-column-1/2">`
+        self._in_span_noparag = False
+        self._noparag_buf: List[str] = []
+        self._pending_stk_prefix: str = ""
+        self._in_inline_div = False
+        self._inline_div_buf: List[str] = []
+        self._in_grid_col1 = False
+        self._grid_col1_buf: List[str] = []
+        self._pending_grid_label: str = ""
+        self._in_grid_col2 = False
+        self._grid_col2_buf: List[str] = []
+        self._grid_col2_depth = 0
 
     def handle_starttag(self, tag: str, attrs: List[Tuple[str, Optional[str]]]) -> None:
         if self._stop:
@@ -108,6 +120,28 @@ class _CellarHtmlParser(HTMLParser):
 
         if self._skip_depth > 0:
             return
+
+        cls_tokens = set(cls.split())
+        if t == "span" and "no-parag" in cls_tokens:
+            self._in_span_noparag = True
+            self._noparag_buf = []
+            return
+        if t == "div":
+            if "grid-list-column-1" in cls_tokens:
+                self._in_grid_col1 = True
+                self._grid_col1_buf = []
+                return
+            if "grid-list-column-2" in cls_tokens:
+                self._in_grid_col2 = True
+                self._grid_col2_buf = []
+                self._grid_col2_depth = 1
+                return
+            if self._in_grid_col2:
+                self._grid_col2_depth += 1
+            if "inline-element" in cls_tokens and not self._in_grid_col2:
+                self._in_inline_div = True
+                self._inline_div_buf = []
+                return
 
         if t == "tr":
             self._tr_stack.append([])
@@ -140,34 +174,77 @@ class _CellarHtmlParser(HTMLParser):
         if self._skip_depth > 0:
             return
 
+        if t == "span" and self._in_span_noparag:
+            self._in_span_noparag = False
+            self._pending_stk_prefix = clean_ws("".join(self._noparag_buf))
+            self._noparag_buf = []
+            return
+
+        if t == "div":
+            if self._in_grid_col1:
+                self._in_grid_col1 = False
+                self._pending_grid_label = clean_ws("".join(self._grid_col1_buf))
+                self._grid_col1_buf = []
+                return
+            if self._in_grid_col2:
+                self._grid_col2_depth -= 1
+                if self._grid_col2_depth == 0:
+                    self._in_grid_col2 = False
+                    body = clean_ws(" ".join(self._grid_col2_buf))
+                    lbl = self._pending_grid_label
+                    self._pending_grid_label = ""
+                    self._grid_col2_buf = []
+                    if lbl and body and (_LITRA_RE.match(lbl) or _NUM_PT_RE.match(lbl)):
+                        self.events.append(("item", lbl, body))
+                    elif body:
+                        self.events.append(("p", "norm", body))
+                return
+            if self._in_inline_div:
+                self._in_inline_div = False
+                body = clean_ws(" ".join(self._inline_div_buf))
+                self._inline_div_buf = []
+                if self._pending_stk_prefix and body:
+                    body = f"{self._pending_stk_prefix} {body}"
+                    self._pending_stk_prefix = ""
+                if body:
+                    self.events.append(("p", "norm", body))
+                return
+
         if t == "p" and self._in_p:
             txt = clean_ws("".join(self._buf))
             self._in_p = False
             if txt:
-                if self._td_stack:
+                if self._in_grid_col2:
+                    self._grid_col2_buf.append(txt)
+                elif self._in_inline_div:
+                    self._inline_div_buf.append(txt)
+                elif self._td_stack:
                     self._td_stack[-1].append(txt)
                 else:
                     # Stop at top-level BILAG / ANNEX heading
                     if (
-                        self._p_cls in ("oj-doc-ti", "doc-ti")
+                        self._p_cls in ("oj-doc-ti", "doc-ti", "title-annex-1")
                         or (self._p_cls == "" and len(txt) <= 40)
                     ) and re.match(r"^(?:BILAG|ANNEX|PROTOKOL|SAMMENLIGNINGSTABEL)\b", txt, re.I):
                         if any(ev[0] == "art" for ev in self.events):
                             self._stop = True
                             return
-                    if self._p_cls in ("oj-ti-art", "ti-art") or (
+                    if self._p_cls in ("oj-ti-art", "ti-art", "title-article-norm") or (
                         self._p_cls == "" and len(txt) <= 22 and re.match(r"^(?:Artikel|Article)\s+\d+(?:\s*[a-z])?\.?$", txt, re.I)
                     ):
                         self.events.append(("art", self._p_cls, txt))
-                    elif self._p_cls in ("oj-ti-section-1", "ti-section-1") or (
+                    elif self._p_cls in ("oj-ti-section-1", "ti-section-1", "title-division-1") or (
                         self._p_cls == "" and len(txt) <= 28 and re.match(r"^(?:KAPITEL|CHAPTER)\s+(?:[IVXLCDM]+|\d+[a-z]?)\.?$", txt, re.I)
                     ):
                         self.events.append(("sec", self._p_cls, txt))
-                    elif self._p_cls in ("oj-doc-ti", "doc-ti"):
+                    elif self._p_cls in ("oj-doc-ti", "doc-ti", "title-doc-first"):
                         self.events.append(("docti", self._p_cls, txt))
-                    elif self._p_cls in ("oj-sti-art", "sti-art", "oj-ti-section-2", "ti-section-2"):
+                    elif self._p_cls in ("oj-sti-art", "sti-art", "stitle-article-norm", "oj-ti-section-2", "ti-section-2", "title-division-2"):
                         self.events.append(("sub", self._p_cls, txt))
                     else:
+                        if self._pending_stk_prefix:
+                            txt = f"{self._pending_stk_prefix} {txt}"
+                            self._pending_stk_prefix = ""
                         self.events.append(("p", self._p_cls, txt))
             self._buf = []
         elif t in ("td", "th") and self._td_stack:
@@ -189,8 +266,16 @@ class _CellarHtmlParser(HTMLParser):
             return
         if self._stop or self._skip_depth > 0:
             return
-        if self._in_p:
+        if self._in_span_noparag:
+            self._noparag_buf.append(data)
+        elif self._in_grid_col1:
+            self._grid_col1_buf.append(data)
+        elif self._in_p:
             self._buf.append(data)
+        elif self._in_grid_col2:
+            self._grid_col2_buf.append(data)
+        elif self._in_inline_div:
+            self._inline_div_buf.append(data)
         elif self._td_stack:
             self._td_stack[-1].append(data)
 
@@ -376,13 +461,13 @@ def parse_eu_xhtml(entry: Dict) -> Act:
         title=title[:240],
         popular_title=popular[:140],
         doc_type=doc_type,
-        accession_number=celex,
-        eli=f"https://publications.europa.eu/resource/celex/{celex}",
+        accession_number=entry.get("fetchedCelex") or celex,
+        eli=f"https://publications.europa.eu/resource/celex/{entry.get('fetchedCelex') or celex}",
         year=year,
         number=number,
         dies_signi="",
         ministry="European Union",
-        status="Valid",
+        status=entry.get("status", "Valid"),
         has_body=len(paragraffer) > 0,
         ikraft_count=0,
         hjemmelslov_doc_id=None,

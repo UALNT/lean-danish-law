@@ -226,6 +226,7 @@ class TestArtifactsAndArchitecture(unittest.TestCase):
             "results/f2-definitions.csv",
             "results/f2-bek-shadowing.csv",
             "results/f4-traced.csv",
+            "results/f5-bills-summary.json",
         ):
             p = ROOT / rel
             self.assertTrue(p.exists() and p.stat().st_size > 100, f"Missing or empty {rel}")

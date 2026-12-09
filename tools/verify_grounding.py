@@ -404,6 +404,54 @@ def check_independent_xml_vs_lean(lean_per_act: List[Dict], live: bool = False) 
                 f"{src_kind} vs Lean IO mismatch on {doc_id}: "
                 f"{src_kind}=({raw_kaps},{raw_pars}) vs LeanIO=({lean_a['kapitler']},{lean_a['paragraffer']})"
             )
+
+    # Opus R3 #16: Independent EU Cellar XHTML cross-check vs Lean IO (GDPR + Pillar Two)
+    eu_idx_path = ROOT / "data" / "eu_index.json"
+    if eu_idx_path.exists():
+        eu_by_celex = {e["celex"]: e for e in json.loads(eu_idx_path.read_text(encoding="utf-8"))}
+        for celex in ("32016R0679", "32022L2523"):
+            doc_id = f"celex:{celex}"
+            lean_a = by_doc.get(doc_id)
+            if lean_a is None:
+                errors.append(f"Lean audit missing EU instrument {doc_id}")
+                continue
+            entry = eu_by_celex.get(celex, {})
+            fetched = entry.get("fetchedCelex") or celex
+            raw_xhtml = ""
+            if live:
+                u = f"https://publications.europa.eu/resource/celex/{fetched}"
+                req = urllib.request.Request(
+                    u,
+                    headers={"Accept": "application/xhtml+xml, text/html", "Accept-Language": "dan", "User-Agent": USER_AGENT},
+                )
+                with urllib.request.urlopen(req, timeout=25) as resp:
+                    raw_xhtml = resp.read().decode("utf-8", errors="replace")
+            else:
+                local_eu = ROOT / "data" / "xml_eu" / f"{celex.replace('/', '_')}.xhtml"
+                if local_eu.exists():
+                    raw_xhtml = local_eu.read_text(encoding="utf-8", errors="replace")
+            if not raw_xhtml:
+                errors.append(f"Missing EU XHTML for independent check: {doc_id}")
+                continue
+            # Standalone regex count of top-level article headings (before Annex/Bilag)
+            m_bilag = re.search(r'<p[^>]*class="(?:oj-doc-ti|doc-ti|title-annex-1)"[^>]*>\s*(?:BILAG|ANNEX)\b', raw_xhtml, re.I)
+            body_eu = raw_xhtml[: m_bilag.start()] if m_bilag else raw_xhtml
+            raw_arts = len(
+                re.findall(
+                    r'<p[^>]*class="(?:oj-ti-art|ti-art|title-article-norm)"[^>]*>\s*(?:Artikel|Article)\s+\d+',
+                    body_eu,
+                    re.I,
+                )
+            )
+            ok = (raw_arts == lean_a["paragraffer"]) and raw_arts > 0
+            print(
+                f"  [{'OK' if ok else 'FAIL'}] {doc_id:14s} euXHTML(arts={raw_arts:3d}) "
+                f"== LeanIO(arts={lean_a['paragraffer']:3d}) [{fetched}]"
+            )
+            if not ok:
+                errors.append(
+                    f"EU XHTML vs Lean IO mismatch on {doc_id} ({fetched}): euXHTML={raw_arts} vs LeanIO={lean_a['paragraffer']}"
+                )
     return errors
 
 

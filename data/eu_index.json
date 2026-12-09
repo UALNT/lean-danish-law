@@ -1,177 +1,257 @@
 [
   {
     "celex": "32014R0269",
+    "fetchedCelex": "02014R0269-20261116",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014R0269",
     "filename": "32014R0269.xhtml",
-    "language": "dan",
+    "language": "eng",
     "danishCitations": 519,
     "popularTitle": "",
-    "bytes": 91377
+    "bytes": 12385533
   },
   {
     "celex": "32006R0765",
+    "fetchedCelex": "02006R0765-20261015",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32006R0765",
     "filename": "32006R0765.xhtml",
     "language": "dan",
     "danishCitations": 397,
     "popularTitle": "",
-    "bytes": 166181
+    "bytes": 9372444
   },
   {
     "celex": "32013R0575",
+    "fetchedCelex": "02013R0575-20270101",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32013R0575",
     "filename": "32013R0575.xhtml",
     "language": "dan",
     "danishCitations": 387,
     "popularTitle": "Kapitalkravsforordningen (CRR)",
-    "bytes": 6475210
+    "bytes": 13558805
   },
   {
     "celex": "32010R1093",
+    "fetchedCelex": "02010R1093-20251231",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32010R1093",
     "filename": "32010R1093.xhtml",
     "language": "dan",
     "danishCitations": 356,
     "popularTitle": "",
-    "bytes": 377165
-  },
-  {
-    "celex": "32019R2033",
-    "docId": "celex:32019R2033",
-    "filename": "32019R2033.xhtml",
-    "language": "dan",
-    "danishCitations": 345,
-    "popularTitle": "",
-    "bytes": 846828
+    "bytes": 489245
   },
   {
     "celex": "32021R0821",
+    "fetchedCelex": "02021R0821-20260921",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32021R0821",
     "filename": "32021R0821.xhtml",
     "language": "dan",
-    "danishCitations": 337,
+    "danishCitations": 336,
     "popularTitle": "",
-    "bytes": 18761215
+    "bytes": 3265546
   },
   {
     "celex": "32013L0036",
+    "fetchedCelex": "02013L0036-20270111",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32013L0036",
     "filename": "32013L0036.xhtml",
     "language": "dan",
-    "danishCitations": 319,
+    "danishCitations": 317,
     "popularTitle": "Kapitalkravsdirektivet (CRD IV)",
-    "bytes": 1273178
+    "bytes": 1749614
+  },
+  {
+    "celex": "32019R2033",
+    "fetchedCelex": "02019R2033-20240109",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
+    "docId": "celex:32019R2033",
+    "filename": "32019R2033.xhtml",
+    "language": "dan",
+    "danishCitations": 303,
+    "popularTitle": "",
+    "bytes": 641625
   },
   {
     "celex": "32014R0833",
+    "fetchedCelex": "02014R0833-20260724",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014R0833",
     "filename": "32014R0833.xhtml",
     "language": "dan",
     "danishCitations": 254,
     "popularTitle": "",
-    "bytes": 78409
+    "bytes": 15025834
   },
   {
     "celex": "32016R0679",
+    "fetchedCelex": "02016R0679-20160504",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32016R0679",
     "filename": "32016R0679.xhtml",
     "language": "dan",
-    "danishCitations": 215,
+    "danishCitations": 212,
     "popularTitle": "Databeskyttelsesforordningen (GDPR)",
-    "bytes": 806795
+    "bytes": 475068
   },
   {
     "celex": "32015L0849",
+    "fetchedCelex": "02015L0849-20241230",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32015L0849",
     "filename": "32015L0849.xhtml",
     "language": "dan",
     "danishCitations": 173,
     "popularTitle": "Hvidvaskdirektivet (AMLD)",
-    "bytes": 451549
+    "bytes": 465104
   },
   {
     "celex": "32012R0648",
+    "fetchedCelex": "02012R0648-20270130",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32012R0648",
     "filename": "32012R0648.xhtml",
     "language": "dan",
     "danishCitations": 145,
     "popularTitle": "",
-    "bytes": 631214
+    "bytes": 1193948
   },
   {
     "celex": "32014L0065",
+    "fetchedCelex": "02014L0065-20260606",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014L0065",
     "filename": "32014L0065.xhtml",
     "language": "dan",
     "danishCitations": 133,
     "popularTitle": "MiFID II-direktivet",
-    "bytes": 1348605
+    "bytes": 1004068
   },
   {
     "celex": "32014R0208",
+    "fetchedCelex": "02014R0208-20260303",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014R0208",
     "filename": "32014R0208.xhtml",
     "language": "dan",
     "danishCitations": 122,
     "popularTitle": "",
-    "bytes": 85358
+    "bytes": 111479
   },
   {
     "celex": "32009L0138",
+    "fetchedCelex": "02009L0138-20270130",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32009L0138",
     "filename": "32009L0138.xhtml",
     "language": "dan",
     "danishCitations": 100,
     "popularTitle": "",
-    "bytes": 2315010
+    "bytes": 2761971
   },
   {
     "celex": "32023R1114",
+    "fetchedCelex": "02023R1114-20240109",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32023R1114",
     "filename": "32023R1114.xhtml",
     "language": "dan",
     "danishCitations": 94,
     "popularTitle": "MiCA-forordningen om markeder for kryptoaktiver",
-    "bytes": 1701228
+    "bytes": 1249930
   },
   {
     "celex": "32009L0065",
+    "fetchedCelex": "02009L0065-20260416",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32009L0065",
     "filename": "32009L0065.xhtml",
     "language": "dan",
     "danishCitations": 93,
     "popularTitle": "",
-    "bytes": 838093
+    "bytes": 885185
   },
   {
     "celex": "32014R0600",
+    "fetchedCelex": "02014R0600-20251123",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014R0600",
     "filename": "32014R0600.xhtml",
     "language": "dan",
     "danishCitations": 84,
     "popularTitle": "MiFIR-forordningen",
-    "bytes": 520817
+    "bytes": 744310
   },
   {
     "celex": "32011L0061",
+    "fetchedCelex": "02011L0061-20270416",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32011L0061",
     "filename": "32011L0061.xhtml",
     "language": "dan",
     "danishCitations": 79,
     "popularTitle": "",
-    "bytes": 848047
+    "bytes": 859140
   },
   {
     "celex": "32006L0048",
+    "fetchedCelex": "02006L0048-20140101",
+    "isConsolidated": true,
+    "inForce": false,
+    "status": "Repealed",
     "docId": "celex:32006L0048",
     "filename": "32006L0048.xhtml",
     "language": "dan",
     "danishCitations": 78,
     "popularTitle": "",
-    "bytes": 2990572
+    "bytes": 4352
   },
   {
     "celex": "32022R2554",
+    "fetchedCelex": "32022R2554",
+    "isConsolidated": false,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32022R2554",
     "filename": "32022R2554.xhtml",
     "language": "dan",
@@ -181,6 +261,10 @@
   },
   {
     "celex": "32011R0182",
+    "fetchedCelex": "32011R0182",
+    "isConsolidated": false,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32011R0182",
     "filename": "32011R0182.xhtml",
     "language": "dan",
@@ -190,69 +274,101 @@
   },
   {
     "celex": "31995L0046",
+    "fetchedCelex": "01995L0046-20180525",
+    "isConsolidated": true,
+    "inForce": false,
+    "status": "Repealed",
     "docId": "celex:31995L0046",
     "filename": "31995L0046.xhtml",
     "language": "dan",
     "danishCitations": 68,
     "popularTitle": "",
-    "bytes": 86845
+    "bytes": 4826
   },
   {
     "celex": "32014L0024",
+    "fetchedCelex": "02014L0024-20260101",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014L0024",
     "filename": "32014L0024.xhtml",
     "language": "dan",
     "danishCitations": 64,
     "popularTitle": "Udbudsdirektivet (Public Procurement)",
-    "bytes": 1545306
+    "bytes": 1031162
   },
   {
     "celex": "32002L0087",
+    "fetchedCelex": "02002L0087-20270130",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32002L0087",
     "filename": "32002L0087.xhtml",
     "language": "dan",
     "danishCitations": 63,
     "popularTitle": "",
-    "bytes": 114831
+    "bytes": 257569
   },
   {
     "celex": "32015L2366",
+    "fetchedCelex": "02015L2366-20250117",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32015L2366",
     "filename": "32015L2366.xhtml",
     "language": "dan",
     "danishCitations": 62,
     "popularTitle": "",
-    "bytes": 868865
+    "bytes": 604108
   },
   {
     "celex": "31992L0043",
+    "fetchedCelex": "01992L0043-20250714",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:31992L0043",
     "filename": "31992L0043.xhtml",
     "language": "dan",
     "danishCitations": 60,
     "popularTitle": "",
-    "bytes": 90887
+    "bytes": 403745
   },
   {
     "celex": "32004L0039",
+    "fetchedCelex": "02004L0039-20180103",
+    "isConsolidated": true,
+    "inForce": false,
+    "status": "Repealed",
     "docId": "celex:32004L0039",
     "filename": "32004L0039.xhtml",
     "language": "dan",
     "danishCitations": 56,
     "popularTitle": "",
-    "bytes": 217843
+    "bytes": 4477
   },
   {
     "celex": "32002R1606",
+    "fetchedCelex": "02002R1606-20080410",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32002R1606",
     "filename": "32002R1606.xhtml",
     "language": "dan",
     "danishCitations": 54,
     "popularTitle": "",
-    "bytes": 18581
+    "bytes": 31345
   },
   {
     "celex": "32018R1725",
+    "fetchedCelex": "32018R1725",
+    "isConsolidated": false,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32018R1725",
     "filename": "32018R1725.xhtml",
     "language": "dan",
@@ -262,114 +378,166 @@
   },
   {
     "celex": "32002L0058",
+    "fetchedCelex": "02002L0058-20091219",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32002L0058",
     "filename": "32002L0058.xhtml",
     "language": "dan",
     "danishCitations": 51,
     "popularTitle": "e-Databeskyttelsesdirektivet (ePrivacy)",
-    "bytes": 60982
+    "bytes": 53276
   },
   {
     "celex": "32013R0952",
+    "fetchedCelex": "02013R0952-20221212",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32013R0952",
     "filename": "32013R0952.xhtml",
     "language": "dan",
     "danishCitations": 49,
     "popularTitle": "EU-toldkodeksen (Union Customs Code)",
-    "bytes": 1269406
+    "bytes": 1038242
   },
   {
     "celex": "32013L0034",
+    "fetchedCelex": "02013L0034-20270130",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32013L0034",
     "filename": "32013L0034.xhtml",
     "language": "dan",
     "danishCitations": 47,
     "popularTitle": "",
-    "bytes": 740112
+    "bytes": 763346
   },
   {
     "celex": "32012R1025",
+    "fetchedCelex": "02012R1025-20241213",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32012R1025",
     "filename": "32012R1025.xhtml",
     "language": "dan",
     "danishCitations": 45,
     "popularTitle": "",
-    "bytes": 250052
+    "bytes": 144896
   },
   {
     "celex": "32019R1020",
+    "fetchedCelex": "02019R1020-20260812",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32019R1020",
     "filename": "32019R1020.xhtml",
     "language": "dan",
     "danishCitations": 45,
     "popularTitle": "",
-    "bytes": 441213
+    "bytes": 288938
   },
   {
     "celex": "32016L0680",
+    "fetchedCelex": "02016L0680-20160504",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32016L0680",
     "filename": "32016L0680.xhtml",
     "language": "dan",
     "danishCitations": 44,
     "popularTitle": "Retshåndhævelsesdirektivet (LED)",
-    "bytes": 407410
+    "bytes": 137924
   },
   {
     "celex": "32001R2580",
+    "fetchedCelex": "02001R2580-20260227",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32001R2580",
     "filename": "32001R2580.xhtml",
     "language": "dan",
     "danishCitations": 42,
     "popularTitle": "",
-    "bytes": 25591
+    "bytes": 125866
   },
   {
     "celex": "31986L0635",
+    "fetchedCelex": "01986L0635-20060905",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:31986L0635",
     "filename": "31986L0635.xhtml",
     "language": "dan",
     "danishCitations": 41,
     "popularTitle": "",
-    "bytes": 68564
+    "bytes": 113921
   },
   {
     "celex": "32004L0018",
+    "fetchedCelex": "02004L0018-20160418",
+    "isConsolidated": true,
+    "inForce": false,
+    "status": "Repealed",
     "docId": "celex:32004L0018",
     "filename": "32004L0018.xhtml",
     "language": "dan",
     "danishCitations": 41,
     "popularTitle": "",
-    "bytes": 2007561
+    "bytes": 4445
   },
   {
     "celex": "32001R0045",
+    "fetchedCelex": "02001R0045-20181211",
+    "isConsolidated": true,
+    "inForce": false,
+    "status": "Repealed",
     "docId": "celex:32001R0045",
     "filename": "32001R0045.xhtml",
-    "language": "dan",
+    "language": "eng",
     "danishCitations": 40,
     "popularTitle": "",
-    "bytes": 81020
+    "bytes": 4898
   },
   {
     "celex": "32009L0147",
+    "fetchedCelex": "02009L0147-20190626",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32009L0147",
     "filename": "32009L0147.xhtml",
     "language": "dan",
     "danishCitations": 40,
     "popularTitle": "",
-    "bytes": 375725
+    "bytes": 298986
   },
   {
     "celex": "32010R1095",
+    "fetchedCelex": "02010R1095-20251110",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32010R1095",
     "filename": "32010R1095.xhtml",
     "language": "dan",
     "danishCitations": 40,
     "popularTitle": "",
-    "bytes": 382326
+    "bytes": 453761
   },
   {
     "celex": "32016L1148",
+    "fetchedCelex": "32016L1148",
+    "isConsolidated": false,
+    "inForce": false,
+    "status": "Repealed",
     "docId": "celex:32016L1148",
     "filename": "32016L1148.xhtml",
     "language": "dan",
@@ -379,33 +547,62 @@
   },
   {
     "celex": "32006L0043",
+    "fetchedCelex": "02006L0043-20260318",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32006L0043",
     "filename": "32006L0043.xhtml",
     "language": "dan",
     "danishCitations": 37,
     "popularTitle": "",
-    "bytes": 243476
+    "bytes": 355971
   },
   {
     "celex": "32011L0016",
+    "fetchedCelex": "02011L0016-20300101",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32011L0016",
     "filename": "32011L0016.xhtml",
     "language": "dan",
     "danishCitations": 37,
     "popularTitle": "Direktivet om administrativt samarbejde på beskatningsområdet (DAC)",
-    "bytes": 119845
+    "bytes": 1091744
   },
   {
     "celex": "32000L0031",
+    "fetchedCelex": "02000L0031-20240217",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32000L0031",
     "filename": "32000L0031.xhtml",
     "language": "dan",
     "danishCitations": 36,
     "popularTitle": "",
-    "bytes": 71738
+    "bytes": 82238
+  },
+  {
+    "celex": "32004R0883",
+    "fetchedCelex": "02004R0883-20261101",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
+    "docId": "celex:32004R0883",
+    "filename": "32004R0883.xhtml",
+    "language": "dan",
+    "danishCitations": 36,
+    "popularTitle": "",
+    "bytes": 662637
   },
   {
     "celex": "32013L0017",
+    "fetchedCelex": "32013L0017",
+    "isConsolidated": false,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32013L0017",
     "filename": "32013L0017.xhtml",
     "language": "dan",
@@ -415,60 +612,88 @@
   },
   {
     "celex": "32014R0537",
+    "fetchedCelex": "02014R0537-20240109",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014R0537",
     "filename": "32014R0537.xhtml",
     "language": "dan",
     "danishCitations": 36,
     "popularTitle": "",
-    "bytes": 323452
+    "bytes": 226364
   },
   {
     "celex": "32008R0765",
+    "fetchedCelex": "02008R0765-20210716",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32008R0765",
     "filename": "32008R0765.xhtml",
     "language": "dan",
     "danishCitations": 35,
     "popularTitle": "",
-    "bytes": 376709
+    "bytes": 677338
   },
   {
     "celex": "31983L0349",
+    "fetchedCelex": "01983L0349-20130719",
+    "isConsolidated": true,
+    "inForce": false,
+    "status": "Repealed",
     "docId": "celex:31983L0349",
     "filename": "31983L0349.xhtml",
     "language": "dan",
     "danishCitations": 34,
     "popularTitle": "",
-    "bytes": 79958
+    "bytes": 4323
   },
   {
     "celex": "32001R0044",
+    "fetchedCelex": "02001R0044-20150110",
+    "isConsolidated": true,
+    "inForce": false,
+    "status": "Repealed",
     "docId": "celex:32001R0044",
     "filename": "32001R0044.xhtml",
     "language": "dan",
     "danishCitations": 34,
     "popularTitle": "",
-    "bytes": 76244
+    "bytes": 148048
   },
   {
     "celex": "32002R0881",
+    "fetchedCelex": "02002R0881-20261105",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32002R0881",
     "filename": "32002R0881.xhtml",
     "language": "dan",
     "danishCitations": 33,
     "popularTitle": "",
-    "bytes": 51262
+    "bytes": 943924
   },
   {
     "celex": "32012R0267",
+    "fetchedCelex": "02012R0267-20260801",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32012R0267",
     "filename": "32012R0267.xhtml",
     "language": "dan",
     "danishCitations": 33,
     "popularTitle": "",
-    "bytes": 1466258
+    "bytes": 1943435
   },
   {
     "celex": "32015L1535",
+    "fetchedCelex": "32015L1535",
+    "isConsolidated": false,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32015L1535",
     "filename": "32015L1535.xhtml",
     "language": "dan",
@@ -478,15 +703,23 @@
   },
   {
     "celex": "32019L1937",
+    "fetchedCelex": "02019L1937-20241230",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32019L1937",
     "filename": "32019L1937.xhtml",
     "language": "dan",
     "danishCitations": 32,
     "popularTitle": "",
-    "bytes": 462975
+    "bytes": 197833
   },
   {
     "celex": "32023R2411",
+    "fetchedCelex": "32023R2411",
+    "isConsolidated": false,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32023R2411",
     "filename": "32023R2411.xhtml",
     "language": "dan",
@@ -496,573 +729,803 @@
   },
   {
     "celex": "32014L0059",
+    "fetchedCelex": "02014L0059-20280512",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014L0059",
     "filename": "32014L0059.xhtml",
     "language": "dan",
     "danishCitations": 31,
     "popularTitle": "",
-    "bytes": 1386176
+    "bytes": 1416288
   },
   {
     "celex": "32003R1210",
+    "fetchedCelex": "02003R1210-20261024",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32003R1210",
     "filename": "32003R1210.xhtml",
     "language": "dan",
     "danishCitations": 30,
     "popularTitle": "",
-    "bytes": 45098
+    "bytes": 257365
   },
   {
     "celex": "32004R0314",
+    "fetchedCelex": "02004R0314-20260219",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32004R0314",
     "filename": "32004R0314.xhtml",
     "language": "dan",
     "danishCitations": 30,
     "popularTitle": "",
-    "bytes": 239187
+    "bytes": 103825
   },
   {
     "celex": "32005L0036",
+    "fetchedCelex": "02005L0036-20251029",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32005L0036",
     "filename": "32005L0036.xhtml",
     "language": "dan",
     "danishCitations": 30,
     "popularTitle": "",
-    "bytes": 1857388
+    "bytes": 2036633
   },
   {
     "celex": "32005R1183",
+    "fetchedCelex": "02005R1183-20251210",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32005R1183",
     "filename": "32005R1183.xhtml",
     "language": "dan",
     "danishCitations": 30,
     "popularTitle": "",
-    "bytes": 117078
+    "bytes": 388026
   },
   {
     "celex": "32006R0305",
+    "fetchedCelex": "02006R0305-20240913",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32006R0305",
     "filename": "32006R0305.xhtml",
     "language": "dan",
     "danishCitations": 30,
     "popularTitle": "",
-    "bytes": 109855
+    "bytes": 44551
   },
   {
     "celex": "32018L1972",
+    "fetchedCelex": "02018L1972-20241018",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32018L1972",
     "filename": "32018L1972.xhtml",
     "language": "dan",
     "danishCitations": 30,
     "popularTitle": "",
-    "bytes": 1582471
+    "bytes": 931593
   },
   {
     "celex": "32003R0147",
+    "fetchedCelex": "02003R0147-20240913",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32003R0147",
     "filename": "32003R0147.xhtml",
     "language": "dan",
     "danishCitations": 29,
     "popularTitle": "",
-    "bytes": 9270
+    "bytes": 82926
   },
   {
     "celex": "32006R1412",
+    "fetchedCelex": "02006R1412-20240913",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32006R1412",
     "filename": "32006R1412.xhtml",
     "language": "dan",
     "danishCitations": 29,
     "popularTitle": "",
-    "bytes": 115764
+    "bytes": 38756
   },
   {
     "celex": "32009R1284",
+    "fetchedCelex": "02009R1284-20261015",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32009R1284",
     "filename": "32009R1284.xhtml",
     "language": "dan",
     "danishCitations": 29,
     "popularTitle": "",
-    "bytes": 147435
+    "bytes": 81907
   },
   {
     "celex": "32011R0101",
+    "fetchedCelex": "02011R0101-20260131",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32011R0101",
     "filename": "32011R0101.xhtml",
     "language": "dan",
     "danishCitations": 29,
     "popularTitle": "",
-    "bytes": 105911
+    "bytes": 179728
   },
   {
     "celex": "32011R0359",
+    "fetchedCelex": "02011R0359-20260724",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32011R0359",
     "filename": "32011R0359.xhtml",
     "language": "dan",
     "danishCitations": 29,
     "popularTitle": "",
-    "bytes": 108288
+    "bytes": 891196
   },
   {
     "celex": "32011R0753",
+    "fetchedCelex": "02011R0753-20240913",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32011R0753",
     "filename": "32011R0753.xhtml",
     "language": "dan",
     "danishCitations": 29,
     "popularTitle": "",
-    "bytes": 244390
+    "bytes": 370037
   },
   {
     "celex": "32012R0036",
+    "fetchedCelex": "02012R0036-20260520",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32012R0036",
     "filename": "32012R0036.xhtml",
     "language": "dan",
     "danishCitations": 29,
     "popularTitle": "",
-    "bytes": 456035
+    "bytes": 1708860
   },
   {
     "celex": "32012R0377",
+    "fetchedCelex": "02012R0377-20250924",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32012R0377",
     "filename": "32012R0377.xhtml",
     "language": "dan",
     "danishCitations": 29,
     "popularTitle": "",
-    "bytes": 79294
+    "bytes": 70895
   },
   {
     "celex": "32016R1686",
+    "fetchedCelex": "02016R1686-20251124",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32016R1686",
     "filename": "32016R1686.xhtml",
     "language": "dan",
     "danishCitations": 29,
     "popularTitle": "",
-    "bytes": 72666
+    "bytes": 99685
   },
   {
     "celex": "32017R1509",
+    "fetchedCelex": "02017R1509-20261012",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32017R1509",
     "filename": "32017R1509.xhtml",
     "language": "dan",
     "danishCitations": 29,
     "popularTitle": "",
-    "bytes": 1314661
+    "bytes": 1915967
   },
   {
     "celex": "32019L0944",
+    "fetchedCelex": "02019L0944-20251012",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32019L0944",
     "filename": "32019L0944.xhtml",
     "language": "dan",
     "danishCitations": 29,
     "popularTitle": "",
-    "bytes": 694503
+    "bytes": 563726
   },
   {
     "celex": "32020L1828",
+    "fetchedCelex": "02020L1828-20280920",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32020L1828",
     "filename": "32020L1828.xhtml",
     "language": "dan",
     "danishCitations": 29,
     "popularTitle": "",
-    "bytes": 265366
+    "bytes": 145540
   },
   {
     "celex": "32022R0263",
+    "fetchedCelex": "02022R0263-20250225",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32022R0263",
     "filename": "32022R0263.xhtml",
     "language": "dan",
     "danishCitations": 29,
     "popularTitle": "",
-    "bytes": 153220
+    "bytes": 197085
   },
   {
     "celex": "32014R0692",
+    "fetchedCelex": "02014R0692-20250225",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014R0692",
     "filename": "32014R0692.xhtml",
     "language": "dan",
     "danishCitations": 28,
     "popularTitle": "",
-    "bytes": 49753
+    "bytes": 191626
   },
   {
     "celex": "31977L0799",
+    "fetchedCelex": "01977L0799-20130101",
+    "isConsolidated": true,
+    "inForce": false,
+    "status": "Repealed",
     "docId": "celex:31977L0799",
     "filename": "31977L0799.xhtml",
     "language": "dan",
     "danishCitations": 27,
     "popularTitle": "",
-    "bytes": 21161
+    "bytes": 4362
   },
   {
     "celex": "32013R0401",
+    "fetchedCelex": "02013R0401-20260429",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32013R0401",
     "filename": "32013R0401.xhtml",
     "language": "dan",
     "danishCitations": 27,
     "popularTitle": "",
-    "bytes": 62632
+    "bytes": 483954
   },
   {
     "celex": "32014R0224",
+    "fetchedCelex": "02014R0224-20250326",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014R0224",
     "filename": "32014R0224.xhtml",
     "language": "dan",
     "danishCitations": 27,
     "popularTitle": "",
-    "bytes": 81852
+    "bytes": 201798
   },
   {
     "celex": "32014R0747",
+    "fetchedCelex": "02014R0747-20260622",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014R0747",
     "filename": "32014R0747.xhtml",
     "language": "dan",
     "danishCitations": 27,
     "popularTitle": "",
-    "bytes": 95875
+    "bytes": 119258
   },
   {
     "celex": "32014R1352",
+    "fetchedCelex": "02014R1352-20240913",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014R1352",
     "filename": "32014R1352.xhtml",
     "language": "dan",
     "danishCitations": 27,
     "popularTitle": "",
-    "bytes": 180778
+    "bytes": 170708
   },
   {
     "celex": "32015R0735",
+    "fetchedCelex": "02015R0735-20260624",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32015R0735",
     "filename": "32015R0735.xhtml",
     "language": "dan",
     "danishCitations": 27,
     "popularTitle": "",
-    "bytes": 94181
+    "bytes": 151016
   },
   {
     "celex": "32015R1755",
+    "fetchedCelex": "02015R1755-20250924",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32015R1755",
     "filename": "32015R1755.xhtml",
     "language": "dan",
     "danishCitations": 27,
     "popularTitle": "",
-    "bytes": 69946
+    "bytes": 81205
   },
   {
     "celex": "32016R0044",
+    "fetchedCelex": "02016R0044-20261013",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32016R0044",
     "filename": "32016R0044.xhtml",
     "language": "dan",
     "danishCitations": 27,
     "popularTitle": "",
-    "bytes": 221286
+    "bytes": 317862
   },
   {
     "celex": "32017R1001",
+    "fetchedCelex": "02017R1001-20251201",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32017R1001",
     "filename": "32017R1001.xhtml",
     "language": "dan",
     "danishCitations": 27,
     "popularTitle": "",
-    "bytes": 854426
+    "bytes": 727491
   },
   {
     "celex": "32017R1770",
+    "fetchedCelex": "02017R1770-20251203",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32017R1770",
     "filename": "32017R1770.xhtml",
     "language": "dan",
     "danishCitations": 27,
     "popularTitle": "",
-    "bytes": 72015
+    "bytes": 114235
   },
   {
     "celex": "32017R2063",
+    "fetchedCelex": "02017R2063-20251217",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32017R2063",
     "filename": "32017R2063.xhtml",
     "language": "dan",
     "danishCitations": 27,
     "popularTitle": "",
-    "bytes": 139392
+    "bytes": 271140
   },
   {
     "celex": "32018R1542",
+    "fetchedCelex": "02018R1542-20260703",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32018R1542",
     "filename": "32018R1542.xhtml",
     "language": "dan",
     "danishCitations": 27,
     "popularTitle": "",
-    "bytes": 75545
+    "bytes": 191985
   },
   {
     "celex": "32024R1689",
+    "fetchedCelex": "02024R1689-20260727",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32024R1689",
     "filename": "32024R1689.xhtml",
     "language": "dan",
     "danishCitations": 26,
     "popularTitle": "Forordningen om kunstig intelligens (EU AI Act)",
-    "bytes": 1288814
+    "bytes": 870031
   },
   {
     "celex": "32012R0260",
+    "fetchedCelex": "02012R0260-20240408",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32012R0260",
     "filename": "32012R0260.xhtml",
     "language": "dan",
     "danishCitations": 25,
     "popularTitle": "",
-    "bytes": 213038
+    "bytes": 174287
   },
   {
     "celex": "32004L0109",
+    "fetchedCelex": "02004L0109-20240109",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32004L0109",
     "filename": "32004L0109.xhtml",
     "language": "dan",
     "danishCitations": 24,
     "popularTitle": "",
-    "bytes": 253934
+    "bytes": 270059
   },
   {
     "celex": "32006L0112",
+    "fetchedCelex": "02006L0112-20270101",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32006L0112",
     "filename": "32006L0112.xhtml",
     "language": "dan",
     "danishCitations": 24,
     "popularTitle": "Momsdirektivet (EU VAT Directive)",
-    "bytes": 1741919
+    "bytes": 1863813
   },
   {
     "celex": "32007L0064",
+    "fetchedCelex": "02007L0064-20091207",
+    "isConsolidated": true,
+    "inForce": false,
+    "status": "Repealed",
     "docId": "celex:32007L0064",
     "filename": "32007L0064.xhtml",
     "language": "dan",
     "danishCitations": 24,
     "popularTitle": "",
-    "bytes": 457566
+    "bytes": 265282
   },
   {
     "celex": "32014L0023",
+    "fetchedCelex": "02014L0023-20260101",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014L0023",
     "filename": "32014L0023.xhtml",
     "language": "dan",
     "danishCitations": 24,
     "popularTitle": "",
-    "bytes": 714556
+    "bytes": 416334
   },
   {
     "celex": "32001L0083",
+    "fetchedCelex": "02001L0083-20250101",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32001L0083",
     "filename": "32001L0083.xhtml",
     "language": "dan",
     "danishCitations": 23,
     "popularTitle": "",
-    "bytes": 231501
+    "bytes": 1531795
   },
   {
     "celex": "32003L0087",
+    "fetchedCelex": "02003L0087-20240301",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32003L0087",
     "filename": "32003L0087.xhtml",
     "language": "dan",
     "danishCitations": 23,
     "popularTitle": "",
-    "bytes": 122681
+    "bytes": 740622
   },
   {
     "celex": "32014L0025",
+    "fetchedCelex": "02014L0025-20260101",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014L0025",
     "filename": "32014L0025.xhtml",
     "language": "dan",
     "danishCitations": 23,
     "popularTitle": "",
-    "bytes": 1371938
+    "bytes": 854171
   },
   {
     "celex": "32014R0596",
+    "fetchedCelex": "02014R0596-20260605",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014R0596",
     "filename": "32014R0596.xhtml",
     "language": "dan",
     "danishCitations": 23,
     "popularTitle": "",
-    "bytes": 547580
+    "bytes": 443897
   },
   {
     "celex": "32015L2302",
+    "fetchedCelex": "02015L2302-20290329",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32015L2302",
     "filename": "32015L2302.xhtml",
     "language": "dan",
     "danishCitations": 23,
     "popularTitle": "",
-    "bytes": 277165
+    "bytes": 205487
   },
   {
     "celex": "32005L0060",
+    "fetchedCelex": "02005L0060-20170626",
+    "isConsolidated": true,
+    "inForce": false,
+    "status": "Repealed",
     "docId": "celex:32005L0060",
     "filename": "32005L0060.xhtml",
     "language": "dan",
     "danishCitations": 22,
     "popularTitle": "",
-    "bytes": 252968
+    "bytes": 5568
   },
   {
     "celex": "32008L0098",
+    "fetchedCelex": "02008L0098-20251016",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32008L0098",
     "filename": "32008L0098.xhtml",
     "language": "dan",
     "danishCitations": 22,
     "popularTitle": "",
-    "bytes": 315567
+    "bytes": 526085
   },
   {
     "celex": "32009R1060",
+    "fetchedCelex": "02009R1060-20250117",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32009R1060",
     "filename": "32009R1060.xhtml",
     "language": "dan",
     "danishCitations": 22,
     "popularTitle": "",
-    "bytes": 337906
+    "bytes": 510623
   },
   {
     "celex": "32014R1286",
+    "fetchedCelex": "02014R1286-20240109",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014R1286",
     "filename": "32014R1286.xhtml",
     "language": "dan",
     "danishCitations": 22,
     "popularTitle": "",
-    "bytes": 233830
+    "bytes": 158385
   },
   {
     "celex": "32015R0847",
+    "fetchedCelex": "02015R0847-20200101",
+    "isConsolidated": true,
+    "inForce": false,
+    "status": "Repealed",
     "docId": "celex:32015R0847",
     "filename": "32015R0847.xhtml",
     "language": "dan",
     "danishCitations": 22,
     "popularTitle": "",
-    "bytes": 164116
+    "bytes": 80974
   },
   {
     "celex": "32004L0035",
+    "fetchedCelex": "02004L0035-20190626",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32004L0035",
     "filename": "32004L0035.xhtml",
     "language": "dan",
     "danishCitations": 21,
     "popularTitle": "",
-    "bytes": 70206
-  },
-  {
-    "celex": "32004R0883",
-    "docId": "celex:32004R0883",
-    "filename": "32004R0883.xhtml",
-    "language": "eng",
-    "danishCitations": 21,
-    "popularTitle": "",
-    "bytes": 483183
+    "bytes": 93037
   },
   {
     "celex": "32009L0031",
+    "fetchedCelex": "02009L0031-20181224",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32009L0031",
     "filename": "32009L0031.xhtml",
     "language": "dan",
     "danishCitations": 21,
     "popularTitle": "",
-    "bytes": 275039
+    "bytes": 110903
   },
   {
     "celex": "32009R0428",
+    "fetchedCelex": "02009R0428-20211007",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32009R0428",
     "filename": "32009R0428.xhtml",
     "language": "dan",
     "danishCitations": 21,
     "popularTitle": "",
-    "bytes": 4460114
+    "bytes": 5518039
   },
   {
     "celex": "32017R0745",
+    "fetchedCelex": "02017R0745-20261109",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32017R0745",
     "filename": "32017R0745.xhtml",
     "language": "dan",
     "danishCitations": 21,
     "popularTitle": "",
-    "bytes": 1681716
+    "bytes": 1675917
   },
   {
     "celex": "32018L2001",
+    "fetchedCelex": "02018L2001-20240716",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32018L2001",
     "filename": "32018L2001.xhtml",
     "language": "dan",
     "danishCitations": 21,
     "popularTitle": "",
-    "bytes": 1843425
+    "bytes": 2329444
   },
   {
     "celex": "32022R2065",
+    "fetchedCelex": "02022R2065-20221027",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32022R2065",
     "filename": "32022R2065.xhtml",
     "language": "dan",
     "danishCitations": 21,
     "popularTitle": "Forordningen om digitale tjenester (DSA)",
-    "bytes": 847027
+    "bytes": 467111
   },
   {
     "celex": "31989L0391",
+    "fetchedCelex": "01989L0391-20081211",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:31989L0391",
     "filename": "31989L0391.xhtml",
     "language": "dan",
     "danishCitations": 20,
     "popularTitle": "",
-    "bytes": 37107
+    "bytes": 57224
   },
   {
     "celex": "32010R0356",
+    "fetchedCelex": "02010R0356-20240913",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32010R0356",
     "filename": "32010R0356.xhtml",
     "language": "dan",
     "danishCitations": 20,
     "popularTitle": "",
-    "bytes": 94032
+    "bytes": 135004
   },
   {
     "celex": "32008R0300",
+    "fetchedCelex": "02008R0300-20260802",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32008R0300",
     "filename": "32008R0300.xhtml",
     "language": "dan",
     "danishCitations": 19,
     "popularTitle": "",
-    "bytes": 145961
+    "bytes": 255055
   },
   {
     "celex": "32010L0013",
+    "fetchedCelex": "02010L0013-20250208",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32010L0013",
     "filename": "32010L0013.xhtml",
     "language": "dan",
     "danishCitations": 19,
     "popularTitle": "",
-    "bytes": 277763
+    "bytes": 200081
   },
   {
     "celex": "32014L0090",
+    "fetchedCelex": "02014L0090-20260802",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014L0090",
     "filename": "32014L0090.xhtml",
     "language": "dan",
     "danishCitations": 19,
     "popularTitle": "",
-    "bytes": 542342
+    "bytes": 873123
   },
   {
     "celex": "32016L0097",
+    "fetchedCelex": "02016L0097-20241009",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32016L0097",
     "filename": "32016L0097.xhtml",
     "language": "dan",
     "danishCitations": 19,
     "popularTitle": "",
-    "bytes": 407642
-  },
-  {
-    "celex": "32019R2088",
-    "docId": "celex:32019R2088",
-    "filename": "32019R2088.xhtml",
-    "language": "dan",
-    "danishCitations": 19,
-    "popularTitle": "",
-    "bytes": 172902
+    "bytes": 269061
   },
   {
     "celex": "32022R0868",
+    "fetchedCelex": "32022R0868",
+    "isConsolidated": false,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32022R0868",
     "filename": "32022R0868.xhtml",
     "language": "dan",
@@ -1071,97 +1534,154 @@
     "bytes": 386718
   },
   {
+    "celex": "32012R1215",
+    "fetchedCelex": "02012R1215-20150226",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
+    "docId": "celex:32012R1215",
+    "filename": "32012R1215.xhtml",
+    "language": "dan",
+    "danishCitations": 18,
+    "popularTitle": "",
+    "bytes": 178186
+  },
+  {
     "celex": "32022L2555",
+    "fetchedCelex": "02022L2555-20221227",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32022L2555",
     "filename": "32022L2555.xhtml",
-    "language": "dan",
+    "language": "eng",
     "danishCitations": 15,
     "popularTitle": "NIS 2-direktivet om cybersikkerhed",
-    "bytes": 710137
+    "bytes": 350798
   },
   {
     "celex": "32009L0133",
+    "fetchedCelex": "02009L0133-20130701",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32009L0133",
     "filename": "32009L0133.xhtml",
     "language": "dan",
     "danishCitations": 13,
     "popularTitle": "Fusionsskattedirektivet",
-    "bytes": 123734
+    "bytes": 84287
   },
   {
     "celex": "32022R1925",
+    "fetchedCelex": "02022R1925-20221012",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32022R1925",
     "filename": "32022R1925.xhtml",
     "language": "dan",
     "danishCitations": 12,
     "popularTitle": "Forordningen om digitale markeder (DMA)",
-    "bytes": 530492
+    "bytes": 279913
   },
   {
     "celex": "32011L0096",
+    "fetchedCelex": "02011L0096-20150217",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32011L0096",
     "filename": "32011L0096.xhtml",
     "language": "dan",
     "danishCitations": 10,
     "popularTitle": "Moder-/datterselskabsdirektivet",
-    "bytes": 96037
+    "bytes": 65196
   },
   {
     "celex": "32022L2523",
+    "fetchedCelex": "02022L2523-20221222",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32022L2523",
     "filename": "32022L2523.xhtml",
     "language": "dan",
     "danishCitations": 10,
     "popularTitle": "Minimumsbeskatningsdirektivet (EU Pillar Two 15%)",
-    "bytes": 791840
+    "bytes": 607004
   },
   {
     "celex": "32016L1164",
+    "fetchedCelex": "02016L1164-20220101",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32016L1164",
     "filename": "32016L1164.xhtml",
     "language": "dan",
     "danishCitations": 8,
     "popularTitle": "Direktivet om bekæmpelse af skatteundgåelse (ATAD)",
-    "bytes": 118097
+    "bytes": 98338
   },
   {
     "celex": "32003L0096",
+    "fetchedCelex": "02003L0096-20230110",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32003L0096",
     "filename": "32003L0096.xhtml",
     "language": "dan",
     "danishCitations": 5,
     "popularTitle": "Energibeskatningsdirektivet (EU Energy Tax Directive)",
-    "bytes": 187695
+    "bytes": 181759
   },
   {
     "celex": "32003L0049",
+    "fetchedCelex": "02003L0049-20130701",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32003L0049",
     "filename": "32003L0049.xhtml",
     "language": "dan",
     "danishCitations": 4,
     "popularTitle": "Rente-/royaltydirektivet",
-    "bytes": 58962
+    "bytes": 48475
   },
   {
     "celex": "32014R0651",
+    "fetchedCelex": "02014R0651-20230701",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32014R0651",
     "filename": "32014R0651.xhtml",
     "language": "dan",
     "danishCitations": 2,
     "popularTitle": "Generel gruppefritagelsesforordning (GBER State Aid)",
-    "bytes": 2640606
+    "bytes": 2470936
   },
   {
     "celex": "32015R1589",
+    "fetchedCelex": "02015R1589-20150924",
+    "isConsolidated": true,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32015R1589",
     "filename": "32015R1589.xhtml",
     "language": "dan",
     "danishCitations": 1,
     "popularTitle": "Statsstøtteprocedureforordningen (State Aid Procedural Reg)",
-    "bytes": 154389
+    "bytes": 75374
   },
   {
     "celex": "12016E/TXT",
+    "fetchedCelex": "12016E/TXT",
+    "isConsolidated": false,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:12016E/TXT",
     "filename": "12016E_TXT.xhtml",
     "language": "dan",
@@ -1171,6 +1691,10 @@
   },
   {
     "celex": "12016M/TXT",
+    "fetchedCelex": "12016M/TXT",
+    "isConsolidated": false,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:12016M/TXT",
     "filename": "12016M_TXT.xhtml",
     "language": "dan",
@@ -1180,6 +1704,10 @@
   },
   {
     "celex": "12016P/TXT",
+    "fetchedCelex": "12016P/TXT",
+    "isConsolidated": false,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:12016P/TXT",
     "filename": "12016P_TXT.xhtml",
     "language": "dan",
@@ -1189,6 +1717,10 @@
   },
   {
     "celex": "32023R2831",
+    "fetchedCelex": "32023R2831",
+    "isConsolidated": false,
+    "inForce": true,
+    "status": "Valid",
     "docId": "celex:32023R2831",
     "filename": "32023R2831.xhtml",
     "language": "dan",

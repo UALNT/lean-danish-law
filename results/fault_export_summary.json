@@ -1,17 +1,17 @@
 {
   "totalInstruments": 10279,
   "repealedTargetRows": 1198,
-  "missingRefRows": 16155,
+  "missingRefRows": 17467,
   "unresolvedAliasRows": 5536,
   "danishToEuLinks": 2414,
-  "danishToEuValid": 990,
-  "danishToEuMissing": 182,
-  "danishToEuExternal": 1242,
+  "danishToEuValid": 956,
+  "danishToEuMissing": 202,
+  "danishToEuExternal": 1247,
   "stratifiedSampleSize": 200,
   "strataCounts": {
-    "statute_internal": 119859,
+    "statute_internal": 119798,
     "statute_cross_act": 17513,
-    "bek_all": 196989,
-    "danish_to_eu": 1172
+    "bek_all": 196847,
+    "danish_to_eu": 1167
   }
 }

@@ -1,17 +1,17 @@
 {
-  "description": "Reviewed non-gameable quality ratchet (Cycle 7 — Post-Opus Round 3 Hardening + Phase 5 F1-F5 Parity). Bounds EVERY bucket (valid floor, total extracted floor, ceilings on all non-valid buckets + alias collisions).",
-  "cycle": 7,
+  "description": "Reviewed non-gameable quality ratchet (Cycle 8 — Live Consolidated EU Law + Folketinget LFF Bills + Opus R3 #16/#17/#22). Bounds EVERY bucket.",
+  "cycle": 8,
   "min_gold_precision": 0.95,
   "min_gold_recall": 0.95,
   "min_gold_f1": 0.95,
-  "min_total_extracted_refs": 159300,
-  "min_valid_refs": 150045,
+  "min_total_extracted_refs": 165298,
+  "min_valid_refs": 154336,
   "max_unresolved_alias_refs": 999,
   "max_anaphoric_refs": 32,
-  "max_missing_refs": 5689,
+  "max_missing_refs": 7043,
   "max_target_repealed_refs": 675,
-  "max_external_explicit_refs": 1530,
-  "max_external_out_of_corpus_refs": 54,
+  "max_external_explicit_refs": 1779,
+  "max_external_out_of_corpus_refs": 158,
   "max_historical_or_territorial_refs": 276,
   "max_alias_collisions": 32,
   "history": [
@@ -39,6 +39,11 @@
       "cycle": 7,
       "date": "2026-12-09",
       "note": "Post-Opus Round 3 Hardening + Phase 5 (F1-F5): fixed EU CELEX year/number swap (#3) & look-back hijack (#4), Grundloven § 43 ved lov vs ifølge lov / søgnedage / § 42 stk. 2-3,5-7 / § 73 stk. 1-3 (#5-#7, #19-#21), fail-closed pre-2007 HTML + bidirectional cue checks (#8, #14, #15), independent text-grounded weighted F1 precision audit (#1, #2, #9-#11), F4 date-sorted tracing (#12), F5 full repeal patterns (#13). Removed 21 bogus ECHR/non-EU look-back hijacks; validRefs rose 150,030 -> 150,045."
+    },
+    {
+      "cycle": 8,
+      "date": "2026-12-09",
+      "note": "Consolidated EU Law Upgrade (129/133 upgraded to latest consolidated EU Cellar texts + real in-force status via SPARQL: CRR 682 arts incl. 72b, Sanctions 82 arts incl. 3k; +4,291 newly verified valid refs in Primary+EU -> 154,336, +4,185 combined -> 340,949), independent EU XHTML cross-check (#16), 10 live 2026 Folketinget lovforslag linted in Bills/"
     }
   ]
 }

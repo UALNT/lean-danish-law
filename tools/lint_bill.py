@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 _STK_SPLIT_RE = re.compile(r"(?:^|\n)\s*Stk\.\s*(\d+)\.\s*", re.IGNORECASE)
 _AMEND_ACT_RE = re.compile(
-    r"\bI\s+((?:lov\s+om\s+[^,.;:\n]{3,90}|[a-zæøå]{3,}loven))\b[\s\S]{0,160}?foretages\s+følgende\s+ændring",
+    r"\bI\s+((?:lov\s+om\s+[^,.;:\n]{3,95}|[a-zæøå]{3,}loven))\b[\s\S]{0,650}?foretages\s+følgende\s+ændring",
     re.IGNORECASE,
 )
 # Opus R3 #13: support ALL common Danish repeal phrasings!

@@ -2,7 +2,7 @@
 
 A Lean 4 formalization and verification engine for **Danish legislation**, inspired by [`richardsondx/lean-canadian-law`](https://github.com/richardsondx/lean-canadian-law) and `lexifina/lean-us-law`.
 
-Fetches official **LexDania XML** and **pre-2007 full-text HTML** directly from [Retsinformation.dk](https://www.retsinformation.dk) plus **official Danish EU legislation (ELI XHTML)** from the [EU Publications Office Cellar API](https://publications.europa.eu), builds a unified source-namespaced JSONL corpus covering **10,279 legal instruments** (`1,545` Danish primary statutes `LOVH`/`LBKH` incl. *Grundloven* 1953 + `8,601` executive orders & royal decrees `BEKH`/`ANDH` + `133` EU Regulations, Directives & Treaties under `celex:`), verifies **366,594 cross-references across 161,584 `§§`/articles and 417,883 `stk.`** in **1.8 seconds** via a compiled **Lean 4 `IO` engine** (`Std.HashMap` + `Lean.Data.Json`), and encodes executable statutory, constitutional & tax-policy rules (`F6` layer) proved strictly in the **pure Lean 4 kernel** (zero `native_decide`).
+Fetches official **LexDania XML** and **pre-2007 full-text HTML** directly from [Retsinformation.dk](https://www.retsinformation.dk) plus **official consolidated Danish EU legislation (ELI XHTML)** from the [EU Publications Office Cellar API](https://publications.europa.eu), builds a unified source-namespaced JSONL corpus covering **10,279 legal instruments** (`1,545` Danish primary statutes `LOVH`/`LBKH` incl. *Grundloven* 1953 + `8,601` executive orders & royal decrees `BEKH`/`ANDH` + `133` consolidated EU Regulations, Directives & Treaties under `celex:`), verifies **372,230 cross-references across 162,117 `§§`/articles and 430,677 `stk.`** in **1.85 seconds** via a compiled **Lean 4 `IO` engine** (`Std.HashMap` + `Lean.Data.Json`), and encodes executable statutory, constitutional & tax-policy rules (`F6` layer) proved strictly in the **pure Lean 4 kernel** (zero `native_decide`).
 
 ## Architecture & Verification Philosophy
 
@@ -31,7 +31,7 @@ Following independent cross-model adversarial audits (Claude Opus), the reposito
   - `F1` Per-fault CSV catalog (`results/repealed-target-refs.csv`, `results/missing-refs.csv`, `results/eu-cross-links.csv`) + seeded 200-row stratified precision audit (`results/f1-precision-report.md`: **95.5% unweighted [95% CI 91.7–97.6%], 94.2% pool-weighted**, with transparent fault-list triage).
   - `F2` Danish defined-term & Act-family consistency checker (`tools/check_definitions.py`: **10,828 formal definitions**, **181 BEK-vs-*hjemmelslov* shadows**).
   - `F4` Forensic fault-to-amending-act tracer (`tools/trace_faults.py`: **1,198 repealed-target citations** traced in `results/f4-traced.csv`).
-  - `F5` Folketinget draft bill (*lovforslag*) linter (`tools/lint_bill.py`: outbound Danish + EU citation check + consequential repeal blast radius across all 10,279 instruments + *Grundloven*/TFEU checklist).
+  - `F5` Folketinget draft bill (*lovforslag*) linter (`tools/lint_bill.py` & `tools/fetch_and_lint_bills.py`): linted **10 live 2026 Folketinget bills** ([Bills/](Bills/), [results/f5-bills-report.md](results/f5-bills-report.md)) against all 10,279 Danish + consolidated EU instruments with consequential repeal blast radius & *Grundloven*/TFEU checklist.
 
 ## Usage
 

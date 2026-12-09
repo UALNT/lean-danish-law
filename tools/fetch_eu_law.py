@@ -15,7 +15,7 @@ import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "data" / "xml_eu"
@@ -95,54 +95,109 @@ def discover_top_cited_celex(top_n: int = 100) -> Dict[str, int]:
     return selected
 
 
+def query_cellar_consolidations_and_status(celex_list: List[str]) -> Dict[str, Dict[str, Any]]:
+    """Batch-query EU Publications Office Cellar SPARQL for:
+      1. Real `inForce` status (`cdm:resource_legal_in-force`) — fixes Opus R3 #16!
+      2. Latest consolidated CELEX (`0YYYY...` via `cdm:act_consolidated_based_on_resource_legal`) — fixes Opus R3 #2!
+    """
+    info: Dict[str, Dict[str, Any]] = {c: {"inForce": True, "consolidatedCelex": None} for c in celex_list}
+    # Batch in chunks of 45 to keep SPARQL URLs concise and fast
+    for i in range(0, len(celex_list), 45):
+        chunk = [c for c in celex_list[i : i + 45] if "/" not in c]
+        if not chunk:
+            continue
+        vals = " ".join(f'"{c}"^^<http://www.w3.org/2001/XMLSchema#string>' for c in chunk)
+        q = (
+            "PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>\n"
+            "SELECT ?base (SAMPLE(?inf) AS ?inforce) (MAX(?cons) AS ?latest) WHERE {\n"
+            f"  VALUES ?base {{ {vals} }}\n"
+            "  ?w cdm:resource_legal_id_celex ?base .\n"
+            "  OPTIONAL { ?w cdm:resource_legal_in-force ?inf . }\n"
+            "  OPTIONAL { ?cw cdm:act_consolidated_based_on_resource_legal ?w . ?cw cdm:resource_legal_id_celex ?cons . }\n"
+            "} GROUP BY ?base"
+        )
+        url = "https://publications.europa.eu/webapi/rdf/sparql?query=" + urllib.parse.quote(q)
+        try:
+            req = urllib.request.Request(
+                url,
+                headers={"Accept": "application/sparql-results+json", "User-Agent": "lean-danish-law/0.5"},
+            )
+            with urllib.request.urlopen(req, timeout=25) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            for b in data.get("results", {}).get("bindings", []):
+                base = b["base"]["value"]
+                inf = b.get("inforce", {}).get("value")
+                latest = b.get("latest", {}).get("value")
+                if base in info:
+                    if inf is not None:
+                        info[base]["inForce"] = (inf in ("1", "true", "True"))
+                    if latest:
+                        info[base]["consolidatedCelex"] = latest
+        except Exception as exc:
+            print(f"  [warn] SPARQL batch {i} failed ({exc}); falling back to base CELEX", flush=True)
+    return info
+
+
 def celex_to_filename(celex: str) -> str:
     return celex.replace("/", "_")
 
 
-def fetch_one_celex(celex: str, force: bool = False) -> Tuple[str, str, str, int, str]:
+def fetch_one_celex(
+    celex: str,
+    consolidated_celex: Optional[str] = None,
+    force: bool = False,
+) -> Tuple[str, str, str, str, int, str]:
+    """Fetch latest consolidated XHTML if available, falling back to original OJ CELEX."""
     fname = celex_to_filename(celex) + ".xhtml"
     out_path = OUT_DIR / fname
     if not force and out_path.exists() and out_path.stat().st_size > 200:
-        return (celex, "cached", "dan", out_path.stat().st_size, "")
+        return (celex, "cached", consolidated_celex or celex, "dan", out_path.stat().st_size, "")
 
-    encoded = urllib.parse.quote(celex, safe="")
-    url = f"https://publications.europa.eu/resource/celex/{encoded}"
+    targets = [c for c in (consolidated_celex, celex) if c]
     last_err = ""
-    for lang in ("dan", "eng"):
-        for attempt in range(3):
-            try:
-                req = urllib.request.Request(
-                    url,
-                    headers={
-                        "Accept": "application/xhtml+xml, text/html",
-                        "Accept-Language": lang,
-                        "User-Agent": "lean-danish-law/0.4 (+https://github.com/UALNT/lean-danish-law)",
-                    },
-                )
-                with urllib.request.urlopen(req, timeout=25) as resp:
-                    raw = resp.read()
-                if len(raw) > 200:
-                    out_path.write_bytes(raw)
-                    return (celex, "ok", lang, len(raw), "")
-                last_err = f"tiny response ({len(raw)} bytes) for {lang}"
-            except Exception as exc:
-                last_err = str(exc)
-                if "404" in last_err or "406" in last_err:
-                    break
-                time.sleep(0.5 * (2 ** attempt))
-    return (celex, "error", "", 0, last_err)
+    for target_celex in targets:
+        encoded = urllib.parse.quote(target_celex, safe="")
+        url = f"https://publications.europa.eu/resource/celex/{encoded}"
+        for lang in ("dan", "eng"):
+            for attempt in range(3):
+                try:
+                    req = urllib.request.Request(
+                        url,
+                        headers={
+                            "Accept": "application/xhtml+xml, text/html",
+                            "Accept-Language": lang,
+                            "User-Agent": "lean-danish-law/0.5 (+https://github.com/UALNT/lean-danish-law)",
+                        },
+                    )
+                    with urllib.request.urlopen(req, timeout=30) as resp:
+                        raw = resp.read()
+                    if len(raw) > 200:
+                        out_path.write_bytes(raw)
+                        return (celex, "ok", target_celex, lang, len(raw), "")
+                    last_err = f"tiny response ({len(raw)} bytes) for {target_celex}/{lang}"
+                except Exception as exc:
+                    last_err = str(exc)
+                    if "404" in last_err or "406" in last_err:
+                        break
+                    time.sleep(0.5 * (2 ** attempt))
+    return (celex, "error", celex, "", 0, last_err)
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--top", type=int, default=110)
+    ap.add_argument("--top", type=int, default=120)
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--consolidated", action="store_true", default=True)
     args = ap.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     selected = discover_top_cited_celex(top_n=args.top)
-    print(f"Fetching {len(selected)} EU instruments (Danish Cellar XHTML) from publications.europa.eu ...")
+    print(f"Querying EU Cellar SPARQL for latest consolidations & in-force status of {len(selected)} EU instruments ...", flush=True)
+    meta_map = query_cellar_consolidations_and_status(list(selected.keys()))
+    n_cons = sum(1 for v in meta_map.values() if v["consolidatedCelex"])
+    n_rep = sum(1 for v in meta_map.values() if not v["inForce"])
+    print(f"  SPARQL resolved: {n_cons}/{len(selected)} have consolidated versions, {n_rep} marked repealed (in-force=0)", flush=True)
 
     t0 = time.time()
     catalog: List[Dict] = []
@@ -151,14 +206,22 @@ def main() -> int:
     errors: List[Tuple[str, str]] = []
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
-        futs = {ex.submit(fetch_one_celex, c, args.force): c for c in selected}
+        futs = {
+            ex.submit(fetch_one_celex, c, meta_map[c]["consolidatedCelex"], args.force): c
+            for c in selected
+        }
         for idx, fut in enumerate(concurrent.futures.as_completed(futs), 1):
-            celex, status, lang, nbytes, err = fut.result()
+            celex, status, fetched_celex, lang, nbytes, err = fut.result()
             counts[status] = counts.get(status, 0) + 1
             total_bytes += nbytes
             if status in ("ok", "cached"):
+                in_force = meta_map[celex]["inForce"]
                 catalog.append({
                     "celex": celex,
+                    "fetchedCelex": fetched_celex,
+                    "isConsolidated": fetched_celex != celex,
+                    "inForce": in_force,
+                    "status": "Valid" if in_force else "Repealed",
                     "docId": f"celex:{celex}",
                     "filename": celex_to_filename(celex) + ".xhtml",
                     "language": lang,

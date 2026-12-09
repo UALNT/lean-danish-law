@@ -1,0 +1,1163 @@
+{
+  "lintedBills": 10,
+  "reports": [
+    {
+      "billName": "2026/1 LSF 111: Forslag til lov om ændring af straffeloven og lov om valg af danske medlemmer til Europa-Parlamentet (Beskyttelse af sammensætningen af valgte organer mod påvirkning gennem ydelse, tilbud m.v. af formuefordele)",
+      "billParagraffer": 3,
+      "validCitations": 1,
+      "issues": [
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 1",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 263 af 11. februar 2026",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 2",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 358 af 3. marts 2026",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 17",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 764 af 8. september 2026 og § 6 i lov nr. 766 af 8. ",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 6",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 766 af 8. september 2026",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "stk. 2",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1294",
+          "status": "missing",
+          "detail": "missing_stk:1.2"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "Stk. 3",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1294",
+          "status": "missing",
+          "detail": "missing_stk:1.3"
+        }
+      ],
+      "errorCount": 2,
+      "repealBlastRadius": [],
+      "constitutionalChecklist": [],
+      "shortName": "2026/1 LSF 111",
+      "eli": "https://www.retsinformation.dk/eli/ft/202612L00111",
+      "file": "Bills/2026_1_LSF_111.txt"
+    },
+    {
+      "billName": "2026/1 LSF 110: Forslag til Lov om ændring af hjemrejseloven og udlændingeloven (Gennemførelse af bestemmelser i EU’s tilbagesendelsesforordning om tilbagesendelse af tredjelandsstatsborgere med ulovligt ophold til tredjelande, med hvilke der er indgået en aftale eller ordning)",
+      "billParagraffer": 4,
+      "validCitations": 18,
+      "issues": [
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 1",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 1344 af 25. november 2025",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 2",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 726 af 1. september 2026",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 3",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 766 af 8. september 2026 og senest ved § 1 i lov nr.",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 1",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 767 af 8. september 2026",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 1 d",
+          "scope": "internal",
+          "targetDocId": "lta:2024:1014",
+          "status": "missing",
+          "detail": "missing_par:1d"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 1 d, stk. 1",
+          "scope": "internal",
+          "targetDocId": "lta:2024:1014",
+          "status": "missing",
+          "detail": "missing_par:1d"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "kapitel 1 a",
+          "scope": "internal",
+          "targetDocId": "lta:2024:1014",
+          "status": "missing",
+          "detail": "missing_kap:1a"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "Kapitel 1 b",
+          "scope": "internal",
+          "targetDocId": "lta:2024:1014",
+          "status": "missing",
+          "detail": "missing_kap:1b"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 29 d",
+          "scope": "internal",
+          "targetDocId": "lta:2026:953",
+          "status": "missing",
+          "detail": "missing_par:29d"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 1 d, stk. 1",
+          "scope": "crossAct",
+          "targetDocId": "lta:2024:1014",
+          "status": "missing",
+          "detail": "missing_par:1d"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 29 d, stk. 1",
+          "scope": "internal",
+          "targetDocId": "lta:2026:953",
+          "status": "missing",
+          "detail": "missing_par:29d"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 29 d, stk. 1, nr. 1 og 2",
+          "scope": "internal",
+          "targetDocId": "lta:2026:953",
+          "status": "missing",
+          "detail": "missing_par:29d"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 29 d, stk. 1, nr. 1 og 2",
+          "scope": "internal",
+          "targetDocId": "lta:2026:953",
+          "status": "missing",
+          "detail": "missing_par:29d"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 2 stk.1",
+          "raw": "Kapitel 5 d",
+          "scope": "internal",
+          "targetDocId": "lta:2026:953",
+          "status": "missing",
+          "detail": "missing_kap:5d"
+        }
+      ],
+      "errorCount": 10,
+      "repealBlastRadius": [],
+      "constitutionalChecklist": [],
+      "shortName": "2026/1 LSF 110",
+      "eli": "https://www.retsinformation.dk/eli/ft/202612L00110",
+      "file": "Bills/2026_1_LSF_110.txt"
+    },
+    {
+      "billName": "2026/1 LSF 109: Forslag til Lov om ændring af militær straffelov og militær retsplejelov (Skærpet indsats over for euforiserende stoffer m.v. i tjenesten)",
+      "billParagraffer": 3,
+      "validCitations": 0,
+      "issues": [
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 2",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 494 af 17. juni 2008",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 1",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 1550 af 19. december 2017",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 4",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 708 af 8. juni 2018 og § 2 i lov nr. 1674 af 30. dec",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 2",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 1674 af 30. december 2024",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 21",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:21"
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 100",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 538 af 8. juni 2006",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 8",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 639 af 12. juni 2013",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 3",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 1550 af 19. december 2017 og lov nr. 410 af 25. apri",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 15, stk. 1",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:15"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 21",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:21"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 15, stk. 2",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:15"
+        }
+      ],
+      "errorCount": 4,
+      "repealBlastRadius": [],
+      "constitutionalChecklist": [],
+      "shortName": "2026/1 LSF 109",
+      "eli": "https://www.retsinformation.dk/eli/ft/202612L00109",
+      "file": "Bills/2026_1_LSF_109.txt"
+    },
+    {
+      "billName": "2026/1 LSF 108: Forslag til Lov om ændring af lov om planlægning og lov om boligforhold (Planlægning for boliger til ejerbeboelse)",
+      "billParagraffer": 3,
+      "validCitations": 0,
+      "issues": [],
+      "errorCount": 0,
+      "repealBlastRadius": [],
+      "constitutionalChecklist": [],
+      "shortName": "2026/1 LSF 108",
+      "eli": "https://www.retsinformation.dk/eli/ft/202612L00108",
+      "file": "Bills/2026_1_LSF_108.txt"
+    },
+    {
+      "billName": "2026/1 LSF 107: Forslag til Lov om ændring af momsloven (Forhøjelse af beløbsgrænse for turistsalgsordningen)",
+      "billParagraffer": 2,
+      "validCitations": 2,
+      "issues": [
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 1",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 1693 af 30. december 2024 og § 1 i lov nr. 1783 af 2",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 1",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 1783 af 29. december 2025 og senest ved lov nr. 1001",
+          "status": "externalExplicit",
+          "detail": ""
+        }
+      ],
+      "errorCount": 0,
+      "repealBlastRadius": [],
+      "constitutionalChecklist": [],
+      "shortName": "2026/1 LSF 107",
+      "eli": "https://www.retsinformation.dk/eli/ft/202612L00107",
+      "file": "Bills/2026_1_LSF_107.txt"
+    },
+    {
+      "billName": "2026/1 LSF 106: Forslag til Lov om ændring af lov om fondsmæglerselskaber og investeringsservice og -aktiviteter, lov om finansiel virksomhed, lov om forsikringsvirksomhed og forskellige andre love og om ophævelse af lov om investeringsrådgivere og boligkreditformidlere Evaluering af lov om fondsmæglerselskaber og investeringsservice og -aktiviteter, overførsel af regler om investeringsrådgivere, ophævelse af certificeringsordning for revisorer i pengeinstitutter, realkreditinstitutter og forsikringsselskaber, styrket ledelsesmæssig forankring af håndteringen af fejl i gældsinddrivelse m.v.",
+      "billParagraffer": 12,
+      "validCitations": 29,
+      "issues": [
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 6 stk.1",
+          "raw": "lov om forbrugslånsvirksomeder og registrering af kreditformidlere",
+          "scope": "unresolvedAlias",
+          "targetDocId": "lov om forbrugslånsvirksomeder og registrering af kreditformidlere",
+          "status": "unresolvedAlias",
+          "detail": "unresolved_amended_act"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.2",
+          "raw": "§ 13, stk. 7",
+          "scope": "unresolvedAlias",
+          "targetDocId": "fondsmæglerselskabsloven",
+          "status": "unresolvedAlias",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.3",
+          "raw": "§ 160, stk. 8",
+          "scope": "unresolvedAlias",
+          "targetDocId": "fondsmæglerselskabsloven",
+          "status": "unresolvedAlias",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 10 stk.4",
+          "raw": "§ 12",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 1638 af 16. december 2025",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.4",
+          "raw": "§ 44 c, stk. 7",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:44c"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.4",
+          "raw": "§ 44 q, stk. 2",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:44q"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.4",
+          "raw": "§ 44 o, stk. 1",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:44o"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.4",
+          "raw": "§ 45, stk. 2",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:45"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.4",
+          "raw": "§ 45, stk. 3",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:45"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.4",
+          "raw": "§ 44 o, stk. 3",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:44o"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.4",
+          "raw": "§ 267 a, stk. 5",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:267a"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.4",
+          "raw": "§ 287",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:287"
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 10 stk.5",
+          "raw": "§ 12",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 1638 af 16. december 2025",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.5",
+          "raw": "§ 3 a, stk. 5",
+          "scope": "unresolvedAlias",
+          "targetDocId": "lov om boligkreditgivere og boligkreditformidlere",
+          "status": "unresolvedAlias",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.5",
+          "raw": "§ 8 a, stk. 2",
+          "scope": "unresolvedAlias",
+          "targetDocId": "lov om boligkreditgivere og boligkreditformidlere",
+          "status": "unresolvedAlias",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.5",
+          "raw": "§ 8 f, stk. 2",
+          "scope": "unresolvedAlias",
+          "targetDocId": "lov om boligkreditgivere og boligkreditformidlere",
+          "status": "unresolvedAlias",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.5",
+          "raw": "§ 15 g",
+          "scope": "unresolvedAlias",
+          "targetDocId": "lov om boligkreditgivere og boligkreditformidlere",
+          "status": "unresolvedAlias",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.5",
+          "raw": "§ 22, stk. 8",
+          "scope": "unresolvedAlias",
+          "targetDocId": "lov om boligkreditgivere og boligkreditformidlere",
+          "status": "unresolvedAlias",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.5",
+          "raw": "§ 4, nr. 7, 26, 29, 39, 61 og 70",
+          "scope": "unresolvedAlias",
+          "targetDocId": "lov om boligkreditgivere og boligkreditformidlere, som affat",
+          "status": "unresolvedAlias",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.6",
+          "raw": "§ 8 a, stk. 5",
+          "scope": "unresolvedAlias",
+          "targetDocId": "lov om boligkreditgivere og boligkreditformidlere",
+          "status": "unresolvedAlias",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.6",
+          "raw": "§ 8 f, stk. 2",
+          "scope": "unresolvedAlias",
+          "targetDocId": "lov om boligkreditgivere og boligkreditformidlere",
+          "status": "unresolvedAlias",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.6",
+          "raw": "§ 15 g",
+          "scope": "unresolvedAlias",
+          "targetDocId": "lov om boligkreditgivere og boligkreditformidlere",
+          "status": "unresolvedAlias",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.6",
+          "raw": "§ 22, stk. 8",
+          "scope": "unresolvedAlias",
+          "targetDocId": "lov om boligkreditgivere og boligkreditformidlere",
+          "status": "unresolvedAlias",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 10 stk.6",
+          "raw": "§ 4, nr. 27, 39, 61 og 70",
+          "scope": "unresolvedAlias",
+          "targetDocId": "lov om boligkreditgivere og boligkreditformidlere, som affat",
+          "status": "unresolvedAlias",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 11 stk.1",
+          "raw": "§ 12",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 1638 af 16. december 2025 og § 10 i lov nr. 764 af 8",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 11 stk.1",
+          "raw": "§ 10",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 764 af 8. september 2026",
+          "status": "externalExplicit",
+          "detail": ""
+        }
+      ],
+      "errorCount": 22,
+      "repealBlastRadius": [
+        {
+          "amendedActName": "lov om finansiel virksomhed",
+          "targetDocId": "lta:2026:432",
+          "targetTitle": "Bekendtgørelse af lov om finansiel virksomhed",
+          "repealedTarget": "§ 1 stk.7",
+          "brokenInboundCount": 2,
+          "affectedInstruments": 2,
+          "sampleCitations": [
+            {
+              "citingDocId": "lta:2019:24",
+              "citingTitle": "Bekendtgørelse af lov om restrukturering og afvikling af visse finansi",
+              "citingLoc": "§ 74 stk.1",
+              "raw": "§ 1"
+            },
+            {
+              "citingDocId": "lta:2021:142",
+              "citingTitle": "Bekendtgørelse om rentefrie lån svarende til indberettet A-skat og arb",
+              "citingLoc": "§ 4 stk.1",
+              "raw": "§ 1"
+            }
+          ]
+        },
+        {
+          "amendedActName": "lov om kapitalmarkeder",
+          "targetDocId": "lta:2026:464",
+          "targetTitle": "Bekendtgørelse af lov om kapitalmarkeder",
+          "repealedTarget": "§ 195",
+          "brokenInboundCount": 0,
+          "affectedInstruments": 0,
+          "sampleCitations": []
+        }
+      ],
+      "constitutionalChecklist": [
+        "Grundloven § 43: Imposing/altering/repealing a tax requires direct statute (*ved lov*); Grundloven § 42, stk. 6: tax bills are EXEMPT from 1/3-MP referendum.",
+        "TFEU Art. 107–108: Verify EU Commission notification / standstill obligation or GBER/de minimis safe harbor before entry into force."
+      ],
+      "shortName": "2026/1 LSF 106",
+      "eli": "https://www.retsinformation.dk/eli/ft/202612L00106",
+      "file": "Bills/2026_1_LSF_106.txt"
+    },
+    {
+      "billName": "2026/1 LSF 105: Forslag til Lov om ændring af lov om energiafgift af mineralolieprodukter m.v. og registreringsafgiftsloven (Lempelse af afgiften på benzin og diesel som motorbrændstof i 2027 og udskydelse af forhøjelsen af registreringsafgift for nulemissionskøretøjer med 1 år)",
+      "billParagraffer": 3,
+      "validCitations": 4,
+      "issues": [
+        {
+          "severity": "INFO",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 3",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 1776 af 29. december 2025 og lov nr. 1777 af 29. dec",
+          "status": "externalExplicit",
+          "detail": ""
+        }
+      ],
+      "errorCount": 0,
+      "repealBlastRadius": [],
+      "constitutionalChecklist": [],
+      "shortName": "2026/1 LSF 105",
+      "eli": "https://www.retsinformation.dk/eli/ft/202612L00105",
+      "file": "Bills/2026_1_LSF_105.txt"
+    },
+    {
+      "billName": "2026/1 LSF 104: Forslag til Lov om ændring af lov om energiafgift af mineralolieprodukter m.v. (Lempelse af afgiften på benzin og diesel som motorbrændstof i december 2026)",
+      "billParagraffer": 2,
+      "validCitations": 0,
+      "issues": [],
+      "errorCount": 0,
+      "repealBlastRadius": [],
+      "constitutionalChecklist": [],
+      "shortName": "2026/1 LSF 104",
+      "eli": "https://www.retsinformation.dk/eli/ft/202612L00104",
+      "file": "Bills/2026_1_LSF_104.txt"
+    },
+    {
+      "billName": "2026/1 LSF 103: Forslag til Lov om ændring af lov om skibes besætning, lov om sikkerhed til søs, søloven og lov om sikkerhedsundersøgelse af ulykker til søs (Regulering af maritime ubemandede fartøjer, skærpede maritime sikkerhedsregler, implementering af HNS-konventionen og opdaterede regler for undersøgelse af søulykker)",
+      "billParagraffer": 7,
+      "validCitations": 3,
+      "issues": [
+        {
+          "severity": "INFO",
+          "billLoc": "§ 3 stk.1",
+          "raw": "§ 1",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 618 af 12. juni 2013",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 3 stk.1",
+          "raw": "§ 3",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 724 af 25. juni 2014",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 3 stk.1",
+          "raw": "§ 170, stk. 2",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:170"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 3 stk.1",
+          "raw": "§ 223, stk. 2",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:223"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 3 stk.1",
+          "raw": "§ 502",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:502"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 3 stk.1",
+          "raw": "§ 503",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:503"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 3 stk.1",
+          "raw": "§§ 211",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:211"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 3 stk.1",
+          "raw": "§ 225, stk. 6",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:225"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 3 stk.1",
+          "raw": "§ 514 b, stk. 1",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:514b"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 3 stk.1",
+          "raw": "§ 202",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:202"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 3 stk.1",
+          "raw": "§ 202, stk. 4",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:202"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 3 stk.1",
+          "raw": "§ 223, stk. 4",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:223"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 3 stk.1",
+          "raw": "§ 223, stk. 6",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:223"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 3 stk.1",
+          "raw": "§ 514 b, stk. 3",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:514b"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 3 stk.1",
+          "raw": "stk. 6",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_stk:3.6"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 3 stk.1",
+          "raw": "stk. 2",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:225"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 3 stk.1",
+          "raw": "Stk. 2",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_stk:3.2"
+        }
+      ],
+      "errorCount": 15,
+      "repealBlastRadius": [],
+      "constitutionalChecklist": [],
+      "shortName": "2026/1 LSF 103",
+      "eli": "https://www.retsinformation.dk/eli/ft/202612L00103",
+      "file": "Bills/2026_1_LSF_103.txt"
+    },
+    {
+      "billName": "2026/1 LSF 102: Forslag til Lov om ændring af retsplejeloven og forskellige andre love (Gennemførelse af dele af »Aftale om politiets og anklagemyndighedens økonomi 2026-2030«)",
+      "billParagraffer": 8,
+      "validCitations": 123,
+      "issues": [
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 1",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 1765 af 29. december 2025",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 2",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 263 af 11. februar 2026 og § 19 i lov nr. 764 af 8. ",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 19",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 764 af 8. september 2026",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 1018 f, stk. 5",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1298",
+          "status": "missing",
+          "detail": "missing_stk:1018f.5"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 60, stk. 3",
+          "scope": "crossAct",
+          "targetDocId": "lta:2025:1294",
+          "status": "missing",
+          "detail": "missing_stk:60.3"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 66, stk. 4",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1298",
+          "status": "missing",
+          "detail": "missing_stk:66.4"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 160 a",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1298",
+          "status": "missing",
+          "detail": "missing_par:160a"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 174 a",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1298",
+          "status": "missing",
+          "detail": "missing_par:174a"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§§ 10 b",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1298",
+          "status": "missing",
+          "detail": "missing_par:10b"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 748 c",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1298",
+          "status": "missing",
+          "detail": "missing_par:748c"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 333",
+          "scope": "unresolvedAlias",
+          "targetDocId": "lov om finansiel virksomhed«",
+          "status": "unresolvedAlias",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 174 a, stk. 1",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1298",
+          "status": "missing",
+          "detail": "missing_par:174a"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "§ 930 c",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1298",
+          "status": "missing",
+          "detail": "missing_par:930c"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "Stk. 4",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1298",
+          "status": "missing",
+          "detail": "missing_stk:1.4"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "stk. 5",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1298",
+          "status": "missing",
+          "detail": "missing_stk:1.5"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "Stk. 6",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1298",
+          "status": "missing",
+          "detail": "missing_stk:1.6"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "stk. 7",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1298",
+          "status": "missing",
+          "detail": "missing_stk:1.7"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "stk. 9",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1298",
+          "status": "missing",
+          "detail": "missing_stk:1.9"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 1 stk.1",
+          "raw": "Stk. 10",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1298",
+          "status": "missing",
+          "detail": "missing_stk:1.10"
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 1",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 263 af 11. februar 2026",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 2",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 358 af 3. marts 2026",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 17",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 764 af 8. september 2026 og § 6 i lov nr. 766 af 8. ",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 2 stk.1",
+          "raw": "§ 6",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 766 af 8. september 2026",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 2 stk.1",
+          "raw": "stk. 2",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1294",
+          "status": "missing",
+          "detail": "missing_stk:2.2"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 2 stk.1",
+          "raw": "Stk. 3",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1294",
+          "status": "missing",
+          "detail": "missing_stk:2.3"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 2 stk.1",
+          "raw": "stk. 4",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1294",
+          "status": "missing",
+          "detail": "missing_stk:2.4"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 2 stk.1",
+          "raw": "stk. 5",
+          "scope": "internal",
+          "targetDocId": "lta:2025:1294",
+          "status": "missing",
+          "detail": "missing_stk:2.5"
+        },
+        {
+          "severity": "INFO",
+          "billLoc": "§ 5 stk.1",
+          "raw": "§ 1",
+          "scope": "externalExplicit",
+          "targetDocId": "lov nr. 767 af 8. september 2026",
+          "status": "externalExplicit",
+          "detail": ""
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 5 stk.1",
+          "raw": "Stk. 6",
+          "scope": "internal",
+          "targetDocId": "lta:2024:1014",
+          "status": "missing",
+          "detail": "missing_stk:5.6"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 7 stk.2",
+          "raw": "§ 780, stk. 1",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:780"
+        },
+        {
+          "severity": "ERROR",
+          "billLoc": "§ 7 stk.2",
+          "raw": "§ 804 b",
+          "scope": "internal",
+          "targetDocId": "draft:bill",
+          "status": "missing",
+          "detail": "missing_par:804b"
+        }
+      ],
+      "errorCount": 23,
+      "repealBlastRadius": [
+        {
+          "amendedActName": "færdselsloven",
+          "targetDocId": "lta:2026:118",
+          "targetTitle": "Færdselsloven",
+          "repealedTarget": "§ 119a stk.2",
+          "brokenInboundCount": 2,
+          "affectedInstruments": 2,
+          "sampleCitations": [
+            {
+              "citingDocId": "lta:2025:1298",
+              "citingTitle": "Retsplejeloven",
+              "citingLoc": "§ 1012 stk.4",
+              "raw": "§ 119 a"
+            },
+            {
+              "citingDocId": "lta:2026:118",
+              "citingTitle": "Færdselsloven",
+              "citingLoc": "§ 119 stk.1",
+              "raw": "§ 119 a"
+            }
+          ]
+        }
+      ],
+      "constitutionalChecklist": [],
+      "shortName": "2026/1 LSF 102",
+      "eli": "https://www.retsinformation.dk/eli/ft/202612L00102",
+      "file": "Bills/2026_1_LSF_102.txt"
+    }
+  ]
+}

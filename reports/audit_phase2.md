@@ -7,22 +7,22 @@ Generated directly by `lake exe danish-law --audit-json data/corpus_statutes.jso
 | Metric | Count |
 | --- | ---: |
 | Total in-force Danish legal instruments | **10,279** |
-| Full structured LexDania XML instruments | **9,174** |
-| Pre-2007 metadata-only XML instruments *(Phase 3 HTML target)* | **1,105** |
-| Chapters (*Kapitler*) | **38,002** |
-| Paragraphs (*§§*) | **161,584** |
-| Subsections (*Stk.*) | **417,883** |
+| Full structured LexDania XML instruments | **9,166** |
+| Pre-2007 metadata-only XML instruments *(Phase 3 HTML target)* | **1,113** |
+| Chapters (*Kapitler*) | **38,006** |
+| Paragraphs (*§§*) | **162,117** |
+| Subsections (*Stk.*) | **430,677** |
 | Pending post-LBK/BEK amending acts (`<Meta><Change>`) | **12,559** |
 | BEKs/ANDs with resolved enabling statute (*hjemmelslov*) | **5,582 / 8,601** (64.9%) |
-| **Total extracted references** | **366,374** |
-| **Valid references** | **336,764** |
-| — of which cross-instrument citations (incl. BEK → *hjemmelslov*) | **58,180** |
+| **Total extracted references** | **372,230** |
+| **Valid references** | **340,949** |
+| — of which cross-instrument citations (incl. BEK → *hjemmelslov*) | **58,712** |
 | Repealed-target references (`(Ophævet)`) | **1,198** |
-| Missing / dangling references | **16,155** |
+| Missing / dangling references | **17,467** |
 | Unresolved alias references (explicit error bucket) | **5,536** |
 | Unresolved anaphoric references (explicit error bucket) | **83** |
-| Explicit external references (EU, `lov nr.`, repealed acts) | **5,069** |
-| Out-of-corpus / pre-2007 meta-only target references | **83** |
+| Explicit external references (EU, `lov nr.`, repealed acts) | **5,319** |
+| Out-of-corpus / pre-2007 meta-only target references | **192** |
 | Historical / territorial override references | **1,486** |
 
 ## Top 20 Most-Delegated Danish Enabling Statutes (*Hjemmelslove* by BEK Count)
@@ -54,8 +54,8 @@ Generated directly by `lake exe danish-law --audit-json data/corpus_statutes.jso
 
 | Instrument | DocId | §§ | Valid | Cross-Act | Repealed Target | Missing | Unres. Alias |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Bekendtgørelse af lov om finansiel virksomhed | `lta:2026:432` | 593 | 2690 | 284 | **83** | 47 | 14 |
-| Årsregnskabsloven | `lta:2026:402` | 253 | 1132 | 41 | **31** | 6 | 0 |
+| Bekendtgørelse af lov om finansiel virksomhed | `lta:2026:432` | 593 | 2687 | 283 | **83** | 47 | 14 |
+| Årsregnskabsloven | `lta:2026:402` | 253 | 1130 | 41 | **31** | 6 | 0 |
 | Retsplejeloven | `lta:2025:1298` | 1223 | 3262 | 433 | **29** | 67 | 27 |
 | Aktivloven | `lta:2026:793` | 156 | 1079 | 254 | **28** | 65 | 5 |
 | Lov om et midlertidigt børnetilskud til visse forsørger | `lta:2019:1550` | 20 | 81 | 61 | **26** | 17 | 0 |
