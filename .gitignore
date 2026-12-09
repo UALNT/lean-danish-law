@@ -3,3 +3,6 @@ build/
 __pycache__/
 *.pyc
 .DS_Store
+data/xml_statutes/
+data/xml_bekendtgorelser/
+

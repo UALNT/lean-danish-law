@@ -1,19 +1,136 @@
-/- Auto-generated master corpus registry for lean-danish-law. -/
+/- Auto-generated master corpus of ALL in-force Danish primary statutes (Phase 1). -/
 import DanishLaw.Model
-import DanishLaw.Acts.Grundloven
-import DanishLaw.Acts.Forvaltningsloven
-import DanishLaw.Acts.Offentlighedsloven
-import DanishLaw.Acts.Straffeloven
-import DanishLaw.Acts.Databeskyttelsesloven
+import DanishLaw.Statutes.Batch01
+import DanishLaw.Statutes.Batch02
+import DanishLaw.Statutes.Batch03
+import DanishLaw.Statutes.Batch04
+import DanishLaw.Statutes.Batch05
+import DanishLaw.Statutes.Batch06
+import DanishLaw.Statutes.Batch07
+import DanishLaw.Statutes.Batch08
+import DanishLaw.Statutes.Batch09
+import DanishLaw.Statutes.Batch10
+import DanishLaw.Statutes.Batch11
+import DanishLaw.Statutes.Batch12
+import DanishLaw.Statutes.Batch13
+import DanishLaw.Statutes.Batch14
+import DanishLaw.Statutes.Batch15
+import DanishLaw.Statutes.Batch16
+import DanishLaw.Statutes.Batch17
+import DanishLaw.Statutes.Batch18
+import DanishLaw.Statutes.Batch19
+import DanishLaw.Statutes.Batch20
+import DanishLaw.Statutes.Batch21
+import DanishLaw.Statutes.Batch22
+import DanishLaw.Statutes.Batch23
+import DanishLaw.Statutes.Batch24
+import DanishLaw.Statutes.Batch25
+import DanishLaw.Statutes.Batch26
+import DanishLaw.Statutes.Batch27
+import DanishLaw.Statutes.Batch28
+import DanishLaw.Statutes.Batch29
+import DanishLaw.Statutes.Batch30
+import DanishLaw.Statutes.Batch31
+import DanishLaw.Statutes.Batch32
+import DanishLaw.Statutes.Batch33
+import DanishLaw.Statutes.Batch34
+import DanishLaw.Statutes.Batch35
+import DanishLaw.Statutes.Batch36
+import DanishLaw.Statutes.Batch37
+import DanishLaw.Statutes.Batch38
+import DanishLaw.Statutes.Batch39
+import DanishLaw.Statutes.Batch40
+import DanishLaw.Statutes.Batch41
+import DanishLaw.Statutes.Batch42
+import DanishLaw.Statutes.Batch43
+import DanishLaw.Statutes.Batch44
+import DanishLaw.Statutes.Batch45
+import DanishLaw.Statutes.Batch46
+import DanishLaw.Statutes.Batch47
+import DanishLaw.Statutes.Batch48
+import DanishLaw.Statutes.Batch49
+import DanishLaw.Statutes.Batch50
+import DanishLaw.Statutes.Batch51
+import DanishLaw.Statutes.Batch52
+import DanishLaw.Statutes.Batch53
+import DanishLaw.Statutes.Batch54
+import DanishLaw.Statutes.Batch55
+import DanishLaw.Statutes.Batch56
+import DanishLaw.Statutes.Batch57
+import DanishLaw.Statutes.Batch58
+import DanishLaw.Statutes.Batch59
+import DanishLaw.Statutes.Batch60
+import DanishLaw.Statutes.Batch61
+import DanishLaw.Statutes.Batch62
+import DanishLaw.Statutes.Batch63
+import DanishLaw.Statutes.Batch64
 
 namespace DanishLaw
 
-def corpus : List Act := [
-  DanishLaw.Acts.Grundloven.act,
-  DanishLaw.Acts.Forvaltningsloven.act,
-  DanishLaw.Acts.Offentlighedsloven.act,
-  DanishLaw.Acts.Straffeloven.act,
-  DanishLaw.Acts.Databeskyttelsesloven.act
-]
+def corpus : List Act :=
+  DanishLaw.Statutes.Batch01.acts
+  ++ DanishLaw.Statutes.Batch02.acts
+  ++ DanishLaw.Statutes.Batch03.acts
+  ++ DanishLaw.Statutes.Batch04.acts
+  ++ DanishLaw.Statutes.Batch05.acts
+  ++ DanishLaw.Statutes.Batch06.acts
+  ++ DanishLaw.Statutes.Batch07.acts
+  ++ DanishLaw.Statutes.Batch08.acts
+  ++ DanishLaw.Statutes.Batch09.acts
+  ++ DanishLaw.Statutes.Batch10.acts
+  ++ DanishLaw.Statutes.Batch11.acts
+  ++ DanishLaw.Statutes.Batch12.acts
+  ++ DanishLaw.Statutes.Batch13.acts
+  ++ DanishLaw.Statutes.Batch14.acts
+  ++ DanishLaw.Statutes.Batch15.acts
+  ++ DanishLaw.Statutes.Batch16.acts
+  ++ DanishLaw.Statutes.Batch17.acts
+  ++ DanishLaw.Statutes.Batch18.acts
+  ++ DanishLaw.Statutes.Batch19.acts
+  ++ DanishLaw.Statutes.Batch20.acts
+  ++ DanishLaw.Statutes.Batch21.acts
+  ++ DanishLaw.Statutes.Batch22.acts
+  ++ DanishLaw.Statutes.Batch23.acts
+  ++ DanishLaw.Statutes.Batch24.acts
+  ++ DanishLaw.Statutes.Batch25.acts
+  ++ DanishLaw.Statutes.Batch26.acts
+  ++ DanishLaw.Statutes.Batch27.acts
+  ++ DanishLaw.Statutes.Batch28.acts
+  ++ DanishLaw.Statutes.Batch29.acts
+  ++ DanishLaw.Statutes.Batch30.acts
+  ++ DanishLaw.Statutes.Batch31.acts
+  ++ DanishLaw.Statutes.Batch32.acts
+  ++ DanishLaw.Statutes.Batch33.acts
+  ++ DanishLaw.Statutes.Batch34.acts
+  ++ DanishLaw.Statutes.Batch35.acts
+  ++ DanishLaw.Statutes.Batch36.acts
+  ++ DanishLaw.Statutes.Batch37.acts
+  ++ DanishLaw.Statutes.Batch38.acts
+  ++ DanishLaw.Statutes.Batch39.acts
+  ++ DanishLaw.Statutes.Batch40.acts
+  ++ DanishLaw.Statutes.Batch41.acts
+  ++ DanishLaw.Statutes.Batch42.acts
+  ++ DanishLaw.Statutes.Batch43.acts
+  ++ DanishLaw.Statutes.Batch44.acts
+  ++ DanishLaw.Statutes.Batch45.acts
+  ++ DanishLaw.Statutes.Batch46.acts
+  ++ DanishLaw.Statutes.Batch47.acts
+  ++ DanishLaw.Statutes.Batch48.acts
+  ++ DanishLaw.Statutes.Batch49.acts
+  ++ DanishLaw.Statutes.Batch50.acts
+  ++ DanishLaw.Statutes.Batch51.acts
+  ++ DanishLaw.Statutes.Batch52.acts
+  ++ DanishLaw.Statutes.Batch53.acts
+  ++ DanishLaw.Statutes.Batch54.acts
+  ++ DanishLaw.Statutes.Batch55.acts
+  ++ DanishLaw.Statutes.Batch56.acts
+  ++ DanishLaw.Statutes.Batch57.acts
+  ++ DanishLaw.Statutes.Batch58.acts
+  ++ DanishLaw.Statutes.Batch59.acts
+  ++ DanishLaw.Statutes.Batch60.acts
+  ++ DanishLaw.Statutes.Batch61.acts
+  ++ DanishLaw.Statutes.Batch62.acts
+  ++ DanishLaw.Statutes.Batch63.acts
+  ++ DanishLaw.Statutes.Batch64.acts
 
 end DanishLaw

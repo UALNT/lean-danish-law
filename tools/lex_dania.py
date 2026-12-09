@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """LexDania 2.1 XML parser and Danish legal cross-reference extractor.
 
-Parses official Retsinformation.dk XML documents into a normalized structural AST:
-  Act -> Kapitel -> Paragraf (§) -> Stk -> Underpunkt (nr. / litra)
-and extracts internal, cross-act, and external references using Danish statutory
-citation grammar.
+Supports the full corpus of Danish primary statutes (LOVH + LBKH) and
+executive orders (BEKH) from Retsinformation.dk:
+  - Multi-<Bog> documents
+  - Exclusion of <Ikraft> transitional blocks and embedded <Aendring> paragraphs
+  - Dynamic cross-act alias resolution across all in-force Danish statutes
+  - Danish statutory citation grammar (Kapitel, §, stk., nr./litra, ranges, genitives)
 """
 
 from __future__ import annotations
@@ -16,8 +18,8 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 
-# Popular titles / genitives mapped to canonical corpus slugs for cross-act linking.
-KNOWN_ACT_ALIASES: Dict[str, str] = {
+# Default fallback aliases when running on a small subset without a full index.
+DEFAULT_ACT_ALIASES: Dict[str, str] = {
     "forvaltningsloven": "forvaltningsloven",
     "forvaltningslovens": "forvaltningsloven",
     "offentlighedsloven": "offentlighedsloven",
@@ -31,47 +33,37 @@ KNOWN_ACT_ALIASES: Dict[str, str] = {
     "grundlovens": "grundloven",
 }
 
-# Common Danish statutes outside the starter corpus (tagged as external, not dangling internal).
+# External / EU / repealed statute cues outside the current corpus.
 EXTERNAL_STATUTE_CUES = (
-    "retsplejeloven",
-    "retsplejelovens",
     "databeskyttelsesforordningen",
     "databeskyttelsesforordningens",
     "persondataloven",
     "persondatalovens",
-    "færdselsloven",
-    "færdselslovens",
-    "udlændingeloven",
-    "udlændingelovens",
-    "konkursloven",
-    "konkurslovens",
-    "selskabsloven",
-    "selskabslovens",
-    "markedsføringsloven",
-    "markedsføringslovens",
-    "ophavsretsloven",
-    "ophavsretslovens",
-    "våbenloven",
-    "våbenlovens",
-    "militær straffelov",
-    "skatteforvaltningsloven",
-    "kildeskatteloven",
-    "tjenestemandsloven",
-    "kommunestyrelsesloven",
-    "folkeskoleloven",
-    "sundhedsloven",
-    "serviceloven",
-    "barnets lov",
-    "retssikkerhedsloven",
-    "miljøoplysningsloven",
-    "arkivloven",
-    "medieansvarsloven",
-    "lov om ",
+    "forordning ",
+    "direktiv ",
+    "traktat",
+    "konvention",
     "lov nr.",
     "lovbekendtgørelse nr.",
     "bekendtgørelse nr.",
-    "forordning ",
-    "direktiv ",
+    "anordning nr.",
+    "cirkulære nr.",
+    "lov om ",
+)
+
+# XML container tags whose nested <Paragraf> elements belong to OTHER acts
+# (consequential amendments / commencement clauses) rather than this statute.
+EXCLUDED_PARAGRAF_CONTAINERS = frozenset(
+    {
+        "Aendring",
+        "AendringCentreretParagraf",
+        "AendringNyTekst",
+        "AendringAktion",
+        "AendringDefinition",
+        "Ikraft",
+        "IkraftCentreretParagraf",
+        "Bilag",
+    }
 )
 
 
@@ -150,20 +142,18 @@ class Act:
 
 
 def clean_ws(text: str) -> str:
-    return re.sub(r"\s+", " ", text.replace("\xa0", " ")).strip()
+    # Strip soft hyphens (\xad) that occasionally appear in LexDania XML
+    return re.sub(r"\s+", " ", text.replace("\xa0", " ").replace("\xad", "")).strip()
 
 
 def normalize_kapitel_id(explicatus: str) -> str:
     s = clean_ws(explicatus).lower()
-    # "kapitel 8 b" -> "8b"
     m = re.match(r"kapitel\s+(\d+)\s*([a-z])?\.?$", s)
     if m:
         return m.group(1) + (m.group(2) or "")
-    # "1. kapitel" / "12. kapitel" -> "1", "12"
     m = re.match(r"(\d+)\.?\s*([a-z])?\.?\s*kapitel$", s)
     if m:
         return m.group(1) + (m.group(2) or "")
-    # fallback: digits + optional letter
     m = re.search(r"(\d+)\s*([a-z])?", s)
     if m:
         return m.group(1) + (m.group(2) or "")
@@ -173,7 +163,6 @@ def normalize_kapitel_id(explicatus: str) -> str:
 def normalize_paragraf_id(raw_id: str) -> str:
     s = clean_ws(raw_id).lower()
     s = re.sub(r"^§+\s*", "", s).rstrip(".")
-    # "9 a" -> "9a", "28 - 30" -> "28-30"
     s = re.sub(r"\s*-\s*", "-", s)
     s = re.sub(r"\s+", "", s)
     return s
@@ -190,6 +179,8 @@ def extract_text_without_footnotes(elem: ET.Element) -> str:
     def walk(node: ET.Element) -> None:
         if node.tag in ("Footnote", "Explicatus"):
             return
+        if node.tag in EXCLUDED_PARAGRAF_CONTAINERS:
+            return
         if node.text:
             parts.append(node.text)
         for child in node:
@@ -203,16 +194,15 @@ def extract_text_without_footnotes(elem: ET.Element) -> str:
 
 def is_repealed_text(text: str) -> bool:
     t = clean_ws(text).lower().rstrip(".")
-    return t in ("(ophævet)", "ophævet")
+    return t in ("(ophævet)", "ophævet", "(bortfaldet)", "(udgået)")
 
 
 def expand_paragraf_range(start_str: str, end_str: str) -> List[str]:
-    """Expand numeric range like ('19', '21') -> ['19', '20', '21'] when sane."""
+    """Expand numeric or letter range like ('19', '21') or ('152c', '152f')."""
     if start_str.isdigit() and end_str.isdigit():
         a, b = int(start_str), int(end_str)
         if 0 < a <= b and (b - a) <= 25:
             return [str(n) for n in range(a, b + 1)]
-    # Letter range like 9a-9c
     m1 = re.match(r"^(\d+)([a-z])$", start_str)
     m2 = re.match(r"^(\d+)([a-z])$", end_str)
     if m1 and m2 and m1.group(1) == m2.group(1):
@@ -222,14 +212,60 @@ def expand_paragraf_range(start_str: str, end_str: str) -> List[str]:
     return [start_str, end_str]
 
 
-def _detect_trailing_act(after_text: str) -> Optional[Tuple[str, str]]:
-    """Check if text immediately following a § citation specifies another Act.
+def build_alias_table(index_entries: List[Dict]) -> Dict[str, str]:
+    """Build a canonical Danish title -> slug lookup table from all in-force statutes.
 
-    Handles trailing coordinated items such as `, 3 og 5, i lov nr. 429 ...`,
-    `og kapitel 5 i barnets lov`, or `, jf. § 94, stk. 2, i lov om ...`.
-    Returns (scope, target_act_slug_or_label) or None if it appears internal.
+    Prefers consolidated Lovbekendtgørelser (LBKH) over older Lov (LOVH), and newer
+    publication years over older ones when aliases collide.
     """
-    # Strip trailing coordinated list/sub-item suffixes before checking for `i <lov>`
+    scored: Dict[str, Tuple[int, str]] = {}
+
+    def register(name: str, slug: str, score: int) -> None:
+        key = clean_ws(name).lower().rstrip(".")
+        if len(key) < 4 or key in ("loven", "lov", "denne lov"):
+            return
+        prev = scored.get(key)
+        if prev is None or score > prev[0]:
+            scored[key] = (score, slug)
+        # Register Danish genitive ("...lovens") if applicable
+        if key.endswith("loven"):
+            gen = key + "s"
+            prev_g = scored.get(gen)
+            if prev_g is None or score > prev_g[0]:
+                scored[gen] = (score, slug)
+
+    for entry in index_entries:
+        slug = entry["slug"]
+        eli_code = entry.get("documentTypeEliCode", "")
+        # Extract year from slug `lta_YYYY_NNN`
+        m_yr = re.search(r"_(\d{4})_", slug)
+        year = int(m_yr.group(1)) if m_yr else 0
+        # Prefer LBKH (consolidated act) + newer year
+        score = (10000 if eli_code == "LBKH" else 0) + year
+
+        pop = clean_ws(entry.get("popularTitle") or "")
+        if pop:
+            register(pop, slug, score + 500)
+
+        title = clean_ws(entry.get("title") or "")
+        # Extract parenthesized short title e.g. "Bekendtgørelse af lov om ... (databeskyttelsesloven)"
+        m_paren = re.search(r"\(([^()]{4,60})\)\s*$", title)
+        if m_paren:
+            inner = clean_ws(m_paren.group(1))
+            if not inner.startswith("*"):
+                register(inner, slug, score + 300)
+
+        # Strip "Bekendtgørelse af " prefix to register "lov om ..." and short names like "straffeloven"
+        base = re.sub(r"^bekendtgørelse af\s+", "", title, flags=re.IGNORECASE)
+        base = re.sub(r"\s*\([^()]*\)\s*$", "", base).strip()
+        if base:
+            register(base, slug, score)
+
+    return {k: v[1] for k, v in scored.items()}
+
+
+def _detect_trailing_act(after_text: str, aliases: Dict[str, str]) -> Optional[Tuple[str, str]]:
+    """Check if text immediately following a § citation specifies another Act."""
     stripped = re.sub(
         r"^(?:(?:\s*,\s*|\s+og\s+|\s+eller\s+|\s*-\s*|\s*,?\s*jf\.\s+)(?:§§?\s*\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?|kapitel\s+\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?|stk\.\s*\d+(?:\s*-\s*\d+)?|nr\.\s*\d+(?:\s*-\s*\d+)?|\d+\.?\s*pkt\.|litra\s*[a-z]|\d+))*",
         "",
@@ -240,56 +276,59 @@ def _detect_trailing_act(after_text: str) -> Optional[Tuple[str, str]]:
     low = tail.lower()
     if low.startswith("i denne lov"):
         return None
-    # Put multi-char dot tokens (`nr.`, `stk.`, `31.`) BEFORE `[^,.;:()]` so `.` isn't split.
     m_in = re.match(r"^i\s+((?:nr\.|stk\.|\d+\.|[^,.;:()])+)", low)
     if not m_in:
         return None
-    phrase = clean_ws(m_in.group(1))[:80]
-    if phrase.startswith("denne lov") or phrase.startswith("loven"):
+    phrase = clean_ws(m_in.group(1))[:100]
+    if phrase.startswith("denne lov") or phrase.startswith("loven ") or phrase == "loven":
         return None
-    for alias, slug in KNOWN_ACT_ALIASES.items():
-        if phrase == alias or phrase.startswith(alias + " "):
-            return ("cross_act", slug)
+
+    # Exact or longest-prefix match against known in-force Danish statutes
+    if phrase in aliases:
+        return ("cross_act", aliases[phrase])
+    # Try first 1..8 words for phrases like "forvaltningsloven eller ..."
+    words = phrase.split()
+    for n in range(min(len(words), 8), 0, -1):
+        cand = " ".join(words[:n])
+        if cand in aliases:
+            return ("cross_act", aliases[cand])
+
     for cue in EXTERNAL_STATUTE_CUES:
         if phrase.startswith(cue) or cue in phrase:
             return ("external", phrase[:60])
+    # Generic "...loven" naming an act not in our current corpus
+    if words and words[0].endswith("loven") and len(words[0]) > 6:
+        return ("external", words[0])
     return None
 
 
-def _detect_preceding_act(before_text: str) -> Optional[Tuple[str, str]]:
-    """Check if text immediately preceding `§` names another Act in genitive form.
-
-    Handles coordinated chains like `straffelovens § 152 og §§ 152 c-152 f`
-    as well as direct forms like `forvaltningslovens § 27` or `retsplejelovens § 781`.
-    """
-    # Strip preceding coordinated `§ ... og ` / `, ` clauses inside the same citation chain
+def _detect_preceding_act(before_text: str, aliases: Dict[str, str]) -> Optional[Tuple[str, str]]:
+    """Check if text immediately preceding `§` names another Act in genitive form."""
     stripped = re.sub(
-        r"(?:(?:§§?\s*\d+(?:\s*[a-z](?![a-zæøå]))?(?:\s*-\s*\d+(?:\s*[a-z](?![a-zæøå]))?)?(?:,\s*(?:stk\.|nr\.|litra|\d+\.?\s*pkt\.)[^,.;:]*)*)(?:\s*,\s*|\s+og\s+|\s+eller\s+))+$",
+        r"(?:(?:§§?\s*\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?(?:\s*-\s*\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?)?(?:,\s*(?:stk\.|nr\.|litra|\d+\.?\s*pkt\.)[^,.;:]*)*)(?:\s*,\s*|\s+og\s+|\s+eller\s+))+$",
         "",
         before_text,
         flags=re.IGNORECASE,
     )
     head = stripped.rstrip(" ")
     low = head.lower()
-    for alias, slug in KNOWN_ACT_ALIASES.items():
-        if alias.endswith("s") and re.search(rf"(?:^|\W){re.escape(alias)}$", low):
-            return ("cross_act", slug)
-    for cue in EXTERNAL_STATUTE_CUES:
-        if re.search(rf"(?:^|\W){re.escape(cue.strip())}$", low):
-            return ("external", cue.strip())
-    # Generic "...lovens §" pattern for other Danish statutes (not bare "lovens §", which means this act!)
+
+    # Check single-word genitive (`straffelovens`, `retsplejelovens`, etc.)
     m_gen = re.search(r"\b([a-zæøå]{3,}lovens)$", low)
     if m_gen:
         word = m_gen.group(1)
-        if word in KNOWN_ACT_ALIASES:
-            return ("cross_act", KNOWN_ACT_ALIASES[word])
+        if word in aliases:
+            return ("cross_act", aliases[word])
         return ("external", word)
+
+    for cue in EXTERNAL_STATUTE_CUES:
+        c = cue.strip()
+        if c and re.search(rf"(?:^|\W){re.escape(c)}$", low):
+            return ("external", c)
     return None
 
 
 # Regex patterns for Danish statutory citations.
-# Note: letter suffix `[a-z]` requires a non-letter boundary ahead and excludes standalone
-# Danish preposition `i` followed by a word (e.g. `§ 12 i forvaltningsloven`).
 _PAR_NUM = r"\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?"
 
 PAR_REF_RE = re.compile(
@@ -301,21 +340,25 @@ PAR_REF_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Standalone `stk. N` reference (not preceded by `§ ... , `).
 SELF_STK_RE = re.compile(
     r"(?<![§\d,])\bstk\.\s*(?P<stk>\d+)(?:,\s*nr\.\s*(?P<nr>\d+))?",
     re.IGNORECASE,
 )
 
-# Chapter references: `kapitel 2`, `kapitel 8 a`, `2. kapitel`.
 KAP_REF_RE = re.compile(
     r"(?:\bkapitel\s+(?P<k1>\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?)\b|\b(?P<k2>\d+)\.\s*kapitel\b)",
     re.IGNORECASE,
 )
 
 
-def extract_references(text: str, current_act_slug: str, current_par_id: str) -> List[Reference]:
+def extract_references(
+    text: str,
+    current_act_slug: str,
+    current_par_id: str,
+    aliases: Optional[Dict[str, str]] = None,
+) -> List[Reference]:
     """Extract Danish statutory cross-references from a provision's text."""
+    act_aliases = aliases if aliases is not None else DEFAULT_ACT_ALIASES
     refs: List[Reference] = []
     seen = set()
     par_spans: List[Tuple[int, int]] = []
@@ -326,14 +369,17 @@ def extract_references(text: str, current_act_slug: str, current_par_id: str) ->
             seen.add(key)
             refs.append(ref)
 
+    # Skip pure amending clauses inside a LOVH ("I lov om ..., foretages følgende ændringer:")
+    if re.match(r"^I\s+(?:lov|lovbekendtgørelse|bekendtgørelse|anordning)\b", text):
+        return refs
+
     # 1. Explicit § / §§ references
     for m in PAR_REF_RE.finditer(text):
         par_spans.append((m.start(), m.end()))
         before = text[max(0, m.start() - 80) : m.start()]
         after = text[m.end() : min(len(text), m.end() + 180)]
 
-        # Check if this § belongs to another Act (preceding genitive or trailing "i <lov>")
-        ext = _detect_preceding_act(before) or _detect_trailing_act(after)
+        ext = _detect_preceding_act(before, act_aliases) or _detect_trailing_act(after, act_aliases)
         if ext is not None:
             scope, target_act = ext
             if scope == "cross_act" and target_act == current_act_slug:
@@ -369,15 +415,12 @@ def extract_references(text: str, current_act_slug: str, current_par_id: str) ->
 
     # 2. Standalone `stk. N` references (referring to another stk in the *current* §)
     for m in SELF_STK_RE.finditer(text):
-        # Skip if overlapping or immediately following an explicit § match (e.g. `§ 12, stk. 1 og stk. 2`)
         if any(s <= m.start() < e for s, e in par_spans):
             continue
         before = text[max(0, m.start() - 40) : m.start()]
-        # Skip constructs like "§ 12, stk. 1 og stk. 2" or "§ 12, stk. 1, 2. pkt., og stk. 3"
         if re.search(r"§\s*\d+[a-z]?[^.;:]{0,30}$", before):
             continue
-        # Skip "artikel 6, stk. 1" (EU GDPR / treaty articles)
-        if re.search(r"\bartikel\s+\d+[^.;:]{0,20}$", before, re.IGNORECASE):
+        if re.search(r"\b(?:artikel|art\.|pkt\.)\s+\d+[^.;:]{0,20}$", before, re.IGNORECASE):
             continue
         stk_val = int(m.group("stk"))
         nr_val = m.group("nr") if m.group("nr") else None
@@ -395,12 +438,11 @@ def extract_references(text: str, current_act_slug: str, current_par_id: str) ->
 
     # 3. Chapter references (`kapitel 2`, `kapitel 8 a`, `5. kapitel`)
     for m in KAP_REF_RE.finditer(text):
-        before = text[max(0, m.start() - 45) : m.start()]
-        after = text[m.end() : min(len(text), m.end() + 70)]
-        ext = _detect_preceding_act(before) or _detect_trailing_act(after)
-        # Skip EU regulation chapter citations ("forordningens kapitel IV", "databeskyttelsesforordningens kapitel")
-        if re.search(r"forordning(?:en|ens)\s*$", before, re.IGNORECASE):
+        before = text[max(0, m.start() - 50) : m.start()]
+        after = text[m.end() : min(len(text), m.end() + 80)]
+        if re.search(r"(?:forordning(?:en|ens)|direktiv(?:et|ets)|traktat(?:en|ens)|bilag\s+\w+)\s*$", before, re.IGNORECASE):
             continue
+        ext = _detect_preceding_act(before, act_aliases) or _detect_trailing_act(after, act_aliases)
         if ext is not None:
             scope, target_act = ext
             if scope == "cross_act" and target_act == current_act_slug:
@@ -447,7 +489,30 @@ def parse_amendments(meta: ET.Element) -> List[AmendmentRef]:
     ]
 
 
-def parse_lexdania_xml(xml_path: Path, slug: str, module_name: str, eli: str) -> Act:
+def _iter_own_paragraffer(node: ET.Element) -> List[ET.Element]:
+    """Collect `<Paragraf>` elements inside `node`, skipping embedded amendment/ikraft blocks."""
+    out: List[ET.Element] = []
+
+    def walk(el: ET.Element) -> None:
+        if el.tag in EXCLUDED_PARAGRAF_CONTAINERS:
+            return
+        if el.tag == "Paragraf":
+            out.append(el)
+            return  # Never descend into nested <Paragraf> inside an amending <Paragraf>
+        for child in el:
+            walk(child)
+
+    walk(node)
+    return out
+
+
+def parse_lexdania_xml(
+    xml_path: Path,
+    slug: str,
+    module_name: str,
+    eli: str,
+    aliases: Optional[Dict[str, str]] = None,
+) -> Act:
     tree = ET.parse(xml_path)
     root = tree.getroot()
     meta = root.find("Meta")
@@ -455,7 +520,7 @@ def parse_lexdania_xml(xml_path: Path, slug: str, module_name: str, eli: str) ->
         raise ValueError(f"Missing <Meta> in {xml_path}")
 
     title = clean_ws(meta.findtext("DocumentTitle") or slug)
-    popular_title = clean_ws(meta.findtext("PopularTitle") or module_name)
+    popular_title = clean_ws(meta.findtext("PopularTitle") or "") or title
     doc_type = clean_ws(meta.findtext("DocumentType") or "")
     accn = clean_ws(meta.findtext("AccessionNumber") or "")
     year_txt = clean_ws(meta.findtext("Year") or "0")
@@ -487,18 +552,27 @@ def parse_lexdania_xml(xml_path: Path, slug: str, module_name: str, eli: str) ->
         )
 
     ikraft_count = len(indhold.findall("Ikraft"))
-    bog = indhold.find("Bog")
-    body_root = bog if bog is not None else indhold
+    bogs = indhold.findall("Bog")
+    containers = bogs if bogs else [indhold]
 
     kapitler: List[Kapitel] = []
     paragraffer: List[Paragraf] = []
+    seen_par_ids: Dict[str, int] = {}
 
-    def parse_paragraf(par_elem: ET.Element, kap_id: str) -> Paragraf:
+    def parse_paragraf(par_elem: ET.Element, kap_id: str) -> Optional[Paragraf]:
         explicatus = clean_ws(par_elem.findtext("Explicatus") or "")
         local_id = par_elem.attrib.get("localId") or explicatus
         pid = normalize_paragraf_id(local_id)
-        display = explicatus.rstrip(".") if explicatus else f"§ {pid}"
+        if not pid:
+            return None
+        # Deduplicate rare malformed/repeated § ids deterministically
+        if pid in seen_par_ids:
+            seen_par_ids[pid] += 1
+            pid = f"{pid}#{seen_par_ids[pid]}"
+        else:
+            seen_par_ids[pid] = 1
 
+        display = explicatus.rstrip(".") if explicatus else f"§ {pid}"
         stykker: List[Stk] = []
         stk_elems = par_elem.findall("Stk")
         for idx, stk_elem in enumerate(stk_elems, start=1):
@@ -506,7 +580,6 @@ def parse_lexdania_xml(xml_path: Path, slug: str, module_name: str, eli: str) ->
             m_stk = re.search(r"(\d+)", stk_expl)
             stk_num = int(m_stk.group(1)) if m_stk else idx
 
-            # Extract underpunkter (Nummer / Litra)
             underpunkter: List[Underpunkt] = []
             for ind in stk_elem.iter("Indentatio"):
                 forma = (ind.attrib.get("formaInd") or "").lower()
@@ -517,7 +590,7 @@ def parse_lexdania_xml(xml_path: Path, slug: str, module_name: str, eli: str) ->
 
             full_stk_text = extract_text_without_footnotes(stk_elem)
             stk_repealed = is_repealed_text(full_stk_text)
-            refs = extract_references(full_stk_text, slug, pid)
+            refs = extract_references(full_stk_text, slug, pid, aliases)
             stykker.append(
                 Stk(
                     num=stk_num,
@@ -528,7 +601,6 @@ def parse_lexdania_xml(xml_path: Path, slug: str, module_name: str, eli: str) ->
                 )
             )
 
-        # Handle repealed paragraphs without <Stk> or where all stykker are (Ophævet)
         raw_par_text = extract_text_without_footnotes(par_elem)
         par_repealed = (
             (len(stykker) > 0 and all(s.repealed for s in stykker))
@@ -542,8 +614,9 @@ def parse_lexdania_xml(xml_path: Path, slug: str, module_name: str, eli: str) ->
             stykker=stykker,
         )
 
-    for afs in body_root.findall("Afsnit"):
-        afs_rubrica = clean_ws("".join(afs.find("Rubrica").itertext())) if afs.find("Rubrica") is not None else ""
+    def handle_afsnit(afs: ET.Element) -> None:
+        afs_rub = afs.find("Rubrica")
+        afs_rubrica = clean_ws("".join(afs_rub.itertext())) if afs_rub is not None else ""
         kaps = afs.findall("Kapitel")
         if kaps:
             for kap_elem in kaps:
@@ -552,10 +625,11 @@ def parse_lexdania_xml(xml_path: Path, slug: str, module_name: str, eli: str) ->
                 rub_elem = kap_elem.find("Rubrica")
                 ktitle = clean_ws("".join(rub_elem.itertext())) if rub_elem is not None else ""
                 p_ids: List[str] = []
-                for par_elem in kap_elem.iter("Paragraf"):
+                for par_elem in _iter_own_paragraffer(kap_elem):
                     par = parse_paragraf(par_elem, kid)
-                    p_ids.append(par.id)
-                    paragraffer.append(par)
+                    if par is not None:
+                        p_ids.append(par.id)
+                        paragraffer.append(par)
                 kapitler.append(
                     Kapitel(
                         id=kid,
@@ -566,14 +640,53 @@ def parse_lexdania_xml(xml_path: Path, slug: str, module_name: str, eli: str) ->
                     )
                 )
         else:
-            # Acts without chapters directly have ParagrafGruppe under Afsnit
             p_ids = []
-            for par_elem in afs.iter("Paragraf"):
+            for par_elem in _iter_own_paragraffer(afs):
                 par = parse_paragraf(par_elem, "")
-                p_ids.append(par.id)
-                paragraffer.append(par)
+                if par is not None:
+                    p_ids.append(par.id)
+                    paragraffer.append(par)
             if p_ids:
                 kapitler.append(Kapitel(id="", display="", title=afs_rubrica, afsnit=afs_rubrica, paragraf_ids=p_ids))
+
+    for cont in containers:
+        afsnits = cont.findall("Afsnit")
+        if afsnits:
+            for afs in afsnits:
+                handle_afsnit(afs)
+        else:
+            # Handle statutes whose <Kapitel> or <ParagrafGruppe> sit directly under <Bog>
+            kaps = cont.findall("Kapitel")
+            if kaps:
+                for kap_elem in kaps:
+                    kap_expl = clean_ws(kap_elem.findtext("Explicatus") or "")
+                    kid = normalize_kapitel_id(kap_expl)
+                    rub_elem = kap_elem.find("Rubrica")
+                    ktitle = clean_ws("".join(rub_elem.itertext())) if rub_elem is not None else ""
+                    p_ids = []
+                    for par_elem in _iter_own_paragraffer(kap_elem):
+                        par = parse_paragraf(par_elem, kid)
+                        if par is not None:
+                            p_ids.append(par.id)
+                            paragraffer.append(par)
+                    kapitler.append(
+                        Kapitel(
+                            id=kid,
+                            display=kap_expl or f"Kapitel {kid}",
+                            title=ktitle,
+                            afsnit="",
+                            paragraf_ids=p_ids,
+                        )
+                    )
+            else:
+                p_ids = []
+                for par_elem in _iter_own_paragraffer(cont):
+                    par = parse_paragraf(par_elem, "")
+                    if par is not None:
+                        p_ids.append(par.id)
+                        paragraffer.append(par)
+                if p_ids:
+                    kapitler.append(Kapitel(id="", display="", title="", afsnit="", paragraf_ids=p_ids))
 
     return Act(
         slug=slug,
@@ -588,7 +701,7 @@ def parse_lexdania_xml(xml_path: Path, slug: str, module_name: str, eli: str) ->
         dies_signi=dies_signi,
         ministry=ministry,
         status=status,
-        has_body=True,
+        has_body=len(paragraffer) > 0,
         ikraft_count=ikraft_count,
         amendments=amendments,
         kapitler=kapitler,

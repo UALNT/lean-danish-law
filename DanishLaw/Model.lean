@@ -1,5 +1,6 @@
 /- Core Lean 4 structural model for Danish legislation parsed from Retsinformation.dk
    LexDania XML (Kapitel -> § -> stk. -> nr./litra + cross-references + pending amendments).
+   Designed to scale cleanly across all 1,545+ in-force Danish primary statutes.
 -/
 
 namespace DanishLaw
@@ -13,6 +14,15 @@ structure Underpunkt where
   kind : UnderpunktKind
   label : String
   deriving Repr, DecidableEq, BEq
+
+/-- Compact decoder for very large `Underpunkt` lists (e.g., *Lov om indfødsrets meddelelse*
+    with 3,000–5,000 numbered entries) so Lean's code generator stays O(1) AST depth. -/
+def decodeUnderpunkter (encoded : String) : List Underpunkt :=
+  if encoded.isEmpty then []
+  else (encoded.splitOn "|").filterMap fun tok =>
+    if tok.startsWith "n:" then some { kind := .nummer, label := (tok.drop 2).toString }
+    else if tok.startsWith "l:" then some { kind := .litra, label := (tok.drop 2).toString }
+    else none
 
 inductive RefScope where
   | internal
@@ -42,7 +52,6 @@ structure Reference where
 structure Stk where
   num : Nat
   repealed : Bool
-  excerpt : String
   underpunkter : List Underpunkt
   refs : List Reference
   deriving Repr, DecidableEq, BEq
