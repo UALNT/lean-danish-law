@@ -1,25 +1,25 @@
 {
   "summary": {
-    "actsWithBody": 9041,
+    "actsWithBody": 9174,
     "anaphoricRefs": 83,
-    "crossActRefs": 48855,
-    "externalExplicitRefs": 3102,
+    "crossActRefs": 58278,
+    "externalExplicitRefs": 5292,
     "externalOutOfCorpusRefs": 83,
-    "historicalOrTerritorialRefs": 1483,
+    "historicalOrTerritorialRefs": 1486,
     "metaOnlyActs": 1105,
-    "missingRefs": 14123,
-    "targetRepealedRefs": 1057,
-    "totalActs": 10146,
+    "missingRefs": 16160,
+    "targetRepealedRefs": 1198,
+    "totalActs": 10279,
     "totalAmendments": 12559,
-    "totalExtractedRefs": 344528,
-    "totalKapitler": 37163,
-    "totalParagraffer": 153630,
-    "totalStykker": 381160,
-    "unresolvedAliasRefs": 10997,
-    "validRefs": 313600
+    "totalExtractedRefs": 366594,
+    "totalKapitler": 38002,
+    "totalParagraffer": 161584,
+    "totalStykker": 417883,
+    "unresolvedAliasRefs": 5536,
+    "validRefs": 336756
   },
   "bekCount": 8601,
-  "hjemmelslovResolvedCount": 4974,
+  "hjemmelslovResolvedCount": 5582,
   "topHjemmelslove": [
     {
       "docId": "lta:2025:570",
@@ -34,32 +34,27 @@
     {
       "docId": "lta:2026:118",
       "title": "Færdselsloven",
-      "bekCount": 140
+      "bekCount": 139
     },
     {
       "docId": "lta:2026:381",
       "title": "Erhvervsuddannelsesloven",
-      "bekCount": 125
+      "bekCount": 124
     },
     {
       "docId": "lta:2026:842",
       "title": "Miljøbeskyttelsesloven",
-      "bekCount": 116
-    },
-    {
-      "docId": "lta:2022:221",
-      "title": "Bekendtgørelse af lov om sikkerhed til søs",
-      "bekCount": 116
+      "bekCount": 112
     },
     {
       "docId": "lta:2026:432",
       "title": "Bekendtgørelse af lov om finansiel virksomhed",
-      "bekCount": 113
+      "bekCount": 110
     },
     {
-      "docId": "lta:2025:1298",
-      "title": "Retsplejeloven",
-      "bekCount": 101
+      "docId": "lta:2022:221",
+      "title": "Bekendtgørelse af lov om sikkerhed til søs",
+      "bekCount": 103
     },
     {
       "docId": "lta:2024:62",
@@ -77,14 +72,24 @@
       "bekCount": 81
     },
     {
+      "docId": "lta:2025:1298",
+      "title": "Retsplejeloven",
+      "bekCount": 78
+    },
+    {
       "docId": "lta:2023:639",
       "title": "Jagt- og vildtforvaltningsloven",
-      "bekCount": 79
+      "bekCount": 78
+    },
+    {
+      "docId": "lta:2023:407",
+      "title": "CAP-loven",
+      "bekCount": 76
     },
     {
       "docId": "lta:2026:442",
       "title": "Arbejdsmiljøloven",
-      "bekCount": 75
+      "bekCount": 72
     },
     {
       "docId": "lta:2025:32",
@@ -117,24 +122,34 @@
       "bekCount": 57
     },
     {
-      "docId": "lta:2023:1091",
-      "title": "Jernbaneloven",
-      "bekCount": 57
-    },
-    {
       "docId": "lta:2017:1532",
       "title": "Udlodningsloven",
       "bekCount": 56
     },
     {
-      "docId": "lta:2026:976",
-      "title": "ATP-loven",
-      "bekCount": 49
+      "docId": "lta:2026:808",
+      "title": "Bekendtgørelse af lov om arbejdsløshedsforsikring m.v.",
+      "bekCount": 55
+    },
+    {
+      "docId": "lta:2023:1091",
+      "title": "Jernbaneloven",
+      "bekCount": 55
+    },
+    {
+      "docId": "lta:2026:207",
+      "title": "Almenboligloven",
+      "bekCount": 51
     },
     {
       "docId": "lta:2024:927",
       "title": "Naturbeskyttelsesloven",
       "bekCount": 49
+    },
+    {
+      "docId": "lta:2026:976",
+      "title": "ATP-loven",
+      "bekCount": 48
     },
     {
       "docId": "lta:2021:64",
@@ -147,29 +162,14 @@
       "bekCount": 48
     },
     {
+      "docId": "lta:2026:982",
+      "title": "Straffuldbyrdelsesloven",
+      "bekCount": 47
+    },
+    {
       "docId": "lta:2025:1200",
       "title": "Kemikalieloven",
       "bekCount": 41
-    },
-    {
-      "docId": "lta:2023:703",
-      "title": "Apotekerloven",
-      "bekCount": 40
-    },
-    {
-      "docId": "lta:2024:460",
-      "title": "Kildeskatteloven",
-      "bekCount": 39
-    },
-    {
-      "docId": "lta:2026:641",
-      "title": "Serviceloven",
-      "bekCount": 38
-    },
-    {
-      "docId": "lta:2024:572",
-      "title": "Planloven",
-      "bekCount": 38
     }
   ]
 }

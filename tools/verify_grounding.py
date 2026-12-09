@@ -110,6 +110,54 @@ def extract_raw_stk_cues(par_elem: ET.Element) -> List[Tuple[int, str]]:
     return found
 
 
+def fetch_live_pre2007_html(eli: str) -> str:
+    path = eli.split("retsinformation.dk/", 1)[1].lstrip("/")
+    url = f"https://www.retsinformation.dk/api/document/{path}"
+    req = urllib.request.Request(
+        url,
+        data=json.dumps({"isRawHtml": False}).encode("utf-8"),
+        method="POST",
+        headers={"User-Agent": USER_AGENT, "Content-Type": "application/json", "Accept": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        doc = json.loads(resp.read().decode("utf-8"))[0]
+        return doc.get("documentHtml") or ""
+
+
+def load_local_pre2007_html(doc_id: str) -> str:
+    slug = doc_id.replace(":", "_")
+    for p in (ROOT / "data" / "html_pre2007" / f"{slug}.html", STARTER_XML_DIR / "grundloven.html"):
+        if p.exists():
+            return p.read_text(encoding="utf-8", errors="replace")
+    raise FileNotFoundError(f"Missing pre-2007 HTML for {doc_id}")
+
+
+def find_raw_html_paragraf(raw_html: str, paragraf_id: str) -> str | None:
+    m = re.search(
+        rf'<DIV\s+CLASS=(?:PARAGRAPH|PARAGRAF)\s+ID="P{re.escape(paragraf_id)}">.*?</DIV>',
+        raw_html,
+        re.IGNORECASE | re.S,
+    )
+    return m.group(0) if m else None
+
+
+def extract_raw_html_stk_cues(raw_par_html: str) -> List[Tuple[int, str]]:
+    """Standalone raw HTML cue scanner for pre-2007 statutes (does NOT use pre2007_html.py)."""
+    found: List[Tuple[int, str]] = []
+    # Split on <P ...> blocks inside the paragraph DIV
+    blocks = re.findall(r"<P\b[^>]*>(.*?)</P>", raw_par_html, re.IGNORECASE | re.S)
+    for idx, blk in enumerate(blocks, start=1):
+        txt = re.sub(r"<[^>]+>", " ", blk)
+        txt = " ".join(txt.replace("&nbsp;", " ").split())
+        m = re.search(r"\bStk\.\s*(\d+)", txt, re.IGNORECASE)
+        snum = int(m.group(1)) if m else idx
+        low = txt.lower()
+        for cue in EXCEPTION_CUES:
+            if cue in low:
+                found.append((snum, cue))
+    return found
+
+
 def rule_module_to_path(module_name: str) -> Path:
     return ROOT / (module_name.replace(".", "/") + ".lean")
 
@@ -127,8 +175,9 @@ def check_source_anchors(live: bool) -> List[str]:
     if not anchors:
         return ["Lean `--dump-anchors` returned 0 anchors!"]
 
-    # Cache fetched XML roots per ELI
+    # Cache fetched XML roots & pre-2007 HTML per ELI
     xml_cache: Dict[str, ET.Element] = {}
+    html_cache: Dict[str, str] = {}
     for a in anchors:
         eli = a["eli"]
         doc_id = a["docId"]
@@ -162,19 +211,34 @@ def check_source_anchors(live: bool) -> List[str]:
             )
 
         par_elem = find_raw_paragraf(root, pid)
-        if par_elem is None:
+        if par_elem is not None:
+            actual_sha = canonical_paragraf_sha256(par_elem)
+            xml_cues: Set[Tuple[int, str]] = set(extract_raw_stk_cues(par_elem))
+        elif root.find("DokumentIndhold") is None:
+            # Pre-2007 metadata-only XML -> verify fail-closed against live/local pre-2007 documentHtml!
+            try:
+                if eli not in html_cache:
+                    html_cache[eli] = fetch_live_pre2007_html(eli) if live else load_local_pre2007_html(doc_id)
+                raw_par_html = find_raw_html_paragraf(html_cache[eli], pid)
+            except Exception as exc:
+                errors.append(f"{mod} ({doc_id} § {pid}): failed to load pre-2007 HTML ({exc})")
+                continue
+            if raw_par_html is None:
+                errors.append(f"{mod} ({doc_id}): pre-2007 HTML missing <DIV ID='P{pid}'>")
+                continue
+            actual_sha = hashlib.sha256(" ".join(raw_par_html.split()).encode("utf-8")).hexdigest()
+            xml_cues = set(extract_raw_html_stk_cues(raw_par_html))
+        else:
             errors.append(f"{mod} ({doc_id}): raw XML missing <Paragraf localId='{pid}'>")
             continue
 
-        actual_sha = canonical_paragraf_sha256(par_elem)
         if actual_sha != a["rawXmlSha256"]:
             errors.append(
-                f"{mod} ({doc_id} § {pid}): RAW XML SHA-256 DRIFT! "
+                f"{mod} ({doc_id} § {pid}): RAW XML/HTML SHA-256 DRIFT! "
                 f"(pinned={a['rawXmlSha256'][:12]}..., actual={actual_sha[:12]}...)"
             )
 
         # Enforce per-stykke exception-cue coverage!
-        xml_cues: Set[Tuple[int, str]] = set(extract_raw_stk_cues(par_elem))
         claimed: Dict[Tuple[int, str], str] = {
             (int(c["stk"]), c["cue"]): c["leanDef"] for c in a.get("claimedCues", [])
         }
@@ -342,9 +406,13 @@ def main() -> int:
         print(f"ERROR: {CORPUS_JSON} missing. Run `python3 tools/generate.py` first.", file=sys.stderr)
         return 1
 
-    # Run Lean's own compiled executable once for authoritative corpus audit
+    # Run Lean's own compiled executable once for authoritative corpus audit (statutes + EU law)
+    audit_cmd = [str(EXE_PATH), "--audit-json", str(CORPUS_JSON)]
+    eu_jsonl = ROOT / "data" / "corpus_eu.jsonl"
+    if eu_jsonl.exists():
+        audit_cmd.append(str(eu_jsonl))
     proc = subprocess.run(
-        [str(EXE_PATH), "--audit-json", str(CORPUS_JSON)],
+        audit_cmd,
         capture_output=True,
         text=True,
         check=True,

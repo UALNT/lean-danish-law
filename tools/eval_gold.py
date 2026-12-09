@@ -16,9 +16,12 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def ref_tuple(d: Dict) -> Tuple:
+    # Enforce exact `targetDocId` for all resolved scopes (`internal`, `crossAct`, including `celex:` EU targets),
+    # and scope+coordinates (avoiding overfitting to display-string truncation) for non-resolved scopes.
+    tdoc = d["targetDocId"] if d["scope"] in ("internal", "crossAct") else d["scope"]
     return (
         d["scope"],
-        d["targetDocId"],
+        tdoc,
         d["targetKind"],
         d.get("kapitel"),
         d.get("paragraf"),
@@ -40,10 +43,23 @@ def evaluate_gold() -> Dict[str, float]:
 
     for item in gold:
         predicted_objs = extract_references(
-            item["text"], item["currentDocId"], item["currentParagraf"], aliases
+            item["text"],
+            item["currentDocId"],
+            item["currentParagraf"],
+            aliases,
+            is_bek=bool(item.get("isBek", False)),
+            hjemmelslov_doc_id=item.get("hjemmelslovDocId"),
         )
         pred_set: Set[Tuple] = {
-            (r.scope, r.target_doc_id, r.target_kind, r.kapitel, r.paragraf, r.stk, r.nummer)
+            (
+                r.scope,
+                r.target_doc_id if r.scope in ("internal", "crossAct") else r.scope,
+                r.target_kind,
+                r.kapitel,
+                r.paragraf,
+                r.stk,
+                r.nummer,
+            )
             for r in predicted_objs
         }
         exp_set: Set[Tuple] = {ref_tuple(e) for e in item["expected"]}

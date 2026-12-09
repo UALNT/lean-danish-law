@@ -183,9 +183,13 @@ def main() -> int:
         return 1
 
     t1 = time.time()
-    print("[phase2] running compiled Lean 4 IO engine across Phase 1 + Phase 2 JSONL ...", flush=True)
+    eu_jsonl = ROOT / "data" / "corpus_eu.jsonl"
+    audit_files = [str(statutes_jsonl), str(bek_jsonl)]
+    if eu_jsonl.exists():
+        audit_files.append(str(eu_jsonl))
+    print(f"[phase2] running compiled Lean 4 IO engine across {len(audit_files)} JSONL corpora ...", flush=True)
     proc = subprocess.run(
-        [str(exe_path), "--audit-json", str(statutes_jsonl), str(bek_jsonl)],
+        [str(exe_path), "--audit-json", *audit_files],
         capture_output=True,
         text=True,
         check=True,

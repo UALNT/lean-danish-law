@@ -8,11 +8,13 @@
 -/
 import DanishLaw.Rules.Inhabilitet
 import DanishLaw.Rules.Straffeloven
+import DanishLaw.Rules.Grundloven
 
 namespace DanishLaw.Rules.Cases
 
 open DanishLaw.Rules.Inhabilitet
 open DanishLaw.Rules.Straffeloven
+open DanishLaw.Rules.Grundloven
 
 /-! ### Forvaltningsloven §§ 2–4 & § 6 Statutory Test Vectors -/
 
@@ -167,6 +169,42 @@ theorem vec_par93a_and_93b_distinct :
     limitationForOffence { maxPenalty := .fixedMonths 24, coveredByTreatyPar93a := true } = .noLimitation ∧
     limitationForOffence { maxPenalty := .fixedMonths 24, coveredByKapitel13a := true } = .noLimitation ∧
     limitationForOffence { maxPenalty := .fixedMonths 24, coveredByPar93bStk2Minor := true } = .noLimitation := by
+  decide
+
+/-! ### Danmarks Riges Grundlov (1953) §§ 3, 42, 43, 70 & 73 Statutory & Landmark-Doctrine Vectors -/
+
+/-- Grundloven § 42, stk. 1 & 6: 60 of 179 MPs (60*3 = 180 >= 179) within 3 weekdays may force
+    a referendum on an ordinary bill, whereas 59 MPs (59*3 = 177 < 179) or a tax bill cannot. -/
+theorem vec_grl_par42_referendum_thresholds :
+    isValidReferendumRequestPar42
+      { billCategory := .ordinaryBill, requestingMPs := 60, weekdaysSinceAdoption := 3, writtenAndSigned := true } = true ∧
+    isValidReferendumRequestPar42
+      { billCategory := .ordinaryBill, requestingMPs := 59, weekdaysSinceAdoption := 3, writtenAndSigned := true } = false ∧
+    isValidReferendumRequestPar42
+      { billCategory := .directOrIndirectTaxAct, requestingMPs := 60, weekdaysSinceAdoption := 1, writtenAndSigned := true } = false ∧
+    isValidReferendumRequestPar42
+      { billCategory := .foreignPolicyPar19Act, specialStatuteAuthorizesPar19 := true, requestingMPs := 60, weekdaysSinceAdoption := 2, writtenAndSigned := true } = true := by
+  decide
+
+/-- Grundloven § 42, stk. 5 (e.g. 1963 Jordlovene referendum vs. low-turnout rejection):
+    Requires BOTH majority of cast votes AND >= 30% of all eligible voters voting No. -/
+theorem vec_grl_par42_stk5_quorum :
+    billRejectedAtReferendumPar42Stk5 { yesVotes := 800000, noVotes := 1200000, eligibleVoters := 3000000 } = true ∧
+    billRejectedAtReferendumPar42Stk5 { yesVotes := 100000, noVotes := 800000, eligibleVoters := 3000000 } = false := by
+  decide
+
+/-- Grundloven § 43, § 70 & § 73 (incl. UfR 1999.841 H *Tvind* separation-of-powers / § 3 doctrine
+    and § 73 full-compensation + judicial-review requirement). -/
+theorem vec_grl_par3_par43_par70_par73 :
+    constitutionalBearerPar3 .judicial = .courts ∧
+    lawfulUnderPar43 .imposeAlterOrRepealTax false = false ∧
+    lawfulUnderPar43 .imposeAlterOrRepealTax true = true ∧
+    violatesPar70 { basedOnReligiousBeliefOrDescent := true, deprivesCivilOrPoliticalRights := true } = true ∧
+    isLawfulExpropriationPar73
+      { servesCommonGood := true, authorizedByStatute := true, fullCompensation := true, judicialReviewAvailable := true } = true ∧
+    isLawfulExpropriationPar73
+      { servesCommonGood := true, authorizedByStatute := true, fullCompensation := false, judicialReviewAvailable := true } = false ∧
+    canDelayExpropriationUntilElectionPar73Stk2 60 179 3 = true := by
   decide
 
 end DanishLaw.Rules.Cases

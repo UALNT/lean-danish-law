@@ -195,8 +195,12 @@ def main() -> int:
         print(f"[warn]  Lean binary {exe_path} not built yet — run `lake build` then re-run generate.py", file=sys.stderr)
         return 0
 
+    eu_jsonl_path = root / "data" / "corpus_eu.jsonl"
+    audit_args = [str(exe_path), "--audit-json", str(corpus_jsonl_path)]
+    if eu_jsonl_path.exists():
+        audit_args.append(str(eu_jsonl_path))
     proc = subprocess.run(
-        [str(exe_path), "--audit-json", str(corpus_jsonl_path)],
+        audit_args,
         capture_output=True,
         text=True,
         check=True,

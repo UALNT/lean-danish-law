@@ -172,17 +172,30 @@ class TestArtifactsAndArchitecture(unittest.TestCase):
         p75 = [p for p in pars if p.id == "75"][0]
         self.assertEqual([s.num for s in p75.stykker], [1, 2])
 
+    def test_eu_celex_artikel_extraction(self) -> None:
+        refs = extract_references(
+            "Behandling efter databeskyttelsesforordningens artikel 6, stk. 1, litra a, og artikel 107, stk. 1, i TEUF samt artikel 92, stk. 1, i forordning (EU) nr. 575/2013.",
+            "lta:2024:289",
+            "6",
+            DEFAULT_ACT_ALIASES,
+        )
+        by_target = {(r.target_doc_id, r.paragraf, r.stk, r.nummer): r.scope for r in refs}
+        self.assertEqual(by_target.get(("celex:32016R0679", "6", 1, "a")), "crossAct")
+        self.assertEqual(by_target.get(("celex:12016E/TXT", "107", 1, None)), "crossAct")
+        self.assertEqual(by_target.get(("celex:32013R0575", "92", 1, None)), "crossAct")
+
     def test_corpus_jsonl_and_audit_exist(self) -> None:
         self.assertTrue((ROOT / "data" / "corpus_statutes.jsonl").exists())
+        self.assertTrue((ROOT / "data" / "corpus_eu.jsonl").exists())
         audit = json.loads((ROOT / "reports" / "audit.json").read_text(encoding="utf-8"))
         s = audit["summary"]
-        self.assertGreaterEqual(s["totalExtractedRefs"], 139000)
-        self.assertGreaterEqual(s["validRefs"], 130000)
+        self.assertGreaterEqual(s["totalExtractedRefs"], 158000)
+        self.assertGreaterEqual(s["validRefs"], 149000)
         p2 = ROOT / "reports" / "audit_phase2_summary.json"
         self.assertTrue(p2.exists())
         s2 = json.loads(p2.read_text(encoding="utf-8"))["summary"]
-        self.assertGreaterEqual(s2["totalActs"], 10000)
-        self.assertGreaterEqual(s2["validRefs"], 313000)
+        self.assertGreaterEqual(s2["totalActs"], 10200)
+        self.assertGreaterEqual(s2["validRefs"], 335000)
 
 
 if __name__ == "__main__":

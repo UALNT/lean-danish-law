@@ -149,7 +149,27 @@
     "lta:2023:1187",
     "lta:2025:1016"
   ],
+  "kriminalloven": [
+    "lta:2008:306",
+    "lta:2017:1045",
+    "lta:2023:1187",
+    "lta:2025:1016"
+  ],
+  "kriminallovens": [
+    "lta:2008:306",
+    "lta:2017:1045",
+    "lta:2023:1187",
+    "lta:2025:1016"
+  ],
   "lov om investeringsforeninger m.v": [
+    "lta:2011:456",
+    "lta:2026:445"
+  ],
+  "lov om investeringsforeninger": [
+    "lta:2011:456",
+    "lta:2026:445"
+  ],
+  "lov om investeringsforeninger mv": [
     "lta:2011:456",
     "lta:2026:445"
   ],

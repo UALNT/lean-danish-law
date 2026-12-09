@@ -36,6 +36,143 @@ DEFAULT_ACT_ALIASES: Dict[str, str] = {
     "grundlovens": "lta:1953:169",
 }
 
+# Named EU instruments frequently cited by popular Danish title (Phase 4)
+EU_NAMED_ALIASES: Dict[str, str] = {
+    "databeskyttelsesforordningen": "32016R0679",
+    "databeskyttelsesforordningens": "32016R0679",
+    "persondataforordningen": "32016R0679",
+    "persondataforordningens": "32016R0679",
+    "minimumsbeskatningsdirektivet": "32022L2523",
+    "minimumsbeskatningsdirektivets": "32022L2523",
+    "momsdirektivet": "32006L0112",
+    "momsdirektivets": "32006L0112",
+    "energibeskatningsdirektivet": "32003L0096",
+    "energibeskatningsdirektivets": "32003L0096",
+    "gruppefritagelsesforordningen": "32014R0651",
+    "gruppefritagelsesforordningens": "32014R0651",
+    "de minimis-forordningen": "32023R2831",
+    "de minimis-forordningens": "32023R2831",
+    "kapitalkravsforordningen": "32013R0575",
+    "kapitalkravsforordningens": "32013R0575",
+    "kapitalkravsdirektivet": "32013L0036",
+    "kapitalkravsdirektivets": "32013L0036",
+    "hvidvaskdirektivet": "32015L0849",
+    "hvidvaskdirektivets": "32015L0849",
+    "eu-toldkodeksen": "32013R0952",
+    "eu-toldkodeksens": "32013R0952",
+    "toldkodeksen": "32013R0952",
+    "toldkodeksens": "32013R0952",
+    "teuf": "12016E/TXT",
+    "traktaten om den europæiske unions funktionsmåde": "12016E/TXT",
+    "teu": "12016M/TXT",
+    "traktaten om den europæiske union": "12016M/TXT",
+    "chartret om grundlæggende rettigheder": "12016P/TXT",
+    "eu's charter om grundlæggende rettigheder": "12016P/TXT",
+}
+
+_EU_CELEX_CACHE: Optional[frozenset[str]] = None
+
+
+def get_eu_celex_set() -> frozenset[str]:
+    """Load the set of CELEX IDs present in `data/eu_index.json` (cached)."""
+    global _EU_CELEX_CACHE
+    if _EU_CELEX_CACHE is None:
+        idx_p = Path(__file__).resolve().parent.parent / "data" / "eu_index.json"
+        if idx_p.exists():
+            import json as _json
+            entries = _json.loads(idx_p.read_text(encoding="utf-8"))
+            _EU_CELEX_CACHE = frozenset(e["celex"] for e in entries if e.get("celex"))
+        else:
+            _EU_CELEX_CACHE = frozenset()
+    return _EU_CELEX_CACHE
+
+
+_EU_REG_NUM_RE = re.compile(
+    r"forordning\s*\((?:EU|EF|EØF|Euratom)(?:,\s*Euratom)?\)\s*(?:nr\.\s*)?(\d{1,4})/(\d{2,4})",
+    re.IGNORECASE,
+)
+_EU_DIR_NUM_RE = re.compile(
+    r"direktiv\s*(?:\((?:EU|EF|EØF)\)\s*)?(\d{2,4})/(\d{1,4})(?:/(?:EU|EF|EØF))?",
+    re.IGNORECASE,
+)
+_EU_ART_REF_RE = re.compile(
+    r"\b(?:artikel|art\.)\s*(?P<art>\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?)"
+    r"(?:\s*,\s*stk\.\s*(?P<stk>\d+))?"
+    r"(?:\s*,\s*(?:litra\s*(?P<litra>[a-z])(?![a-zæøå])|nr\.\s*(?P<nr>\d+)))?",
+    re.IGNORECASE,
+)
+
+
+def _pair_to_celex(kind: str, a: str, b: str) -> Optional[str]:
+    ai, bi = int(a), int(b)
+    if 1957 <= ai <= 2030:
+        yr, num = ai, bi
+    elif 1957 <= bi <= 2030:
+        yr, num = bi, ai
+    elif 57 <= ai <= 99:
+        yr, num = 1900 + ai, bi
+    elif 57 <= bi <= 99:
+        yr, num = 1900 + bi, ai
+    else:
+        return None
+    if num <= 0 or num > 9999:
+        return None
+    return f"3{yr}{kind}{num:04d}"
+
+
+def detect_eu_celex_in_context(before: str, after: str) -> Optional[str]:
+    """Identify an EU CELEX ID named immediately before or after an `artikel` citation."""
+    b_low = before.lower()
+    a_low = after.lower()
+
+    # 1. Check immediate following `i <EU instrument>` (highest specificity — allow `(EU)` & `nr.`!)
+    m_after = re.match(
+        r"^(?:\s*,\s*(?:stk\.|litra|nr\.|pkt\.|afsnit|led)[^,;:.]*|\s+og\s+artikel\s+\d+)*\s*,?\s*i\s+((?:nr\.|\([^)]{1,20}\)|[^.;:])+)",
+        a_low,
+    )
+    if m_after:
+        seg = m_after.group(1)[:150]
+        m_r = _EU_REG_NUM_RE.search(seg)
+        if m_r:
+            c = _pair_to_celex("R", m_r.group(1), m_r.group(2))
+            if c:
+                return c
+        m_d = _EU_DIR_NUM_RE.search(seg)
+        if m_d:
+            c = _pair_to_celex("L", m_d.group(1), m_d.group(2))
+            if c:
+                return c
+        for name, celex in EU_NAMED_ALIASES.items():
+            if seg.startswith(name) or re.search(rf"\b{re.escape(name)}\b", seg[:60]):
+                return celex
+
+    # 2. Check immediate preceding named EU instrument or numbered regulation/directive (within ~90 chars)
+    b_tail = b_low[-95:]
+    # Stop at sentence boundary
+    if "." in b_tail:
+        # keep text after last sentence period (ignoring `nr.` / `jf.` / `stk.` / `art.`)
+        parts = re.split(r"(?<!\bnr)(?<!\bjf)(?<!\bstk)(?<!\bart)(?<!\bpkt)\.\s+", b_tail)
+        b_tail = parts[-1]
+
+    # Prefer the closest match to the right end of b_tail
+    best: Optional[Tuple[int, str]] = None
+    for m_r in _EU_REG_NUM_RE.finditer(b_tail):
+        c = _pair_to_celex("R", m_r.group(1), m_r.group(2))
+        if c and (best is None or m_r.end() > best[0]):
+            best = (m_r.end(), c)
+    for m_d in _EU_DIR_NUM_RE.finditer(b_tail):
+        c = _pair_to_celex("L", m_d.group(1), m_d.group(2))
+        if c and (best is None or m_d.end() > best[0]):
+            best = (m_d.end(), c)
+    for name, celex in EU_NAMED_ALIASES.items():
+        for m_n in re.finditer(rf"\b{re.escape(name)}\b", b_tail):
+            if best is None or m_n.end() > best[0]:
+                best = (m_n.end(), celex)
+    if best is not None:
+        return best[1]
+    return None
+
+
 # Only genuinely explicit external legal sources (EU law, numbered acts, treaties, known repealed acts).
 # Note: `"lov om "` is intentionally NOT here — unresolved `lov om X` goes to `unresolvedAlias`!
 EXPLICIT_EXTERNAL_CUES = (
@@ -282,6 +419,18 @@ def build_alias_table(index_entries: List[Dict]) -> Tuple[Dict[str, str], Dict[s
         base = re.sub(r"\s*\([^()]*\)\s*$", "", base).strip()
         if base:
             register(base, doc_id, score)
+            # Also register without trailing `m.v.` / `mv.` / `m.m.` and with normalized `mv.` <-> `m.v.`
+            stripped_mv = re.sub(r"\s+(?:m\.?\s*v\.?|m\.?\s*m\.?)\s*$", "", base, flags=re.IGNORECASE).strip()
+            if stripped_mv and stripped_mv != base:
+                register(stripped_mv, doc_id, score - 10)
+                register(stripped_mv + " mv.", doc_id, score - 10)
+                register(stripped_mv + " m.v.", doc_id, score - 10)
+            # Dynamic canonical statutory synonyms (stay fresh as LBKs update!)
+            low_base = stripped_mv.lower()
+            if low_base == "lov om merværdiafgift":
+                register("merværdiafgiftsloven", doc_id, score - 5)
+            elif low_base == "kriminallov for grønland":
+                register("kriminalloven", doc_id, score - 5)
 
     aliases = {k: v[1] for k, v in scored.items()}
     collisions = {k: v for k, v in all_candidates.items() if len(v) > 1}
@@ -317,12 +466,12 @@ def extract_hjemmelslov_from_text(
     low = txt.lower()
 
     def match_phrase(phrase: str) -> Optional[str]:
-        p = clean_ws(phrase)
+        p = clean_ws(phrase).rstrip(".,;:")
         if p in aliases:
             return aliases[p]
         words = p.split()
-        for n in range(min(len(words), 10), 0, -1):
-            cand = " ".join(words[:n])
+        for n in range(min(len(words), 14), 0, -1):
+            cand = " ".join(words[:n]).rstrip(".,;:")
             if cand in aliases:
                 return aliases[cand]
         return None
@@ -334,14 +483,14 @@ def extract_hjemmelslov_from_text(
             return hit
 
     # 2. `i lov om <Title>` or `i <Name>loven`
-    for m in re.finditer(r"\bi\s+((?:lov\s+om\s+[a-zæøå0-9\s\-]{3,90}|[a-zæøå]{3,}loven))\b", low):
+    for m in re.finditer(r"\bi\s+((?:lov\s+om\s+[a-zæøå0-9\s\-,]{3,120}(?:m\.v\.|m\.m\.|mv\.)?|[a-zæøå]{3,}loven))\b", low):
         hit = match_phrase(m.group(1))
         if hit:
             return hit
 
     # 3. `lov nr. 451 af 22. maj 2006 om <Title>` -> `lov om <Title>`
     for m in re.finditer(
-        r"\blov\s+nr\.\s*\d+\s+af\s+\d+\.\s*[a-zæøå]+\s+\d{4}\s+om\s+([a-zæøå0-9\s\-]{3,90})",
+        r"\blov\s+nr\.\s*\d+\s+af\s+\d+\.\s*[a-zæøå]+\s+\d{4}\s+om\s+([a-zæøå0-9\s\-,]{3,120}(?:m\.v\.|m\.m\.|mv\.)?)",
         low,
     ):
         hit = match_phrase("lov om " + m.group(1))
@@ -387,10 +536,10 @@ def _detect_trailing_act(
         return None
     if is_bek and low.startswith("i denne bekendtgørelse"):
         return None
-    m_in = re.match(r"^i\s+((?:nr\.|stk\.|\d+\.|[^,.;:()])+)", low)
+    m_in = re.match(r"^i\s+((?:m\.v\.|m\.m\.|mv\.|mm\.|nr\.|stk\.|\d+\.|[^,.;:()])+)", low)
     if not m_in:
         return None
-    phrase = clean_ws(m_in.group(1))[:100]
+    phrase = clean_ws(m_in.group(1))[:150]
 
     # Handle `i loven` depending on whether current doc is a LOV or a BEK (N1!)
     if phrase == "loven" or phrase.startswith("loven "):
@@ -420,10 +569,12 @@ def _detect_trailing_act(
     if phrase in aliases:
         return ("crossAct", aliases[phrase])
     words = phrase.split()
-    for n in range(min(len(words), 8), 0, -1):
-        cand = " ".join(words[:n])
+    for n in range(min(len(words), 14), 0, -1):
+        cand = " ".join(words[:n]).rstrip(".")
         if cand in aliases:
             return ("crossAct", aliases[cand])
+        if cand + "." in aliases:
+            return ("crossAct", aliases[cand + "."])
 
     if phrase.startswith("lov om "):
         return ("unresolvedAlias", phrase[:60])
@@ -492,17 +643,17 @@ def _detect_preceding_act(
         return ("externalExplicit", m_num.group(1)[:60])
 
     # 7. Non-genitive `lov om <Title> § X` or `bekendtgørelse om <Title> § X`
-    m_lov_om = re.search(r"\b((?:lov|bekendtgørelse)\s+om\s+[a-zæøå0-9\s\-]{3,70})$", low)
+    m_lov_om = re.search(r"\b((?:lov|bekendtgørelse)\s+om\s+[a-zæøå0-9\s\-,]{3,120}(?:m\.v\.|m\.m\.|mv\.)?)$", low)
     if m_lov_om:
-        phrase = clean_ws(m_lov_om.group(1))
+        phrase = clean_ws(m_lov_om.group(1)).rstrip(".")
         for cue in EXPLICIT_EXTERNAL_CUES:
             if phrase.startswith(cue) or cue in phrase:
                 return ("externalExplicit", phrase[:60])
         if phrase in aliases:
             return ("crossAct", aliases[phrase])
         words = phrase.split()
-        for n in range(min(len(words), 10), 2, -1):
-            cand = " ".join(words[:n])
+        for n in range(min(len(words), 14), 2, -1):
+            cand = " ".join(words[:n]).rstrip(".,")
             if cand in aliases:
                 return ("crossAct", aliases[cand])
         return ("unresolvedAlias", phrase[:60])
@@ -738,6 +889,42 @@ def extract_references(
                 target_doc_id=target_doc,
                 target_kind="kapitel",
                 kapitel=kid,
+            )
+        )
+
+    # 4. EU Law `artikel X, stk. Y, litra Z` citations (Phase 4 — celex: namespace, fixes Opus N3!)
+    eu_celex_set = get_eu_celex_set()
+    for m in _EU_ART_REF_RE.finditer(text):
+        before = text[max(0, m.start() - 120) : m.start()]
+        after = text[m.end() : min(len(text), m.end() + 140)]
+        celex = detect_eu_celex_in_context(before, after)
+        if not celex:
+            continue
+        art_id = re.sub(r"\s+", "", m.group("art")).lower()
+        stk_val = int(m.group("stk")) if m.group("stk") else None
+        litra = m.group("litra").lower() if m.group("litra") else None
+        nr = m.group("nr") if m.group("nr") else None
+
+        target_doc = f"celex:{celex}"
+        scope = "crossAct" if celex in eu_celex_set else "externalExplicit"
+        if litra and stk_val is not None:
+            tkind, num_val = "litra", litra
+        elif nr and stk_val is not None:
+            tkind, num_val = "nummer", nr
+        elif stk_val is not None:
+            tkind, num_val = "stk", None
+        else:
+            tkind, num_val = "paragraf", None
+
+        add_ref(
+            Reference(
+                raw=clean_ws(m.group(0)),
+                scope=scope,
+                target_doc_id=target_doc,
+                target_kind=tkind,
+                paragraf=art_id,
+                stk=stk_val,
+                nummer=num_val,
             )
         )
 

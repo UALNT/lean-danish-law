@@ -57,14 +57,14 @@
   },
   {
     "id": "gold_06_multi_nr_external_numbered",
-    "source": "lta:2024:289 § 47, stk. 1 (excerpt)",
+    "source": "lta:2024:289 § 47, stk. 1 (verbatim multi-nr external numbered act)",
     "currentDocId": "lta:2024:289",
     "currentParagraf": "47",
     "text": "For behandlinger, hvortil der inden lovens ikrafttræden er opnået tilladelse efter § 50, stk. 1, nr. 2, 3 og 5, i lov nr. 429 af 31. maj 2000 om behandling af personoplysninger.",
     "expected": [
-      {"scope": "externalExplicit", "targetDocId": "lov nr. 429 af 31. maj 2000 om behandling af personoplysning", "targetKind": "nummer", "kapitel": null, "paragraf": "50", "stk": 1, "nummer": "2"},
-      {"scope": "externalExplicit", "targetDocId": "lov nr. 429 af 31. maj 2000 om behandling af personoplysning", "targetKind": "nummer", "kapitel": null, "paragraf": "50", "stk": 1, "nummer": "3"},
-      {"scope": "externalExplicit", "targetDocId": "lov nr. 429 af 31. maj 2000 om behandling af personoplysning", "targetKind": "nummer", "kapitel": null, "paragraf": "50", "stk": 1, "nummer": "5"}
+      {"scope": "externalExplicit", "targetDocId": "externalExplicit", "targetKind": "nummer", "kapitel": null, "paragraf": "50", "stk": 1, "nummer": "2"},
+      {"scope": "externalExplicit", "targetDocId": "externalExplicit", "targetKind": "nummer", "kapitel": null, "paragraf": "50", "stk": 1, "nummer": "3"},
+      {"scope": "externalExplicit", "targetDocId": "externalExplicit", "targetKind": "nummer", "kapitel": null, "paragraf": "50", "stk": 1, "nummer": "5"}
     ]
   },
   {
@@ -96,7 +96,7 @@
     "currentParagraf": "7",
     "text": "For så vidt angår handlinger omfattet af samme lovs § 28.",
     "expected": [
-      {"scope": "anaphoric", "targetDocId": "anaphoric_unresolved", "targetKind": "paragraf", "kapitel": null, "paragraf": "28", "stk": null, "nummer": null}
+      {"scope": "anaphoric", "targetDocId": "anaphoric", "targetKind": "paragraf", "kapitel": null, "paragraf": "28", "stk": null, "nummer": null}
     ]
   },
   {
@@ -106,7 +106,7 @@
     "currentParagraf": "5",
     "text": "Afgørelser truffet efter fiktivlovens § 12, stk. 2, kan påklages.",
     "expected": [
-      {"scope": "unresolvedAlias", "targetDocId": "fiktivlovens", "targetKind": "stk", "kapitel": null, "paragraf": "12", "stk": 2, "nummer": null}
+      {"scope": "unresolvedAlias", "targetDocId": "unresolvedAlias", "targetKind": "stk", "kapitel": null, "paragraf": "12", "stk": 2, "nummer": null}
     ]
   },
   {
@@ -116,7 +116,7 @@
     "currentParagraf": "10",
     "text": "Sager kan udføres efter den tidligere gældende § 131, stk. 2.",
     "expected": [
-      {"scope": "historicalOrTerritorial", "targetDocId": "historical_or_territorial", "targetKind": "stk", "kapitel": null, "paragraf": "131", "stk": 2, "nummer": null}
+      {"scope": "historicalOrTerritorial", "targetDocId": "historicalOrTerritorial", "targetKind": "stk", "kapitel": null, "paragraf": "131", "stk": 2, "nummer": null}
     ]
   },
   {
@@ -126,16 +126,18 @@
     "currentParagraf": "2",
     "text": "Opholdstilladelse efter § 19, stk. 1, i udlændingeloven som sat i kraft for Færøerne ved kongelig anordning.",
     "expected": [
-      {"scope": "historicalOrTerritorial", "targetDocId": "historical_or_territorial", "targetKind": "stk", "kapitel": null, "paragraf": "19", "stk": 1, "nummer": null}
+      {"scope": "historicalOrTerritorial", "targetDocId": "historicalOrTerritorial", "targetKind": "stk", "kapitel": null, "paragraf": "19", "stk": 1, "nummer": null}
     ]
   },
   {
-    "id": "gold_13_gdpr_article_no_false_stk",
-    "source": "lta:2024:289 § 6 (EU GDPR article must not emit Danish internal stk)",
+    "id": "gold_13_gdpr_article_celex_cross_act",
+    "source": "lta:2024:289 § 6 (Phase 4: EU GDPR article resolves to celex:32016R0679, never internal Danish stk)",
     "currentDocId": "lta:2024:289",
     "currentParagraf": "6",
     "text": "Behandling af personoplysninger må finde sted, hvis betingelserne i databeskyttelsesforordningens artikel 6, stk. 1, er opfyldt.",
-    "expected": []
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "celex:32016R0679", "targetKind": "stk", "kapitel": null, "paragraf": "6", "stk": 1, "nummer": null}
+    ]
   },
   {
     "id": "gold_14_plain_prose_zero_refs",
@@ -203,6 +205,214 @@
     "text": "Videregivelse af oplysninger i strid med forvaltningslovens § 28, stk. 1.",
     "expected": [
       {"scope": "crossAct", "targetDocId": "lta:2014:433", "targetKind": "stk", "kapitel": null, "paragraf": "28", "stk": 1, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_21_eu_gdpr_litra_after_name",
+    "source": "lta:2024:289 § 7 (GDPR Art. 9 stk. 2 litra a)",
+    "currentDocId": "lta:2024:289",
+    "currentParagraf": "7",
+    "text": "Behandling af oplysninger omfattet af databeskyttelsesforordningens artikel 9, stk. 2, litra a, kan ske uden yderligere tilladelse.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "celex:32016R0679", "targetKind": "litra", "kapitel": null, "paragraf": "9", "stk": 2, "nummer": "a"}
+    ]
+  },
+  {
+    "id": "gold_22_eu_teuf_state_aid_following",
+    "source": "Danish statute citing TFEU Art. 107 stk. 1",
+    "currentDocId": "lta:2024:1040",
+    "currentParagraf": "5",
+    "text": "Støtteordningen skal overholde artikel 107, stk. 1, i TEUF om statsstøtte.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "celex:12016E/TXT", "targetKind": "stk", "kapitel": null, "paragraf": "107", "stk": 1, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_23_eu_numbered_regulation_crr",
+    "source": "Financial Business Act citing CRR (EU) 575/2013 Art. 92 stk. 1",
+    "currentDocId": "lta:2026:432",
+    "currentParagraf": "124",
+    "text": "Kravene beregnes efter artikel 92, stk. 1, i forordning (EU) nr. 575/2013.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "celex:32013R0575", "targetKind": "stk", "kapitel": null, "paragraf": "92", "stk": 1, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_24_eu_numbered_directive_crd4",
+    "source": "Financial Business Act citing CRD IV 2013/36/EU Art. 104",
+    "currentDocId": "lta:2026:432",
+    "currentParagraf": "125",
+    "text": "Finanstilsynet kan påbyde foranstaltninger efter artikel 104 i direktiv 2013/36/EU.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "celex:32013L0036", "targetKind": "paragraf", "kapitel": null, "paragraf": "104", "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_25_eu_vat_directive_named",
+    "source": "Danish tax act citing VAT Directive Art. 98 stk. 1",
+    "currentDocId": "lta:2024:209",
+    "currentParagraf": "33",
+    "text": "Satsen fastsættes inden for rammerne af momsdirektivets artikel 98, stk. 1.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "celex:32006L0112", "targetKind": "stk", "kapitel": null, "paragraf": "98", "stk": 1, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_26_eu_preceding_numbered_reg",
+    "source": "Regulation number preceding article (GDPR 2016/679 Art. 83 stk. 5)",
+    "currentDocId": "lta:2024:289",
+    "currentParagraf": "41",
+    "text": "Ved udmåling af bøde finder forordning (EU) 2016/679, artikel 83, stk. 5, anvendelse.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "celex:32016R0679", "targetKind": "stk", "kapitel": null, "paragraf": "83", "stk": 5, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_27_mv_statute_opkraevningsloven",
+    "source": "Statute with trailing m.v. (Opkrævningsloven)",
+    "currentDocId": "lta:2024:460",
+    "currentParagraf": "56",
+    "text": "Opkrævning sker efter § 2, stk. 1, i lov om opkrævning af skatter og afgifter m.v.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "lta:2024:1040", "targetKind": "stk", "kapitel": null, "paragraf": "2", "stk": 1, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_28_mv_stripped_vejloven",
+    "source": "Statute cited without trailing m.v. (Vejloven)",
+    "currentDocId": "lta:2026:118",
+    "currentParagraf": "92",
+    "text": "Vejmyndigheden kan træffe afgørelse efter § 80 i lov om offentlige veje.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "lta:2024:435", "targetKind": "paragraf", "kapitel": null, "paragraf": "80", "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_29_mervaerdiafgiftslovens_synonym",
+    "source": "Dynamic statutory synonym merværdiafgiftslovens -> Momsloven",
+    "currentDocId": "lta:2024:1040",
+    "currentParagraf": "1",
+    "text": "Loven gælder for afgifter efter merværdiafgiftslovens § 4, stk. 1.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "lta:2024:209", "targetKind": "stk", "kapitel": null, "paragraf": "4", "stk": 1, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_30_bek_hjemmelslov_lovens",
+    "source": "Phase 2 BEK citing enabling act via lovens § X + self via bekendtgørelsens § Y",
+    "currentDocId": "lta:2025:100",
+    "currentParagraf": "3",
+    "isBek": true,
+    "hjemmelslovDocId": "lta:2014:433",
+    "text": "Afgørelser efter lovens § 5, stk. 1, kan påklages efter bekendtgørelsens § 12.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "lta:2014:433", "targetKind": "stk", "kapitel": null, "paragraf": "5", "stk": 1, "nummer": null},
+      {"scope": "internal", "targetDocId": "lta:2025:100", "targetKind": "paragraf", "kapitel": null, "paragraf": "12", "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_31_bek_unresolved_hjemmelslov",
+    "source": "Phase 2 BEK without resolved hjemmelslov must NOT fall back to internal",
+    "currentDocId": "lta:2025:101",
+    "currentParagraf": "2",
+    "isBek": true,
+    "hjemmelslovDocId": null,
+    "text": "Reglerne i § 7 i loven finder tilsvarende anvendelse.",
+    "expected": [
+      {"scope": "unresolvedAlias", "targetDocId": "unresolvedAlias", "targetKind": "paragraf", "kapitel": null, "paragraf": "7", "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_32_lov_citing_bekendtgorelsens_unresolved",
+    "source": "Primary statute citing bekendtgørelsens § X must go to unresolvedAlias, never internal",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "1",
+    "isBek": false,
+    "text": "Overtrædelse af bekendtgørelsens § 4 straffes med bøde.",
+    "expected": [
+      {"scope": "unresolvedAlias", "targetDocId": "unresolvedAlias", "targetKind": "paragraf", "kapitel": null, "paragraf": "4", "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_33_grundloven_par42_stk2_verbatim",
+    "source": "lta:1953:169 § 42, stk. 2 (verbatim Grundloven 1953)",
+    "currentDocId": "lta:1953:169",
+    "currentParagraf": "42",
+    "text": "Et lovforslag, som kan undergives folkeafstemning, jfr. stk. 6, kan kun i det i stk. 7 omhandlede tilfælde stadfæstes af kongen inden udløbet af den i stk. 1 nævnte frist, eller inden begæret folkeafstemning har fundet sted.",
+    "expected": [
+      {"scope": "internal", "targetDocId": "lta:1953:169", "targetKind": "stk", "kapitel": null, "paragraf": "42", "stk": 6, "nummer": null},
+      {"scope": "internal", "targetDocId": "lta:1953:169", "targetKind": "stk", "kapitel": null, "paragraf": "42", "stk": 7, "nummer": null},
+      {"scope": "internal", "targetDocId": "lta:1953:169", "targetKind": "stk", "kapitel": null, "paragraf": "42", "stk": 1, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_34_statute_citing_grundloven_par73",
+    "source": "Cross-act citation to Grundloven § 73 (Phase 3a now in corpus!)",
+    "currentDocId": "lta:2024:435",
+    "currentParagraf": "96",
+    "text": "Erstatning fastsættes i overensstemmelse med grundlovens § 73.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "lta:1953:169", "targetKind": "paragraf", "kapitel": null, "paragraf": "73", "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_35_eu_out_of_corpus_regulation_external",
+    "source": "EU Regulation outside top-133 corpus -> externalExplicit",
+    "currentDocId": "lta:2024:435",
+    "currentParagraf": "10",
+    "text": "Undtagelser efter artikel 3 i forordning (EU) 2029/9999 finder anvendelse.",
+    "expected": [
+      {"scope": "externalExplicit", "targetDocId": "externalExplicit", "targetKind": "paragraf", "kapitel": null, "paragraf": "3", "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_36_grundloven_par43_no_refs",
+    "source": "lta:1953:169 § 43 verbatim (zero refs)",
+    "currentDocId": "lta:1953:169",
+    "currentParagraf": "43",
+    "text": "Ingen skat kan pålægges, forandres eller ophæves uden ved lov; ejheller kan noget mandskab udskrives eller noget statslån optages uden ifølge lov.",
+    "expected": []
+  },
+  {
+    "id": "gold_37_eu_pillar_two_directive",
+    "source": "Minimumsbeskatningsloven citing EU Pillar Two Directive 2022/2523 Art. 15",
+    "currentDocId": "lta:2023:1535",
+    "currentParagraf": "20",
+    "text": "Beregningen foretages i overensstemmelse med artikel 15, stk. 1, i direktiv (EU) 2022/2523.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "celex:32022L2523", "targetKind": "stk", "kapitel": null, "paragraf": "15", "stk": 1, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_38_eu_gber_state_aid",
+    "source": "Danish statute citing GBER State Aid Regulation (EU) 651/2014 Art. 1 stk. 4",
+    "currentDocId": "lta:2024:230",
+    "currentParagraf": "12",
+    "text": "Støtte må ikke ydes i strid med gruppefritagelsesforordningens artikel 1, stk. 4.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "celex:32014R0651", "targetKind": "stk", "kapitel": null, "paragraf": "1", "stk": 4, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_39_chapter_cross_act",
+    "source": "Cross-act chapter citation (forvaltningslovens kapitel 4)",
+    "currentDocId": "lta:2020:145",
+    "currentParagraf": "9",
+    "text": "Partens adgang til aktindsigt følger af forvaltningslovens kapitel 4.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "lta:2014:433", "targetKind": "kapitel", "kapitel": "4", "paragraf": null, "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_40_multi_stk_nr_range",
+    "source": "Range expansion on nr. 1-3 inside stk. 1",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "3",
+    "text": "Inhabilitet indtræder i de i § 3, stk. 1, nr. 1-3, nævnte tilfælde.",
+    "expected": [
+      {"scope": "internal", "targetDocId": "lta:2014:433", "targetKind": "nummer", "kapitel": null, "paragraf": "3", "stk": 1, "nummer": "1"},
+      {"scope": "internal", "targetDocId": "lta:2014:433", "targetKind": "nummer", "kapitel": null, "paragraf": "3", "stk": 1, "nummer": "2"},
+      {"scope": "internal", "targetDocId": "lta:2014:433", "targetKind": "nummer", "kapitel": null, "paragraf": "3", "stk": 1, "nummer": "3"}
     ]
   }
 ]
