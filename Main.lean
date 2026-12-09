@@ -38,9 +38,17 @@ private def loadCorpus (path : System.FilePath) : IO (List Act) := do
         | .ok act => acts := acts.push act
     pure acts.toList
 
+private def loadCorpora (paths : List String) : IO (List Act) := do
+  let mut all : Array Act := #[]
+  for p in paths do
+    let acts ← loadCorpus p
+    for a in acts do
+      all := all.push a
+  pure all.toList
+
 private def printHumanSummary (summary : AuditSummary) (perAct : List ActAudit) : IO Unit := do
   IO.println "=== lean-danish-law: Corpus Verification Summary (Lean 4 IO JSONL Engine) ==="
-  IO.println s!"Statutes loaded             : {summary.totalActs} ({summary.actsWithBody} full LexDania XML, {summary.metaOnlyActs} pre-2007 meta-only)"
+  IO.println s!"Instruments loaded          : {summary.totalActs} ({summary.actsWithBody} full LexDania XML, {summary.metaOnlyActs} pre-2007 meta-only)"
   IO.println s!"Chapters (Kapitler)         : {summary.totalKapitler}"
   IO.println s!"Paragraphs (§§)             : {summary.totalParagraffer}"
   IO.println s!"Subsections (Stk.)          : {summary.totalStykker}"
@@ -79,14 +87,20 @@ def main (args : List String) : IO UInt32 := do
         let res := DanishLaw.Policy.evaluateThesis thesis
         IO.println (toJson res).pretty
         return 0
-  | ["--audit-json", path] =>
-    let acts ← loadCorpus path
+  | "--audit-json" :: paths =>
+    if paths.isEmpty then
+      IO.eprintln "Usage: danish-law --audit-json <corpus1.jsonl> [corpus2.jsonl ...]"
+      return 1
+    let acts ← loadCorpora paths
     let (summary, perAct) := summarizeCorpus acts
     let report : AuditReportJson := { summary := summary, perAct := perAct }
     IO.println (toJson report).compress
     return 0
-  | ["--audit", path] =>
-    let acts ← loadCorpus path
+  | "--audit" :: paths =>
+    if paths.isEmpty then
+      IO.eprintln "Usage: danish-law --audit <corpus1.jsonl> [corpus2.jsonl ...]"
+      return 1
+    let acts ← loadCorpora paths
     let (summary, perAct) := summarizeCorpus acts
     printHumanSummary summary perAct
     return 0
@@ -97,5 +111,5 @@ def main (args : List String) : IO UInt32 := do
     printHumanSummary summary perAct
     return 0
   | _ =>
-    IO.eprintln "Usage: danish-law [--dump-anchors | --test-thesis <thesis.json> | --audit <corpus.jsonl> | --audit-json <corpus.jsonl>]"
+    IO.eprintln "Usage: danish-law [--dump-anchors | --test-thesis <thesis.json> | --audit <corpus.jsonl...> | --audit-json <corpus.jsonl...>]"
     return 1

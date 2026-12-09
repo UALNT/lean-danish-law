@@ -38,6 +38,7 @@ def act_to_lean_json(a: Act) -> Dict[str, Any]:
         "status": a.status,
         "hasBody": a.has_body,
         "ikraftCount": a.ikraft_count,
+        "hjemmelslovDocId": a.hjemmelslov_doc_id,
         "duplicateParagrafIds": a.duplicate_paragraf_ids,
         "amendments": [
             {"accn": am.accn, "date": am.date, "title": am.title}

@@ -12,6 +12,7 @@ from lex_dania import (
     DEFAULT_ACT_ALIASES,
     build_alias_table,
     expand_paragraf_range,
+    extract_hjemmelslov_from_indledning,
     extract_references,
     normalize_kapitel_id,
     normalize_paragraf_id,
@@ -135,12 +136,34 @@ class TestArtifactsAndArchitecture(unittest.TestCase):
         )
         self.assertEqual(refs_lov[0].scope, "unresolvedAlias")
 
+        # Hjemmelslov extraction from Indledning (parenthesized short title + full title)
+        import xml.etree.ElementTree as ET
+        self.assertEqual(
+            extract_hjemmelslov_from_indledning(
+                ET.fromstring("<Indledning>I medfør af § 24, stk. 2, i forvaltningsloven, jf. lovbekendtgørelse nr. 433 af 22. april 2014, fastsættes:</Indledning>"),
+                DEFAULT_ACT_ALIASES,
+            ),
+            "lta:2014:433",
+        )
+        self.assertEqual(
+            extract_hjemmelslov_from_indledning(
+                ET.fromstring("<Indledning>I medfør af § 10 i lov om offentlighed i forvaltningen (offentlighedsloven), fastsættes:</Indledning>"),
+                DEFAULT_ACT_ALIASES,
+            ),
+            "lta:2020:145",
+        )
+
     def test_corpus_jsonl_and_audit_exist(self) -> None:
         self.assertTrue((ROOT / "data" / "corpus_statutes.jsonl").exists())
         audit = json.loads((ROOT / "reports" / "audit.json").read_text(encoding="utf-8"))
         s = audit["summary"]
         self.assertGreaterEqual(s["totalExtractedRefs"], 134000)
         self.assertGreaterEqual(s["validRefs"], 126000)
+        p2 = ROOT / "reports" / "audit_phase2_summary.json"
+        self.assertTrue(p2.exists())
+        s2 = json.loads(p2.read_text(encoding="utf-8"))["summary"]
+        self.assertGreaterEqual(s2["totalActs"], 10000)
+        self.assertGreaterEqual(s2["validRefs"], 299000)
 
 
 if __name__ == "__main__":

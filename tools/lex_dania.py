@@ -140,6 +140,7 @@ class Act:
     status: str
     has_body: bool
     ikraft_count: int
+    hjemmelslov_doc_id: Optional[str] = None
     duplicate_paragraf_ids: List[str] = field(default_factory=list)
     amendments: List[AmendmentRef] = field(default_factory=list)
     kapitler: List[Kapitel] = field(default_factory=list)
@@ -293,23 +294,51 @@ def _is_historical_or_territorial_override(before: str, after: str) -> bool:
 def extract_hjemmelslov_from_indledning(
     indledning: Optional[ET.Element], aliases: Dict[str, str]
 ) -> Optional[str]:
-    """Extract the primary enabling statute (*hjemmelslov*) from a BEK's `<Indledning>`
-    (e.g. `I medfør af § 12 i lov om ...` or `I medfør af § 5 i forvaltningsloven`)."""
+    """Extract the primary enabling statute (*hjemmelslov*) from a BEK's `<Indledning>`.
+    Handles:
+      - `i lov om <Title>` / `i <Name>loven`
+      - `lov nr. <N> af <D>. <Month> <YYYY> om <Title>` -> matches `lov om <Title>`
+      - parenthesized short titles like `(kildeskatteloven)`
+      - genitive `<Name>lovens § ...`
+    """
     if indledning is None:
         return None
     txt = extract_text_without_footnotes(indledning)
     low = txt.lower()
-    # Look for `i <statute name>` after `i medfør af` / `i henhold til`
-    for m in re.finditer(r"\bi\s+((?:lov\s+om\s+[a-zæøå0-9\s\-]{3,90}|[a-zæøå]{3,}loven))\b", low):
-        phrase = clean_ws(m.group(1))
-        if phrase in aliases:
-            return aliases[phrase]
-        words = phrase.split()
+
+    def match_phrase(phrase: str) -> Optional[str]:
+        p = clean_ws(phrase)
+        if p in aliases:
+            return aliases[p]
+        words = p.split()
         for n in range(min(len(words), 10), 0, -1):
             cand = " ".join(words[:n])
             if cand in aliases:
                 return aliases[cand]
-    # Also check genitive `i medfør af forvaltningslovens § ...`
+        return None
+
+    # 1. Parenthesized popular title e.g. `(... (kildeskatteloven))`
+    for m in re.finditer(r"\(([a-zæøå0-9\-\s]{4,45}loven)\)", low):
+        hit = match_phrase(m.group(1))
+        if hit:
+            return hit
+
+    # 2. `i lov om <Title>` or `i <Name>loven`
+    for m in re.finditer(r"\bi\s+((?:lov\s+om\s+[a-zæøå0-9\s\-]{3,90}|[a-zæøå]{3,}loven))\b", low):
+        hit = match_phrase(m.group(1))
+        if hit:
+            return hit
+
+    # 3. `lov nr. 451 af 22. maj 2006 om <Title>` -> `lov om <Title>`
+    for m in re.finditer(
+        r"\blov\s+nr\.\s*\d+\s+af\s+\d+\.\s*[a-zæøå]+\s+\d{4}\s+om\s+([a-zæøå0-9\s\-]{3,90})",
+        low,
+    ):
+        hit = match_phrase("lov om " + m.group(1))
+        if hit:
+            return hit
+
+    # 4. Genitive `i medfør af forvaltningslovens § ...`
     for m in re.finditer(r"\b([a-zæøå]{3,}lovens)\b", low):
         w = m.group(1)
         if w in aliases:
@@ -994,6 +1023,7 @@ def parse_lexdania_xml(
         status=status,
         has_body=len(paragraffer) > 0,
         ikraft_count=ikraft_count,
+        hjemmelslov_doc_id=hjemmelslov_doc_id,
         duplicate_paragraf_ids=duplicate_par_ids,
         amendments=amendments,
         kapitler=kapitler,

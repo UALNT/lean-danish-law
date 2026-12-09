@@ -1,0 +1,175 @@
+{
+  "summary": {
+    "actsWithBody": 7480,
+    "anaphoricRefs": 47,
+    "crossActRefs": 46219,
+    "externalExplicitRefs": 2655,
+    "externalOutOfCorpusRefs": 313,
+    "historicalOrTerritorialRefs": 1480,
+    "metaOnlyActs": 2666,
+    "missingRefs": 12401,
+    "targetRepealedRefs": 928,
+    "totalActs": 10146,
+    "totalAmendments": 12559,
+    "totalExtractedRefs": 327824,
+    "totalKapitler": 33757,
+    "totalParagraffer": 141227,
+    "totalStykker": 336034,
+    "unresolvedAliasRefs": 10259,
+    "validRefs": 299741
+  },
+  "bekCount": 8601,
+  "hjemmelslovResolvedCount": 4198,
+  "topHjemmelslove": [
+    {
+      "docId": "lta:2026:896",
+      "title": "Sundhedsloven",
+      "bekCount": 134
+    },
+    {
+      "docId": "lta:2026:381",
+      "title": "Erhvervsuddannelsesloven",
+      "bekCount": 122
+    },
+    {
+      "docId": "lta:2026:432",
+      "title": "Bekendtgørelse af lov om finansiel virksomhed",
+      "bekCount": 108
+    },
+    {
+      "docId": "lta:2026:842",
+      "title": "Miljøbeskyttelsesloven",
+      "bekCount": 108
+    },
+    {
+      "docId": "lta:2026:118",
+      "title": "Færdselsloven",
+      "bekCount": 104
+    },
+    {
+      "docId": "lta:2022:221",
+      "title": "Bekendtgørelse af lov om sikkerhed til søs",
+      "bekCount": 92
+    },
+    {
+      "docId": "lta:2024:62",
+      "title": "Bekendtgørelse af lov om hold af dyr",
+      "bekCount": 82
+    },
+    {
+      "docId": "lta:2024:230",
+      "title": "Bekendtgørelse af lov om erhvervsfremme",
+      "bekCount": 80
+    },
+    {
+      "docId": "lta:2025:1298",
+      "title": "Retsplejeloven",
+      "bekCount": 79
+    },
+    {
+      "docId": "lta:2025:570",
+      "title": "Luftfartsloven",
+      "bekCount": 79
+    },
+    {
+      "docId": "lta:2023:205",
+      "title": "Fiskeriloven",
+      "bekCount": 68
+    },
+    {
+      "docId": "lta:2025:32",
+      "title": "Fødevareloven",
+      "bekCount": 63
+    },
+    {
+      "docId": "lta:2024:1008",
+      "title": "Autorisationsloven",
+      "bekCount": 62
+    },
+    {
+      "docId": "lta:2026:544",
+      "title": "Elforsyningsloven",
+      "bekCount": 57
+    },
+    {
+      "docId": "lta:2023:1091",
+      "title": "Jernbaneloven",
+      "bekCount": 57
+    },
+    {
+      "docId": "lta:2026:442",
+      "title": "Arbejdsmiljøloven",
+      "bekCount": 56
+    },
+    {
+      "docId": "lta:2017:1532",
+      "title": "Udlodningsloven",
+      "bekCount": 56
+    },
+    {
+      "docId": "lta:2021:64",
+      "title": "Bekendtgørelse af lov om regionernes finansiering",
+      "bekCount": 48
+    },
+    {
+      "docId": "lta:2024:396",
+      "title": "LEP-loven",
+      "bekCount": 48
+    },
+    {
+      "docId": "lta:2025:1500",
+      "title": "Ligningsloven",
+      "bekCount": 47
+    },
+    {
+      "docId": "lta:2026:953",
+      "title": "Udlændingeloven",
+      "bekCount": 47
+    },
+    {
+      "docId": "lta:2023:339",
+      "title": "Lægemiddelloven",
+      "bekCount": 44
+    },
+    {
+      "docId": "lta:2023:639",
+      "title": "Jagt- og vildtforvaltningsloven",
+      "bekCount": 41
+    },
+    {
+      "docId": "lta:2025:1200",
+      "title": "Kemikalieloven",
+      "bekCount": 41
+    },
+    {
+      "docId": "lta:2026:976",
+      "title": "ATP-loven",
+      "bekCount": 39
+    },
+    {
+      "docId": "lta:2024:927",
+      "title": "Naturbeskyttelsesloven",
+      "bekCount": 39
+    },
+    {
+      "docId": "lta:2024:572",
+      "title": "Planloven",
+      "bekCount": 38
+    },
+    {
+      "docId": "lta:2020:115",
+      "title": "Landbrugsstøtteloven",
+      "bekCount": 36
+    },
+    {
+      "docId": "lta:2026:641",
+      "title": "Serviceloven",
+      "bekCount": 35
+    },
+    {
+      "docId": "lta:2026:461",
+      "title": "Bekendtgørelse af lov om forsikringsvirksomhed i tværgående pensionskasser, livsforsikringsselskaber og skadesforsikringsselskaber m.v. (lov om forsikringsvirksomhed)",
+      "bekCount": 34
+    }
+  ]
+}

@@ -97,6 +97,7 @@ structure Act where
   status : String
   hasBody : Bool
   ikraftCount : Nat
+  hjemmelslovDocId : Option String := none
   duplicateParagrafIds : List String := []
   amendments : List AmendmentRef
   kapitler : List Kapitel
