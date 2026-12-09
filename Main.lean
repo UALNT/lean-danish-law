@@ -68,6 +68,17 @@ def main (args : List String) : IO UInt32 := do
   | ["--dump-anchors"] =>
     IO.println (toJson DanishLaw.Rules.allRuleAnchors).pretty
     return 0
+  | ["--test-thesis", path] =>
+    let raw ← IO.FS.readFile path
+    match Json.parse raw with
+    | .error err => throw <| IO.userError s!"Thesis JSON parse error in {path}: {err}"
+    | .ok j =>
+      match (fromJson? j : Except String DanishLaw.Policy.TaxPolicyThesis) with
+      | .error err => throw <| IO.userError s!"Thesis schema error in {path}: {err}"
+      | .ok thesis =>
+        let res := DanishLaw.Policy.evaluateThesis thesis
+        IO.println (toJson res).pretty
+        return 0
   | ["--audit-json", path] =>
     let acts ← loadCorpus path
     let (summary, perAct) := summarizeCorpus acts
@@ -86,5 +97,5 @@ def main (args : List String) : IO UInt32 := do
     printHumanSummary summary perAct
     return 0
   | _ =>
-    IO.eprintln "Usage: danish-law [--dump-anchors | --audit <corpus.jsonl> | --audit-json <corpus.jsonl>]"
+    IO.eprintln "Usage: danish-law [--dump-anchors | --test-thesis <thesis.json> | --audit <corpus.jsonl> | --audit-json <corpus.jsonl>]"
     return 1
