@@ -1,5 +1,6 @@
 .lake/
 .venv-mlx/
+.venv-docling/
 build/
 __pycache__/
 *.pyc
@@ -7,6 +8,8 @@ __pycache__/
 data/xml_statutes/
 data/xml_bekendtgorelser/
 data/html_pre2007/
+data/html_extra_pre2007/
+data/skat_jv/
 data/xml_eu/
 data/xml_extra/
 data/xml_rulings/
@@ -22,6 +25,8 @@ data/fob_index.json
 data/admin_rulings_index.json
 data/bills_index.json
 data/eu_full_index.json
+data/skat_index.json
+data/recovered_meta_index.json
 data/danish_law.sqlite*
 data/training/
 adapters/

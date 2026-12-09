@@ -385,6 +385,89 @@ def build_database() -> None:
                     print(f"  [db] {corpus_name} {i:,}/{len(tasks):,} ({time.time() - t0:.1f}s)", flush=True)
         flush_batch(doc_b, prov_b, fts_b, [], prec_b)
 
+    # 3b. Docling-recovered pre-2007 / annex-only meta-only Danish documents
+    rec_idx_p = ROOT / "data" / "recovered_meta_index.json"
+    rec_dir = ROOT / "data" / "html_extra_pre2007"
+    if rec_idx_p.exists() and rec_dir.exists():
+        rec_entries = json.loads(rec_idx_p.read_text(encoding="utf-8"))
+        print(f"[db] integrating {len(rec_entries):,} Docling-recovered pre-2007/annex Danish docs ...", flush=True)
+        prov_b, fts_b, prec_b, upd_ids = [], [], [], []
+        doc_meta_map = {
+            r[0]: (r[1], r[2], r[3], r[4])
+            for r in conn.execute("SELECT doc_id, corpus, popular_title, year, eli FROM documents WHERE has_body = 0").fetchall()
+        }
+        for i, entry in enumerate(rec_entries, 1):
+            did = entry["doc_id"]
+            if did not in doc_meta_map:
+                continue
+            md_p = rec_dir / entry["md_file"]
+            if not md_p.exists():
+                continue
+            md_txt = md_p.read_text(encoding="utf-8", errors="replace").strip()
+            if not md_txt:
+                continue
+            corpus_name, pop_title, yr, eli = doc_meta_map[did]
+            pop = (pop_title or did)[:160]
+            chunk_sz = 2500
+            for c_idx in range(0, min(len(md_txt), 30000), chunk_sz):
+                seg = md_txt[c_idx : c_idx + chunk_sz]
+                sec_num = (c_idx // chunk_sz) + 1
+                prov_b.append((did, "", f"sec{sec_num}", sec_num, 0, seg))
+                fts_b.append((did, corpus_name, pop, f"sec{sec_num}", seg))
+            upd_ids.append((did,))
+            if i % 1000 == 0:
+                flush_batch([], prov_b, fts_b, [], prec_b)
+                conn.executemany("UPDATE documents SET has_body = 1 WHERE doc_id = ?", upd_ids)
+                conn.commit()
+                prov_b, fts_b, prec_b, upd_ids = [], [], [], []
+        flush_batch([], prov_b, fts_b, [], prec_b)
+        if upd_ids:
+            conn.executemany("UPDATE documents SET has_body = 1 WHERE doc_id = ?", upd_ids)
+            conn.commit()
+        print(f"  [db] upgraded {len(rec_entries):,} meta-only docs with Docling Markdown ({time.time() - t0:.1f}s)", flush=True)
+
+    # 3c. Skatteministeriet's live Den Juridiske Vejledning (Docling Markdown + ELI cross-links)
+    skat_idx_p = ROOT / "data" / "skat_index.json"
+    skat_dir = ROOT / "data" / "skat_jv"
+    if skat_idx_p.exists() and skat_dir.exists():
+        skat_entries = json.loads(skat_idx_p.read_text(encoding="utf-8"))
+        print(f"[db] indexing {len(skat_entries):,} Skatteministeriet Den Juridiske Vejledning sections ...", flush=True)
+        eli_link_re = re.compile(r"retsinformation\.dk/eli/(lta|ltc|mt|retsinfo)/(\d{4})/(\d+)", re.I)
+        doc_b, prov_b, fts_b, prec_b = [], [], [], []
+        for i, e in enumerate(skat_entries, 1):
+            md_p = skat_dir / e["md_file"]
+            if not md_p.exists():
+                continue
+            md_txt = md_p.read_text(encoding="utf-8", errors="replace").strip()
+            if not md_txt:
+                continue
+            did = e["doc_id"]
+            title = e.get("title") or did
+            url = e.get("url") or ""
+            sec_code = e.get("section_code") or "sec1"
+            doc_b.append((did, "skat_jv", "Den juridiske vejledning", title[:240], title[:160], 2026, "Skatteministeriet", "Valid", url, None, 1, 0))
+            chunk_sz = 2500
+            for c_idx in range(0, min(len(md_txt), 25000), chunk_sz):
+                seg = md_txt[c_idx : c_idx + chunk_sz]
+                s_idx = (c_idx // chunk_sz) + 1
+                pid = sec_code if s_idx == 1 else f"{sec_code}.{s_idx}"
+                prov_b.append((did, sec_code[:3], pid, s_idx, 0, seg))
+                fts_b.append((did, "skat_jv", title[:160], pid, seg))
+            # Extract direct ELI hyperlinks embedded inside Docling Markdown -> precedent_links!
+            seen_targets: set[str] = set()
+            for m in eli_link_re.finditer(md_txt):
+                tdid = f"{m.group(1).lower()}:{m.group(2)}:{m.group(3)}"
+                if tdid not in seen_targets:
+                    seen_targets.add(tdid)
+                    pos = m.start()
+                    snip = clean_ws(md_txt[max(0, pos - 90) : pos + 160])
+                    prec_b.append((did, "skat_jv", title[:160], 2026, url, tdid, "", snip))
+            if i % 1000 == 0:
+                flush_batch(doc_b, prov_b, fts_b, [], prec_b)
+                doc_b, prov_b, fts_b, prec_b = [], [], [], []
+                print(f"  [db] skat_jv {i:,}/{len(skat_entries):,} ({time.time() - t0:.1f}s)", flush=True)
+        flush_batch(doc_b, prov_b, fts_b, [], prec_b)
+
     # 4. Formal F2 definitions
     f2_csv = ROOT / "results" / "f2-definitions.csv"
     if f2_csv.exists():
