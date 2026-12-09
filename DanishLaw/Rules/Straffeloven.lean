@@ -2,9 +2,34 @@
    Straffeloven (LBK nr. 1294 af 07/11/2025):
    - § 15: Minimum age of criminal responsibility (*kriminel lavalder* = 15 years)
    - §§ 93, 93 a, 93 b: Statutory limitation periods (*forældelsesfrister*)
+
+   Pinned via `SourceAnchor` SHA-256 hashes to official Retsinformation.dk LexDania XML.
 -/
+import DanishLaw.Model
 
 namespace DanishLaw.Rules.Straffeloven
+
+open DanishLaw
+
+/-- Cryptographic provenance anchors verified against official LexDania XML by `tools/verify_grounding.py`. -/
+def sourceAnchors : List SourceAnchor := [
+  { actSlug := "lta_2025_1294"
+    accessionNumber := "A20250129429"
+    paragraf := "15"
+    xmlSha256 := "bf97bcbd05e0ded34a8244075061391bf7424a8f5d6953de3d340b1f4ff690a4" },
+  { actSlug := "lta_2025_1294"
+    accessionNumber := "A20250129429"
+    paragraf := "93"
+    xmlSha256 := "c880a90d9517545bc3f033870370ac05010875c799c486f9caa8451df9675c5b" },
+  { actSlug := "lta_2025_1294"
+    accessionNumber := "A20250129429"
+    paragraf := "93a"
+    xmlSha256 := "765e2e815ae985be457bd4f8ea9093c0b7e6bbee61737a8c21f11777cf09ca3b" },
+  { actSlug := "lta_2025_1294"
+    accessionNumber := "A20250129429"
+    paragraf := "93b"
+    xmlSha256 := "e766222153c371fdc7348d3911c4b26848868a97de655aa87c311ddad4739901" }
+]
 
 /-- Straffeloven § 15: Acts committed by children under 15 are not punishable. -/
 def criminalLiabilityAge : Nat := 15

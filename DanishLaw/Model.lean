@@ -79,6 +79,16 @@ structure AmendmentRef where
   title : String
   deriving Repr, DecidableEq, BEq
 
+/-- Cryptographic provenance anchor linking an executable F6 Lean rule to an exact
+    official LexDania XML paragraph on Retsinformation.dk. Checked by `tools/verify_grounding.py`
+    so CI immediately flags legal drift if a statute changes. -/
+structure SourceAnchor where
+  actSlug : String
+  accessionNumber : String
+  paragraf : String
+  xmlSha256 : String
+  deriving Repr, DecidableEq, BEq
+
 structure Act where
   slug : String
   title : String

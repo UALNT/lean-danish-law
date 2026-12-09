@@ -177,7 +177,7 @@ def extract_text_without_footnotes(elem: ET.Element) -> str:
     parts: List[str] = []
 
     def walk(node: ET.Element) -> None:
-        if node.tag in ("Footnote", "Explicatus"):
+        if node.tag in ("Footnote", "Nota", "Notatus", "Explicatus"):
             return
         if node.tag in EXCLUDED_PARAGRAF_CONTAINERS:
             return
@@ -264,10 +264,27 @@ def build_alias_table(index_entries: List[Dict]) -> Dict[str, str]:
     return {k: v[1] for k, v in scored.items()}
 
 
+def _is_historical_or_territorial_override(before: str, after: str) -> bool:
+    """Detect explicit citations to repealed/prior statutory versions or Faroese/Greenlandic
+    royal decrees whose section numbering differs from current mainland Danish LBKs."""
+    b_low = before.lower()
+    a_low = after.lower()
+    if re.search(r"\b(?:den|de|det)\s+(?:tidligere|hidtidige|ophævede|ældre)\b[^.;:]{0,45}$", b_low):
+        return True
+    if re.search(r"^[^.;:]{0,60}\bi\s+den\s+(?:før|indtil|tidligere|hidtil)\b", a_low):
+        return True
+    if re.search(r"^[^.;:]{0,90}\bsom\s+sat\s+i\s+kraft\s+for\s+(?:færøerne|grønland)\b", a_low):
+        return True
+    if re.search(r"^[^.;:]{0,90}\bfor\s+(?:færøerne|grønland)\s+ved\s+kongelig\s+anordning\b", a_low):
+        return True
+    return False
+
+
 def _detect_trailing_act(after_text: str, aliases: Dict[str, str]) -> Optional[Tuple[str, str]]:
     """Check if text immediately following a § citation specifies another Act."""
+    # Strip trailing coordinated items including `eller inddrages efter § 19, stk. 1,`
     stripped = re.sub(
-        r"^(?:(?:\s*,\s*|\s+og\s+|\s+eller\s+|\s*-\s*|\s*,?\s*jf\.\s+)(?:§§?\s*\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?|kapitel\s+\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?|stk\.\s*\d+(?:\s*-\s*\d+)?|nr\.\s*\d+(?:\s*-\s*\d+)?|\d+\.?\s*pkt\.|litra\s*[a-z]|\d+))*",
+        r"^(?:(?:\s*,\s*|\s+og\s+|\s+eller\s+|\s*-\s*|\s*,?\s*jf\.\s+|\s+om\s+[a-zæøå\s]{2,35}?(?=,|\s+og\s+|\s+i\s+))(?:§§?\s*\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?|kapitel\s+\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?|stk\.\s*\d+(?:\s*-\s*\d+)?|nr\.\s*\d+(?:\s*-\s*\d+)?|\d+\.?\s*pkt\.|litra\s*[a-z]|\d+))*",
         "",
         after_text,
         flags=re.IGNORECASE,
@@ -283,10 +300,13 @@ def _detect_trailing_act(after_text: str, aliases: Dict[str, str]) -> Optional[T
     if phrase.startswith("denne lov") or phrase.startswith("loven ") or phrase == "loven":
         return None
 
+    # Territorial override: `i udlændingeloven som sat i kraft for Færøerne` -> external decree
+    if re.search(r"\bsom\s+sat\s+i\s+kraft\s+for\s+(?:færøerne|grønland)\b", phrase):
+        return ("external", phrase[:60])
+
     # Exact or longest-prefix match against known in-force Danish statutes
     if phrase in aliases:
         return ("cross_act", aliases[phrase])
-    # Try first 1..8 words for phrases like "forvaltningsloven eller ..."
     words = phrase.split()
     for n in range(min(len(words), 8), 0, -1):
         cand = " ".join(words[:n])
@@ -296,16 +316,17 @@ def _detect_trailing_act(after_text: str, aliases: Dict[str, str]) -> Optional[T
     for cue in EXTERNAL_STATUTE_CUES:
         if phrase.startswith(cue) or cue in phrase:
             return ("external", phrase[:60])
-    # Generic "...loven" naming an act not in our current corpus
     if words and words[0].endswith("loven") and len(words[0]) > 6:
         return ("external", words[0])
     return None
 
 
 def _detect_preceding_act(before_text: str, aliases: Dict[str, str]) -> Optional[Tuple[str, str]]:
-    """Check if text immediately preceding `§` names another Act in genitive form."""
+    """Check if text immediately preceding `§` or `kapitel` names another Act."""
+    # Strip preceding coordinated citation chains, including short topic glosses like
+    # `skatteforvaltningslovens § 13 om Landsskatterettens virke og `
     stripped = re.sub(
-        r"(?:(?:§§?\s*\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?(?:\s*-\s*\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?)?(?:,\s*(?:stk\.|nr\.|litra|\d+\.?\s*pkt\.)[^,.;:]*)*)(?:\s*,\s*|\s+og\s+|\s+eller\s+))+$",
+        r"(?:(?:(?:§§?\s*\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?(?:\s*-\s*\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?)?|kapitel\s+\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?)(?:,\s*(?:stk\.|nr\.|litra|\d+\.?\s*pkt\.)[^,.;:]*)*(?:\s+om\s+[^,.;:]{2,45})?)(?:\s*,\s*|\s+og\s+|\s+eller\s+))+$",
         "",
         before_text,
         flags=re.IGNORECASE,
@@ -313,13 +334,42 @@ def _detect_preceding_act(before_text: str, aliases: Dict[str, str]) -> Optional
     head = stripped.rstrip(" ")
     low = head.lower()
 
-    # Check single-word genitive (`straffelovens`, `retsplejelovens`, etc.)
-    m_gen = re.search(r"\b([a-zæøå]{3,}lovens)$", low)
+    # 1. Anaphoric references to a previously named external statute (`samme lovs § 28`, `nævnte lovs §§ 57`)
+    if re.search(r"\b(?:samme|nævnte|ovennævnte|sidstnævnte|førstnævnte|denne\s+sidstnævnte)\s+lovs$", low):
+        return ("external", "anaphoric_external_act")
+
+    # 1b. Classic Danish alias `borgerlig straffelov(s)` -> straffeloven
+    if re.search(r"\bborgerlig\s+straffelovs$", low):
+        if "straffelovens" in aliases:
+            return ("cross_act", aliases["straffelovens"])
+        return ("external", "borgerlig straffelov")
+
+    # 1c. Single-word genitive (`straffelovens`, `retsplejelovens`, `sølovens`, etc.)
+    m_gen = re.search(r"\b([a-zæøå]{2,}lovens)$", low)
     if m_gen:
         word = m_gen.group(1)
         if word in aliases:
             return ("cross_act", aliases[word])
-        return ("external", word)
+        if word != "lovens":
+            return ("external", word)
+
+    # 2. Historical numbered act before `§`: `lov nr. 156 af 27. maj 1908 § 1`
+    m_num = re.search(r"\b((?:lov|lovbekendtgørelse|bekendtgørelse|anordning)\s+nr\.\s*\d+\s+af\s+\d+\.\s*[a-zæøå]+\s+\d{4})$", low)
+    if m_num:
+        return ("external", m_num.group(1)[:60])
+
+    # 3. Non-genitive `lov om <Title> § X` (e.g. `lov om Arbejdsmarkedets Tillægspension § 2 a`)
+    m_lov_om = re.search(r"\b(lov\s+om\s+[a-zæøå0-9\s\-]{3,70})$", low)
+    if m_lov_om:
+        phrase = clean_ws(m_lov_om.group(1))
+        if phrase in aliases:
+            return ("cross_act", aliases[phrase])
+        words = phrase.split()
+        for n in range(min(len(words), 10), 2, -1):
+            cand = " ".join(words[:n])
+            if cand in aliases:
+                return ("cross_act", aliases[cand])
+        return ("external", phrase[:60])
 
     for cue in EXTERNAL_STATUTE_CUES:
         c = cue.strip()
@@ -373,20 +423,28 @@ def extract_references(
     if re.match(r"^I\s+(?:lov|lovbekendtgørelse|bekendtgørelse|anordning)\b", text):
         return refs
 
+    # Track explicit § matches (end_pos, scope, target_act, paragraf_id) so coordinated
+    # follow-up `stk. N` items (e.g. `§ 10, stk. 3, 2. pkt., og stk. 10`) bind to `§ 10`
+    # instead of wrongly binding to `current_par_id`.
+    par_contexts: List[Tuple[int, str, str, str]] = []
+
     # 1. Explicit § / §§ references
     for m in PAR_REF_RE.finditer(text):
         par_spans.append((m.start(), m.end()))
-        before = text[max(0, m.start() - 80) : m.start()]
-        after = text[m.end() : min(len(text), m.end() + 180)]
+        before = text[max(0, m.start() - 110) : m.start()]
+        after = text[m.end() : min(len(text), m.end() + 200)]
 
-        ext = _detect_preceding_act(before, act_aliases) or _detect_trailing_act(after, act_aliases)
-        if ext is not None:
-            scope, target_act = ext
-            if scope == "cross_act" and target_act == current_act_slug:
-                scope = "internal"
+        if _is_historical_or_territorial_override(before, after):
+            scope, target_act = ("external", "historical_or_territorial")
         else:
-            scope = "internal"
-            target_act = current_act_slug
+            ext = _detect_preceding_act(before, act_aliases) or _detect_trailing_act(after, act_aliases)
+            if ext is not None:
+                scope, target_act = ext
+                if scope == "cross_act" and target_act == current_act_slug:
+                    scope = "internal"
+            else:
+                scope = "internal"
+                target_act = current_act_slug
 
         p1 = normalize_paragraf_id(m.group("p1"))
         p2 = normalize_paragraf_id(m.group("p2")) if m.group("p2") else None
@@ -394,6 +452,7 @@ def extract_references(
         nr_val = m.group("nr") if m.group("nr") else None
 
         targets = expand_paragraf_range(p1, p2) if p2 else [p1]
+        par_contexts.append((m.end(), scope, target_act, targets[-1]))
         for pid in targets:
             if nr_val is not None and stk_val is not None:
                 tkind = "nummer"
@@ -413,43 +472,81 @@ def extract_references(
                 )
             )
 
-    # 2. Standalone `stk. N` references (referring to another stk in the *current* §)
+    # 2. Standalone or coordinated `stk. N` references
+    _COORD_BRIDGE_RE = re.compile(
+        r"^(?:[\s,;-]|og|eller|jf\.?|dog|samt|henholdsvis|stk\.?\s*\d+(?:\s*-\s*\d+)?|nr\.?\s*\d+(?:\s*-\s*\d+)?|\d+\.?\s*(?:og\s*\d+\.?\s*)?pkt\.?|litra\s*[a-z](?:\s*-\s*[a-z])?|\d+(?:\s*-\s*\d+)?|[a-z]\))+?$",
+        re.IGNORECASE,
+    )
     for m in SELF_STK_RE.finditer(text):
         if any(s <= m.start() < e for s, e in par_spans):
             continue
-        before = text[max(0, m.start() - 40) : m.start()]
-        if re.search(r"§\s*\d+[a-z]?[^.;:]{0,30}$", before):
+        before = text[max(0, m.start() - 80) : m.start()]
+        after = text[m.end() : min(len(text), m.end() + 140)]
+        # Skip EU article / pkt / historical subsections
+        if re.search(r"\b(?:artikel|art\.)\s+\d+[^.;:]{0,40}$", before, re.IGNORECASE):
             continue
-        if re.search(r"\b(?:artikel|art\.|pkt\.)\s+\d+[^.;:]{0,20}$", before, re.IGNORECASE):
+        if _is_historical_or_territorial_override(before, after):
             continue
+
         stk_val = int(m.group("stk"))
         nr_val = m.group("nr") if m.group("nr") else None
-        add_ref(
-            Reference(
-                raw=clean_ws(m.group(0)),
-                scope="internal",
-                target_act=current_act_slug,
-                target_kind="nummer" if nr_val else "stk",
-                paragraf=current_par_id,
-                stk=stk_val,
-                nummer=nr_val,
+
+        # Check if this `stk.` directly continues a preceding explicit `§` citation chain
+        bound_ctx = None
+        for end_pos, c_scope, c_act, c_pid in reversed(par_contexts):
+            if end_pos <= m.start():
+                between = text[end_pos : m.start()]
+                if len(between) <= 80 and _COORD_BRIDGE_RE.match(between):
+                    bound_ctx = (c_scope, c_act, c_pid)
+                break
+
+        if bound_ctx is not None:
+            c_scope, c_act, c_pid = bound_ctx
+            add_ref(
+                Reference(
+                    raw=clean_ws(m.group(0)),
+                    scope=c_scope,
+                    target_act=c_act,
+                    target_kind="nummer" if nr_val else "stk",
+                    paragraf=c_pid,
+                    stk=stk_val,
+                    nummer=nr_val,
+                )
             )
-        )
+        else:
+            # Skip if trailing text clearly binds this stk to an external/other act
+            ext = _detect_trailing_act(after, act_aliases)
+            if ext is not None and ext[0] == "external":
+                continue
+            add_ref(
+                Reference(
+                    raw=clean_ws(m.group(0)),
+                    scope="internal",
+                    target_act=current_act_slug,
+                    target_kind="nummer" if nr_val else "stk",
+                    paragraf=current_par_id,
+                    stk=stk_val,
+                    nummer=nr_val,
+                )
+            )
 
     # 3. Chapter references (`kapitel 2`, `kapitel 8 a`, `5. kapitel`)
     for m in KAP_REF_RE.finditer(text):
-        before = text[max(0, m.start() - 50) : m.start()]
-        after = text[m.end() : min(len(text), m.end() + 80)]
+        before = text[max(0, m.start() - 100) : m.start()]
+        after = text[m.end() : min(len(text), m.end() + 100)]
         if re.search(r"(?:forordning(?:en|ens)|direktiv(?:et|ets)|traktat(?:en|ens)|bilag\s+\w+)\s*$", before, re.IGNORECASE):
             continue
-        ext = _detect_preceding_act(before, act_aliases) or _detect_trailing_act(after, act_aliases)
-        if ext is not None:
-            scope, target_act = ext
-            if scope == "cross_act" and target_act == current_act_slug:
-                scope = "internal"
+        if _is_historical_or_territorial_override(before, after):
+            scope, target_act = ("external", "historical_or_territorial")
         else:
-            scope = "internal"
-            target_act = current_act_slug
+            ext = _detect_preceding_act(before, act_aliases) or _detect_trailing_act(after, act_aliases)
+            if ext is not None:
+                scope, target_act = ext
+                if scope == "cross_act" and target_act == current_act_slug:
+                    scope = "internal"
+            else:
+                scope = "internal"
+                target_act = current_act_slug
 
         raw_k = m.group("k1") or m.group("k2") or ""
         kid = re.sub(r"\s+", "", raw_k.lower())
@@ -563,7 +660,8 @@ def parse_lexdania_xml(
         explicatus = clean_ws(par_elem.findtext("Explicatus") or "")
         local_id = par_elem.attrib.get("localId") or explicatus
         pid = normalize_paragraf_id(local_id)
-        if not pid:
+        # Skip legacy pre-LexDania royal preambles stuffed into <Paragraf> (e.g. `vichristiandentiende`)
+        if not pid or not pid[0].isdigit():
             return None
         # Deduplicate rare malformed/repeated § ids deterministically
         if pid in seen_par_ids:
@@ -577,6 +675,18 @@ def parse_lexdania_xml(
         stk_elems = par_elem.findall("Stk")
         for idx, stk_elem in enumerate(stk_elems, start=1):
             stk_expl = clean_ws(stk_elem.findtext("Explicatus") or "")
+            m_range = re.match(r"^stk\.?\s*(\d+)\s*-\s*(\d+)\.?$", stk_expl, re.IGNORECASE)
+            if m_range:
+                lo_s, hi_s = int(m_range.group(1)), int(m_range.group(2))
+                full_stk_text = extract_text_without_footnotes(stk_elem)
+                stk_repealed = is_repealed_text(full_stk_text) or "(udelades)" in full_stk_text.lower()
+                if lo_s <= hi_s and (hi_s - lo_s) <= 30:
+                    for snum in range(lo_s, hi_s + 1):
+                        stykker.append(
+                            Stk(num=snum, text=full_stk_text, repealed=stk_repealed, underpunkter=[], refs=[])
+                        )
+                    continue
+
             m_stk = re.search(r"(\d+)", stk_expl)
             stk_num = int(m_stk.group(1)) if m_stk else idx
 

@@ -60,6 +60,24 @@ class TestDanishCitationGrammar(unittest.TestCase):
         self.assertEqual(refs[0].stk, 1)
         self.assertEqual(refs[0].nummer, "2")
 
+    def test_coordinated_stk_chain_binds_to_preceding_paragraf(self) -> None:
+        text = "Afgørelsen træffes jf. § 10, stk. 3, 2. pkt., og stk. 10."
+        refs = extract_references(text, "forvaltningsloven", "12", DEFAULT_ACT_ALIASES)
+        self.assertEqual(sorted((r.paragraf, r.stk) for r in refs), [("10", 3), ("10", 10)])
+
+    def test_non_genitive_lov_om_and_anaphoric_refs(self) -> None:
+        text = "jf. lov om offentlighed i forvaltningen § 7, stk. 1, samt samme lovs § 28 og borgerlig straffelovs § 60."
+        refs = extract_references(text, "forvaltningsloven", "1", DEFAULT_ACT_ALIASES)
+        by_par = {r.paragraf: (r.scope, r.target_act) for r in refs}
+        self.assertEqual(by_par["7"], ("cross_act", "offentlighedsloven"))
+        self.assertEqual(by_par["28"][0], "external")
+        self.assertEqual(by_par["60"], ("cross_act", "straffeloven"))
+
+    def test_historical_and_territorial_override_tagged_external(self) -> None:
+        text = "efter den tidligere gældende § 131, stk. 2, og § 19, stk. 1, i udlændingeloven som sat i kraft for Færøerne ved kongelig anordning."
+        refs = extract_references(text, "forvaltningsloven", "1", DEFAULT_ACT_ALIASES)
+        self.assertTrue(all(r.scope == "external" for r in refs))
+
     def test_dynamic_alias_table(self) -> None:
         index_path = ROOT / "data" / "statutes_index.json"
         if not index_path.exists():

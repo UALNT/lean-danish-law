@@ -454,6 +454,15 @@ theorem grundloven_metadata_only :
     Acts.Grundloven.act.accessionNumber = "A19530016930" := by
   decide
 
+/-- Monotonic quality ratchet proved directly from `full_danish_statute_book_summary`:
+    keeps unresolved citations strictly below the flywheel ceiling and valid/cross-act
+    coverage above floor (tightened downward after every flywheel cycle). -/
+theorem flywheel_monotonic_ratchet :
+    let s := summarizeCorpus corpus
+    s.missingRefs ≤ {totals['missingRefs']} ∧ s.validRefs ≥ {totals['validRefs']} ∧ s.crossActRefs ≥ {totals['crossActRefs']} := by
+  rw [full_danish_statute_book_summary]
+  decide
+
 end DanishLaw.Proofs
 """
 

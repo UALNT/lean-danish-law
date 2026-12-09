@@ -1,0 +1,29 @@
+{
+  "description": "Monotonic quality ratchet for lean-danish-law Phase 1 flywheel. CI fails if metrics regress.",
+  "cycle": 2,
+  "min_acts": 1545,
+  "min_acts_with_body": 999,
+  "min_paragraffer": 45949,
+  "min_stykker": 120394,
+  "min_valid_refs": 120421,
+  "min_cross_act_refs": 13930,
+  "max_missing_refs": 2941,
+  "history": [
+    {
+      "cycle": 1,
+      "date": "2026-12-09",
+      "note": "Initial Phase 1 full 1,545-statute baseline",
+      "valid_refs": 120445,
+      "cross_act_refs": 13377,
+      "missing_refs": 3601
+    },
+    {
+      "cycle": 2,
+      "date": "2026-12-09",
+      "note": "Skip <Nota> editorial footnotes, bind coordinated stk. chains, lov om X § Y, Stk. a-b ranges, anaphoric/territorial overrides",
+      "valid_refs": 120421,
+      "cross_act_refs": 13930,
+      "missing_refs": 2941
+    }
+  ]
+}

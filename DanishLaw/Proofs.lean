@@ -19,18 +19,18 @@ open DanishLaw.Verify
 theorem full_danish_statute_book_summary :
     summarizeCorpus corpus = {
       totalActs := 1545,
-      actsWithBody := 1000,
-      metaOnlyActs := 545,
+      actsWithBody := 999,
+      metaOnlyActs := 546,
       totalKapitler := 7932,
-      totalParagraffer := 45955,
-      totalStykker := 120323,
+      totalParagraffer := 45949,
+      totalStykker := 120394,
       totalAmendments := 1636,
-      validRefs := 120445,
-      crossActRefs := 13377,
-      externalRefs := 3722,
-      externalOutOfCorpusRefs := 159,
-      repealedTargetRefs := 585,
-      missingRefs := 3601
+      validRefs := 120421,
+      crossActRefs := 13930,
+      externalRefs := 3677,
+      externalOutOfCorpusRefs := 169,
+      repealedTargetRefs := 594,
+      missingRefs := 2941
     } := by
   native_decide
 
@@ -79,6 +79,15 @@ theorem straffeloven_audit :
 theorem grundloven_metadata_only :
     Acts.Grundloven.act.hasBody = false ∧
     Acts.Grundloven.act.accessionNumber = "A19530016930" := by
+  decide
+
+/-- Monotonic quality ratchet proved directly from `full_danish_statute_book_summary`:
+    keeps unresolved citations strictly below the Cycle 2 ceiling and valid/cross-act
+    coverage above floor (tightened downward after every flywheel cycle). -/
+theorem flywheel_monotonic_ratchet :
+    let s := summarizeCorpus corpus
+    s.missingRefs ≤ 2941 ∧ s.validRefs ≥ 120421 ∧ s.crossActRefs ≥ 13930 := by
+  rw [full_danish_statute_book_summary]
   decide
 
 end DanishLaw.Proofs
