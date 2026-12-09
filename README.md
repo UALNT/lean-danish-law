@@ -2,7 +2,7 @@
 
 A Lean 4 formalization and verification engine for **Danish legislation**, inspired by [`richardsondx/lean-canadian-law`](https://github.com/richardsondx/lean-canadian-law) and `lexifina/lean-us-law`.
 
-Fetches official **LexDania XML** directly from [Retsinformation.dk](https://www.retsinformation.dk) via European Legislation Identifier (ELI) URIs (open data under *ophavsretslovens § 9*), builds a source-namespaced JSONL corpus covering **10,146 in-force Danish legal instruments** (`1,545` primary statutes `LOVH`/`LBKH` + `8,601` executive orders & royal decrees `BEKH`/`ANDH`), verifies **327,824 cross-references** in **1.72 seconds** via a compiled **Lean 4 `IO` engine** (`Std.HashMap` + `Lean.Data.Json`), and encodes executable statutory & tax-policy rules (`F6` layer) proved strictly in the **pure Lean 4 kernel** (zero `native_decide`).
+Fetches official **LexDania XML** and **pre-2007 full-text HTML** directly from [Retsinformation.dk](https://www.retsinformation.dk) via European Legislation Identifier (ELI) URIs (open data under *ophavsretslovens § 9*), builds a source-namespaced JSONL corpus covering **10,146 in-force Danish legal instruments** (`1,545` primary statutes `LOVH`/`LBKH` incl. *Grundloven* 1953 & *Statsskatteloven* 1922 + `8,601` executive orders & royal decrees `BEKH`/`ANDH`), verifies **344,528 cross-references across 153,630 `§§` and 381,160 `stk.`** in **1.77 seconds** via a compiled **Lean 4 `IO` engine** (`Std.HashMap` + `Lean.Data.Json`), and encodes executable statutory & tax-policy rules (`F6` layer) proved strictly in the **pure Lean 4 kernel** (zero `native_decide`).
 
 ## Architecture & Verification Philosophy
 
@@ -24,7 +24,8 @@ Following two independent cross-model adversarial audits (Claude Opus), the repo
 
 - [x] **Phase 1 — All 1,545 In-Force Primary Danish Statutes (`LOVH` + `LBKH`) + Hardened Adversarial Verification Flywheel**
 - [x] **Phase 2 — All 8,601 In-Force Executive Orders & Royal Decrees (`BEKH` 8,471 + `ANDH` 130) + *Hjemmelslov* Cross-Linking (10,146 total instruments)**
-- [ ] **Phase 3 — Pre-2007 Full-Text Recovery (incl. *Grundloven* 1953, 546 statutes + 2,120 BEKs) + Lawyer-Audited FOB/UfR Oracle & Deep `F6` Rules**
+- [x] **Phase 3a — Pre-2007 Full-Text HTML Recovery:** All 2,666 pre-2007 meta-only instruments fetched & parsed (`9,041` structured-body instruments, incl. *Grundloven* 1953 with 11 kap / 89 §§ / 0 missing refs & *Statsskatteloven* 1922; `externalOutOfCorpusRefs` cut by 73.5%)
+- [ ] **Phase 3b — Deep `F6` Constitutional/Tax Rules & Lawyer-Audited FOB/UfR Case-Law Oracle**
 - [ ] **Phase 4 — EU Law (`celex:` namespace):** EUR-Lex regulations & directives cross-linked from Danish law.
 
 ## Usage

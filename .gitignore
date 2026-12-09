@@ -5,6 +5,7 @@ __pycache__/
 .DS_Store
 data/xml_statutes/
 data/xml_bekendtgorelser/
+data/html_pre2007/
 data/corpus_bekendtgorelser.jsonl
 
 

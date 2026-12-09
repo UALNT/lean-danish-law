@@ -159,6 +159,14 @@ def clean_ws(text: str) -> str:
     return re.sub(r"\s+", " ", text.replace("\xa0", " ").replace("\xad", "")).strip()
 
 
+_ROMAN_MAP = {
+    "i": "1", "ii": "2", "iii": "3", "iv": "4", "v": "5",
+    "vi": "6", "vii": "7", "viii": "8", "ix": "9", "x": "10",
+    "xi": "11", "xii": "12", "xiii": "13", "xiv": "14", "xv": "15",
+    "xvi": "16", "xvii": "17", "xviii": "18", "xix": "19", "xx": "20",
+}
+
+
 def normalize_kapitel_id(explicatus: str) -> str:
     s = clean_ws(explicatus).lower()
     m = re.match(r"kapitel\s+(\d+)\s*([a-z])?\.?$", s)
@@ -167,6 +175,9 @@ def normalize_kapitel_id(explicatus: str) -> str:
     m = re.match(r"(\d+)\.?\s*([a-z])?\.?\s*kapitel$", s)
     if m:
         return m.group(1) + (m.group(2) or "")
+    m_rom = re.match(r"kapitel\s+([ivx]+)\.?$", s)
+    if m_rom and m_rom.group(1) in _ROMAN_MAP:
+        return _ROMAN_MAP[m_rom.group(1)]
     m = re.search(r"(\d+)\s*([a-z])?", s)
     if m:
         return m.group(1) + (m.group(2) or "")
@@ -291,19 +302,18 @@ def _is_historical_or_territorial_override(before: str, after: str) -> bool:
     return False
 
 
-def extract_hjemmelslov_from_indledning(
-    indledning: Optional[ET.Element], aliases: Dict[str, str]
+def extract_hjemmelslov_from_text(
+    txt: str, aliases: Dict[str, str]
 ) -> Optional[str]:
-    """Extract the primary enabling statute (*hjemmelslov*) from a BEK's `<Indledning>`.
+    """Extract the primary enabling statute (*hjemmelslov*) from a BEK's `<Indledning>` text.
     Handles:
       - `i lov om <Title>` / `i <Name>loven`
       - `lov nr. <N> af <D>. <Month> <YYYY> om <Title>` -> matches `lov om <Title>`
       - parenthesized short titles like `(kildeskatteloven)`
       - genitive `<Name>lovens § ...`
     """
-    if indledning is None:
+    if not txt:
         return None
-    txt = extract_text_without_footnotes(indledning)
     low = txt.lower()
 
     def match_phrase(phrase: str) -> Optional[str]:
@@ -344,6 +354,14 @@ def extract_hjemmelslov_from_indledning(
         if w in aliases:
             return aliases[w]
     return None
+
+
+def extract_hjemmelslov_from_indledning(
+    indledning: Optional[ET.Element], aliases: Dict[str, str]
+) -> Optional[str]:
+    if indledning is None:
+        return None
+    return extract_hjemmelslov_from_text(extract_text_without_footnotes(indledning), aliases)
 
 
 def _detect_trailing_act(
@@ -811,6 +829,43 @@ def parse_lexdania_xml(
 
     indhold = root.find("DokumentIndhold")
     if indhold is None:
+        # Phase 3: Check pre-2007 full-text HTML fallback cache (`data/html_pre2007/<slug>.html`)
+        html_dir = Path(__file__).resolve().parent.parent / "data" / "html_pre2007"
+        html_path = html_dir / f"{doc_id.replace(':', '_')}.html"
+        if html_path.exists() and html_path.stat().st_size > 100:
+            from pre2007_html import parse_pre2007_html
+
+            is_bek_doc = any(
+                k in doc_type.lower() for k in ("bekendtgørelse", "anordning", "cirkulære")
+            ) and "lovbekendtgørelse" not in doc_type.lower()
+            h_kaps, h_pars, h_hjemmel, h_dups, h_has_body = parse_pre2007_html(
+                html_path.read_text(encoding="utf-8", errors="replace"),
+                doc_id=doc_id,
+                aliases=aliases or DEFAULT_ACT_ALIASES,
+                is_bek=is_bek_doc,
+            )
+            return Act(
+                doc_id=doc_id,
+                slug=slug,
+                module_name=module_name,
+                title=title,
+                popular_title=popular_title,
+                doc_type=doc_type,
+                accession_number=accn,
+                eli=eli,
+                year=year,
+                number=number,
+                dies_signi=dies_signi,
+                ministry=ministry,
+                status=status,
+                has_body=h_has_body,
+                ikraft_count=0,
+                hjemmelslov_doc_id=h_hjemmel,
+                duplicate_paragraf_ids=h_dups,
+                amendments=amendments,
+                kapitler=h_kaps,
+                paragraffer=h_pars,
+            )
         return Act(
             doc_id=doc_id,
             slug=slug,

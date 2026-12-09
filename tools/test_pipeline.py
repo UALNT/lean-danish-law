@@ -153,17 +153,36 @@ class TestArtifactsAndArchitecture(unittest.TestCase):
             "lta:2020:145",
         )
 
+    def test_pre2007_html_grundloven_parser(self) -> None:
+        from pre2007_html import parse_pre2007_html
+
+        gl_path = ROOT / "data" / "xml" / "grundloven.html"
+        self.assertTrue(gl_path.exists(), "data/xml/grundloven.html starter copy missing")
+        kaps, pars, _, dups, has_body = parse_pre2007_html(
+            gl_path.read_text(encoding="utf-8"),
+            doc_id="lta:1953:169",
+            aliases=DEFAULT_ACT_ALIASES,
+            is_bek=False,
+        )
+        self.assertTrue(has_body)
+        self.assertEqual(len(kaps), 11)
+        self.assertEqual(len(pars), 89)
+        self.assertEqual(dups, [])
+        # § 75 had inline `Stk. 2.` merged inside a single <P> in Retsinformation's HTML
+        p75 = [p for p in pars if p.id == "75"][0]
+        self.assertEqual([s.num for s in p75.stykker], [1, 2])
+
     def test_corpus_jsonl_and_audit_exist(self) -> None:
         self.assertTrue((ROOT / "data" / "corpus_statutes.jsonl").exists())
         audit = json.loads((ROOT / "reports" / "audit.json").read_text(encoding="utf-8"))
         s = audit["summary"]
-        self.assertGreaterEqual(s["totalExtractedRefs"], 134000)
-        self.assertGreaterEqual(s["validRefs"], 126000)
+        self.assertGreaterEqual(s["totalExtractedRefs"], 139000)
+        self.assertGreaterEqual(s["validRefs"], 130000)
         p2 = ROOT / "reports" / "audit_phase2_summary.json"
         self.assertTrue(p2.exists())
         s2 = json.loads(p2.read_text(encoding="utf-8"))["summary"]
         self.assertGreaterEqual(s2["totalActs"], 10000)
-        self.assertGreaterEqual(s2["validRefs"], 299000)
+        self.assertGreaterEqual(s2["validRefs"], 313000)
 
 
 if __name__ == "__main__":

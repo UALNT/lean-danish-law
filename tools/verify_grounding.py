@@ -246,13 +246,14 @@ def check_gold_and_ratchet(lean_summary: Dict) -> List[str]:
     return errors
 
 
-def check_independent_xml_vs_lean(lean_per_act: List[Dict]) -> List[str]:
-    """Independent raw XML structural check vs Lean's own JSON-loaded audit (fixes C5)."""
-    print("\n=== [4/4] Independent Raw XML vs. Lean IO Engine Cross-Check ===")
+def check_independent_xml_vs_lean(lean_per_act: List[Dict], live: bool = False) -> List[str]:
+    """Independent raw XML / pre-2007 HTML structural check vs Lean's own JSON-loaded audit (fixes C5)."""
+    print("\n=== [4/4] Independent Raw XML/HTML vs. Lean IO Engine Cross-Check ===")
     errors: List[str] = []
     by_doc = {a["docId"]: a for a in lean_per_act}
 
-    # Verify the 5 iconic statutes independently directly from raw XML without lex_dania.py!
+    # Verify the 5 iconic statutes independently directly from raw XML (or live/raw pre-2007 HTML for Grundloven)
+    # without importing lex_dania.py or pre2007_html.py!
     sample_files = [
         ("lta:2014:433", "forvaltningsloven.xml"),
         ("lta:2020:145", "offentlighedsloven.xml"),
@@ -271,6 +272,7 @@ def check_independent_xml_vs_lean(lean_per_act: List[Dict]) -> List[str]:
         ind = root.find("DokumentIndhold")
         raw_kaps = 0
         raw_pars = 0
+        src_kind = "rawXML"
         if ind is not None:
             for bog in ind.findall("Bog"):
                 def count_tags(el: ET.Element, target: str) -> int:
@@ -281,6 +283,31 @@ def check_independent_xml_vs_lean(lean_per_act: List[Dict]) -> List[str]:
                     return sum(count_tags(c, target) for c in el)
                 raw_kaps += count_tags(bog, "Kapitel")
                 raw_pars += count_tags(bog, "Paragraf")
+        else:
+            # Phase 3: pre-2007 meta-only XML -> independently verify against raw pre-2007 documentHtml!
+            src_kind = "rawHTML"
+            raw_html = ""
+            if live:
+                _, yr, num = doc_id.split(":")
+                u = f"https://www.retsinformation.dk/api/document/eli/lta/{yr}/{num}"
+                req = urllib.request.Request(
+                    u,
+                    data=json.dumps({"isRawHtml": False}).encode("utf-8"),
+                    method="POST",
+                    headers={"User-Agent": USER_AGENT, "Content-Type": "application/json", "Accept": "application/json"},
+                )
+                with urllib.request.urlopen(req, timeout=20) as resp:
+                    doc = json.loads(resp.read().decode("utf-8"))[0]
+                    raw_html = doc.get("documentHtml") or ""
+            else:
+                local_html = ROOT / "data" / "html_pre2007" / f"{doc_id.replace(':', '_')}.html"
+                if not local_html.exists():
+                    local_html = STARTER_XML_DIR / fname.replace(".xml", ".html")
+                if local_html.exists():
+                    raw_html = local_html.read_text(encoding="utf-8", errors="replace")
+            if raw_html:
+                raw_kaps = len(re.findall(r"<DIV\s+CLASS=KAPITEL\b", raw_html, re.IGNORECASE))
+                raw_pars = len(re.findall(r"<DIV\s+CLASS=(?:PARAGRAPH|PARAGRAF)\b", raw_html, re.IGNORECASE))
 
         lean_a = by_doc.get(doc_id)
         if lean_a is None:
@@ -288,13 +315,13 @@ def check_independent_xml_vs_lean(lean_per_act: List[Dict]) -> List[str]:
             continue
         ok = (raw_kaps == lean_a["kapitler"]) and (raw_pars == lean_a["paragraffer"])
         print(
-            f"  [{'OK' if ok else 'FAIL'}] {doc_id:14s} rawXML(kaps={raw_kaps:2d}, §§={raw_pars:3d}) "
+            f"  [{'OK' if ok else 'FAIL'}] {doc_id:14s} {src_kind:7s}(kaps={raw_kaps:2d}, §§={raw_pars:3d}) "
             f"== LeanIO(kaps={lean_a['kapitler']:2d}, §§={lean_a['paragraffer']:3d})"
         )
         if not ok:
             errors.append(
-                f"Raw XML vs Lean IO mismatch on {doc_id}: "
-                f"rawXML=({raw_kaps},{raw_pars}) vs LeanIO=({lean_a['kapitler']},{lean_a['paragraffer']})"
+                f"{src_kind} vs Lean IO mismatch on {doc_id}: "
+                f"{src_kind}=({raw_kaps},{raw_pars}) vs LeanIO=({lean_a['kapitler']},{lean_a['paragraffer']})"
             )
     return errors
 
@@ -327,7 +354,7 @@ def main() -> int:
     all_errors: List[str] = []
     all_errors.extend(check_source_anchors(live=args.live))
     all_errors.extend(check_gold_and_ratchet(lean_report["summary"]))
-    all_errors.extend(check_independent_xml_vs_lean(lean_report["perAct"]))
+    all_errors.extend(check_independent_xml_vs_lean(lean_report["perAct"], live=args.live))
 
     if all_errors:
         print("\nGROUNDING CHECK FAILED:", file=sys.stderr)

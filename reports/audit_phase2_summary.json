@@ -1,85 +1,100 @@
 {
   "summary": {
-    "actsWithBody": 7480,
-    "anaphoricRefs": 47,
-    "crossActRefs": 46219,
-    "externalExplicitRefs": 2655,
-    "externalOutOfCorpusRefs": 313,
-    "historicalOrTerritorialRefs": 1480,
-    "metaOnlyActs": 2666,
-    "missingRefs": 12401,
-    "targetRepealedRefs": 928,
+    "actsWithBody": 9041,
+    "anaphoricRefs": 83,
+    "crossActRefs": 48855,
+    "externalExplicitRefs": 3102,
+    "externalOutOfCorpusRefs": 83,
+    "historicalOrTerritorialRefs": 1483,
+    "metaOnlyActs": 1105,
+    "missingRefs": 14123,
+    "targetRepealedRefs": 1057,
     "totalActs": 10146,
     "totalAmendments": 12559,
-    "totalExtractedRefs": 327824,
-    "totalKapitler": 33757,
-    "totalParagraffer": 141227,
-    "totalStykker": 336034,
-    "unresolvedAliasRefs": 10259,
-    "validRefs": 299741
+    "totalExtractedRefs": 344528,
+    "totalKapitler": 37163,
+    "totalParagraffer": 153630,
+    "totalStykker": 381160,
+    "unresolvedAliasRefs": 10997,
+    "validRefs": 313600
   },
   "bekCount": 8601,
-  "hjemmelslovResolvedCount": 4198,
+  "hjemmelslovResolvedCount": 4974,
   "topHjemmelslove": [
+    {
+      "docId": "lta:2025:570",
+      "title": "Luftfartsloven",
+      "bekCount": 173
+    },
     {
       "docId": "lta:2026:896",
       "title": "Sundhedsloven",
-      "bekCount": 134
-    },
-    {
-      "docId": "lta:2026:381",
-      "title": "Erhvervsuddannelsesloven",
-      "bekCount": 122
-    },
-    {
-      "docId": "lta:2026:432",
-      "title": "Bekendtgørelse af lov om finansiel virksomhed",
-      "bekCount": 108
-    },
-    {
-      "docId": "lta:2026:842",
-      "title": "Miljøbeskyttelsesloven",
-      "bekCount": 108
+      "bekCount": 142
     },
     {
       "docId": "lta:2026:118",
       "title": "Færdselsloven",
-      "bekCount": 104
+      "bekCount": 140
+    },
+    {
+      "docId": "lta:2026:381",
+      "title": "Erhvervsuddannelsesloven",
+      "bekCount": 125
+    },
+    {
+      "docId": "lta:2026:842",
+      "title": "Miljøbeskyttelsesloven",
+      "bekCount": 116
     },
     {
       "docId": "lta:2022:221",
       "title": "Bekendtgørelse af lov om sikkerhed til søs",
-      "bekCount": 92
+      "bekCount": 116
     },
     {
-      "docId": "lta:2024:62",
-      "title": "Bekendtgørelse af lov om hold af dyr",
-      "bekCount": 82
-    },
-    {
-      "docId": "lta:2024:230",
-      "title": "Bekendtgørelse af lov om erhvervsfremme",
-      "bekCount": 80
+      "docId": "lta:2026:432",
+      "title": "Bekendtgørelse af lov om finansiel virksomhed",
+      "bekCount": 113
     },
     {
       "docId": "lta:2025:1298",
       "title": "Retsplejeloven",
-      "bekCount": 79
+      "bekCount": 101
     },
     {
-      "docId": "lta:2025:570",
-      "title": "Luftfartsloven",
-      "bekCount": 79
+      "docId": "lta:2024:62",
+      "title": "Bekendtgørelse af lov om hold af dyr",
+      "bekCount": 84
+    },
+    {
+      "docId": "lta:2024:230",
+      "title": "Bekendtgørelse af lov om erhvervsfremme",
+      "bekCount": 82
     },
     {
       "docId": "lta:2023:205",
       "title": "Fiskeriloven",
-      "bekCount": 68
+      "bekCount": 81
+    },
+    {
+      "docId": "lta:2023:639",
+      "title": "Jagt- og vildtforvaltningsloven",
+      "bekCount": 79
+    },
+    {
+      "docId": "lta:2026:442",
+      "title": "Arbejdsmiljøloven",
+      "bekCount": 75
     },
     {
       "docId": "lta:2025:32",
       "title": "Fødevareloven",
-      "bekCount": 63
+      "bekCount": 71
+    },
+    {
+      "docId": "lta:2026:544",
+      "title": "Elforsyningsloven",
+      "bekCount": 65
     },
     {
       "docId": "lta:2024:1008",
@@ -87,8 +102,18 @@
       "bekCount": 62
     },
     {
-      "docId": "lta:2026:544",
-      "title": "Elforsyningsloven",
+      "docId": "lta:2023:339",
+      "title": "Lægemiddelloven",
+      "bekCount": 60
+    },
+    {
+      "docId": "lta:2025:1500",
+      "title": "Ligningsloven",
+      "bekCount": 58
+    },
+    {
+      "docId": "lta:2026:953",
+      "title": "Udlændingeloven",
       "bekCount": 57
     },
     {
@@ -97,14 +122,19 @@
       "bekCount": 57
     },
     {
-      "docId": "lta:2026:442",
-      "title": "Arbejdsmiljøloven",
-      "bekCount": 56
-    },
-    {
       "docId": "lta:2017:1532",
       "title": "Udlodningsloven",
       "bekCount": 56
+    },
+    {
+      "docId": "lta:2026:976",
+      "title": "ATP-loven",
+      "bekCount": 49
+    },
+    {
+      "docId": "lta:2024:927",
+      "title": "Naturbeskyttelsesloven",
+      "bekCount": 49
     },
     {
       "docId": "lta:2021:64",
@@ -117,59 +147,29 @@
       "bekCount": 48
     },
     {
-      "docId": "lta:2025:1500",
-      "title": "Ligningsloven",
-      "bekCount": 47
-    },
-    {
-      "docId": "lta:2026:953",
-      "title": "Udlændingeloven",
-      "bekCount": 47
-    },
-    {
-      "docId": "lta:2023:339",
-      "title": "Lægemiddelloven",
-      "bekCount": 44
-    },
-    {
-      "docId": "lta:2023:639",
-      "title": "Jagt- og vildtforvaltningsloven",
-      "bekCount": 41
-    },
-    {
       "docId": "lta:2025:1200",
       "title": "Kemikalieloven",
       "bekCount": 41
     },
     {
-      "docId": "lta:2026:976",
-      "title": "ATP-loven",
+      "docId": "lta:2023:703",
+      "title": "Apotekerloven",
+      "bekCount": 40
+    },
+    {
+      "docId": "lta:2024:460",
+      "title": "Kildeskatteloven",
       "bekCount": 39
     },
     {
-      "docId": "lta:2024:927",
-      "title": "Naturbeskyttelsesloven",
-      "bekCount": 39
+      "docId": "lta:2026:641",
+      "title": "Serviceloven",
+      "bekCount": 38
     },
     {
       "docId": "lta:2024:572",
       "title": "Planloven",
       "bekCount": 38
-    },
-    {
-      "docId": "lta:2020:115",
-      "title": "Landbrugsstøtteloven",
-      "bekCount": 36
-    },
-    {
-      "docId": "lta:2026:641",
-      "title": "Serviceloven",
-      "bekCount": 35
-    },
-    {
-      "docId": "lta:2026:461",
-      "title": "Bekendtgørelse af lov om forsikringsvirksomhed i tværgående pensionskasser, livsforsikringsselskaber og skadesforsikringsselskaber m.v. (lov om forsikringsvirksomhed)",
-      "bekCount": 34
     }
   ]
 }
