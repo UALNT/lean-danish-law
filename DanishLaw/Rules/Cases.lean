@@ -1,9 +1,10 @@
-/- Case-Law & Administrative Practice Oracle (Loop 3 of the Verification Flywheel).
+/- Statutory Test Vectors for F6 Rules (Pure Lean 4 Kernel `by decide`).
 
-   Concrete fact patterns grounded in Danish administrative practice
-   (Forvaltningsloven §§ 3–4 / Folketingets Ombudsmand doctrine) and criminal law
-   (Straffeloven § 15 & §§ 93–93 b). Every test case is verified directly in the
-   pure Lean 4 kernel (`by decide`, zero `native_decide`).
+   IMPORTANT TRANSPARENCY NOTE (from adversarial audit H6):
+   These test vectors verify our Lean rule encoding against the verbatim Danish statutory
+   text in `forvaltningsloven.xml` and `straffeloven.xml`. They are NOT a substitute for
+   an independent lawyer-authored benchmark of published FOB / UfR court decisions, which
+   remains a Phase 3 milestone.
 -/
 import DanishLaw.Rules.Inhabilitet
 import DanishLaw.Rules.Straffeloven
@@ -13,108 +14,159 @@ namespace DanishLaw.Rules.Cases
 open DanishLaw.Rules.Inhabilitet
 open DanishLaw.Rules.Straffeloven
 
-/-! ### Forvaltningsloven §§ 3–4 (Inhabilitet) Oracle -/
+/-! ### Forvaltningsloven §§ 2–4 & § 6 Statutory Test Vectors -/
 
-/-- Case 1 (§ 3, stk. 1, nr. 2 & stk. 3): Municipal caseworker reviewing a building
-    permit for their sister is disqualified and barred from participating. -/
-theorem case_building_permit_sibling :
-    let r : CaseRelation := { closeFamilyInterest := true }
-    isInhabil r = true ∧ mayParticipate r = false := by
+theorem vec_building_permit_sibling :
+    let f : CaseFacts := { closeFamilyInterest := true }
+    isInhabilUnderPar3 f = true ∧ mayParticipate f = false := by
   decide
 
-/-- Case 2 (§ 4, stk. 2, 1. pkt.): A municipal council member (*kommunalbestyrelse*)
-    with a direct economic interest is STILL barred even if no substitute can be called,
-    provided the council retains quorum. -/
-theorem case_municipal_council_no_substitute :
-    let r : CaseRelation := {
+theorem vec_municipal_council_member_no_substitute :
+    let f : CaseFacts := {
+      body := .regionsraadOrKommunalbestyrelse
+      isMemberOfCollegialBody := true
       personalOrEconomicInterest := true
-      substitutionImpossible := true
-      isCollegialBodyMember := true
-      collegialWouldLoseQuorum := false
+      substitutionImpossibleOrSubstantialDifficulty := true
+      wouldLoseQuorum := false
     }
-    isInhabil r = true ∧ mayParticipate r = false := by
+    isInhabilUnderPar3 f = true ∧ mayParticipate f = false := by
   decide
 
-/-- Case 3 (§ 4, stk. 2, 2. pkt.): Same collegial body, but excluding the member would
-    cause the body to lose quorum (*beslutningsdygtighed*) -> participation permitted. -/
-theorem case_municipal_council_quorum_loss :
-    let r : CaseRelation := {
+/-- N6 FIX: Non-member administrative staff preparing a case for a municipal council
+    still receives § 4, stk. 1 substitution necessity (not restricted by § 4, stk. 2). -/
+theorem vec_non_member_municipal_staff_gets_par4_stk1 :
+    let f : CaseFacts := {
+      body := .regionsraadOrKommunalbestyrelse
+      isMemberOfCollegialBody := false
       personalOrEconomicInterest := true
-      isCollegialBodyMember := true
-      collegialWouldLoseQuorum := true
+      substitutionImpossibleOrSubstantialDifficulty := true
     }
-    isInhabil r = true ∧ mayParticipate r = true := by
+    isInhabilUnderPar3 f = true ∧ mayParticipate f = true := by
   decide
 
-/-- Case 4 (§ 4, stk. 3, 1. pkt.): Member of a collegial body participating in an
-    election of members to a public committee/office (*hverv*) is permitted even if nominated. -/
-theorem case_collegial_committee_election :
-    let r : CaseRelation := {
+/-- § 4, stk. 2, 2. pkt. (H5 fix): Losing quorum WITHOUT urgency does NOT override § 3. -/
+theorem vec_quorum_loss_can_postpone_barred :
+    let f : CaseFacts := {
+      body := .collegialOther
+      isMemberOfCollegialBody := true
       personalOrEconomicInterest := true
-      isCollegialBodyMember := true
-      isCollegialElectionToOffice := true
-      concernsRemuneration := false
+      wouldLoseQuorum := true
+      cannotPostponeWithoutSubstantialHarm := false
     }
-    isInhabil r = true ∧ mayParticipate r = true := by
+    isInhabilUnderPar3 f = true ∧ mayParticipate f = false := by
   decide
 
-/-- Case 5 (§ 4, stk. 3, 2. pkt.): The § 4, stk. 3 election exception does NOT apply
-    when the collegial body decides remuneration (*vederlag*) for the office. -/
-theorem case_collegial_remuneration_vote :
-    let r : CaseRelation := {
+/-- § 4, stk. 2, 2. pkt.: Losing quorum AND cannot postpone without substantial harm
+    DOES allow participation. -/
+theorem vec_quorum_loss_urgent_permitted :
+    let f : CaseFacts := {
+      body := .collegialOther
+      isMemberOfCollegialBody := true
       personalOrEconomicInterest := true
-      isCollegialBodyMember := true
-      isCollegialElectionToOffice := true
-      concernsRemuneration := true
+      wouldLoseQuorum := true
+      cannotPostponeWithoutSubstantialHarm := true
     }
-    isInhabil r = true ∧ mayParticipate r = false := by
+    isInhabilUnderPar3 f = true ∧ mayParticipate f = true := by
   decide
 
-/-- Case 6 (§ 3, stk. 2): Resident caseworker administering a general municipal rate/tariff
-    where personal impact is trivial/general -> de minimis prevents disqualification. -/
-theorem case_general_tariff_de_minimis :
-    let r : CaseRelation := {
+/-- § 4, stk. 3, 1. pkt.: Collegial body member in election of members to office/hverv. -/
+theorem vec_collegial_committee_election :
+    let f : CaseFacts := {
+      body := .collegialOther
+      isMemberOfCollegialBody := true
       personalOrEconomicInterest := true
-      deMinimis := true
+      isElectionOfMembersToOffice := true
     }
-    isInhabil r = false ∧ mayParticipate r = true := by
+    isInhabilUnderPar3 f = true ∧ mayParticipate f = true := by
   decide
 
-/-- Case 7 (§ 4, stk. 1): Non-collegial specialist who cannot be replaced without
-    substantial difficulty is disqualified under § 3, but allowed to act under § 4, stk. 1. -/
-theorem case_sole_specialist_necessity :
-    let r : CaseRelation := {
+/-- § 4, stk. 3, 2. pkt. (C1 FIX): Regionsråd / kommunalbestyrelse decision on member
+    remuneration (*vederlag m.v.*) is EXEMPT from § 3 -> members MAY participate. -/
+theorem vec_municipal_remuneration_permitted :
+    let f : CaseFacts := {
+      body := .regionsraadOrKommunalbestyrelse
+      isMemberOfCollegialBody := true
+      personalOrEconomicInterest := true
+      isElectionOfMembersToOffice := false
+      isMemberRemunerationDecision := true
+    }
+    mayParticipate f = true := by
+  decide
+
+theorem vec_other_collegial_remuneration_still_barred :
+    let f : CaseFacts := {
+      body := .collegialOther
+      isMemberOfCollegialBody := true
+      personalOrEconomicInterest := true
+      isMemberRemunerationDecision := true
+    }
+    mayParticipate f = false := by
+  decide
+
+theorem vec_de_minimis_precludes_inhabilitet :
+    let f : CaseFacts := {
+      personalOrEconomicInterest := true
+      noRiskOfImproperInfluence := true
+    }
+    isInhabilUnderPar3 f = false ∧ mayParticipate f = true := by
+  decide
+
+theorem vec_non_collegial_necessity :
+    let f : CaseFacts := {
+      body := .nonCollegial
       companyOrOrgRole := true
-      isCollegialBodyMember := false
-      substitutionImpossible := true
+      substitutionImpossibleOrSubstantialDifficulty := true
     }
-    isInhabil r = true ∧ mayParticipate r = true := by
+    isInhabilUnderPar3 f = true ∧ mayParticipate f = true := by
   decide
 
-/-! ### Straffeloven § 15 & §§ 93–93 b Oracle -/
-
-/-- Case 8 (§ 15): 14-year-old cannot be punished; 15-year-old crosses criminal liability age. -/
-theorem case_criminal_liability_boundary :
-    isCriminallyLiable 14 = false ∧ isCriminallyLiable 15 = true := by
+theorem vec_par6_notify_and_self_recusal :
+    let f : CaseFacts := {
+      awareOfPar3Stk1Circumstance := true
+      manifestlyInsignificant := false
+    }
+    mustNotifyOfDisqualification f = true ∧ mayParticipateInOwnRecusalDecision f = false := by
   decide
 
-/-- Case 9 (§ 93, stk. 1, nr. 1–4): All four statutory limitation tiers. -/
-theorem case_limitation_all_four_tiers :
-    limitationPeriod 1 = .years 2 ∧
-    limitationPeriod 4 = .years 5 ∧
-    limitationPeriod 6 = .years 10 ∧
-    limitationPeriod 16 = .years 15 := by
+/-! ### Straffeloven § 15 & §§ 93–93 b Statutory Test Vectors -/
+
+theorem vec_par15_age_boundary :
+    meetsCriminalAgeRequirement 14 = false ∧ meetsCriminalAgeRequirement 15 = true := by
   decide
 
-/-- Case 10 (§ 93 b, stk. 2): Covered sexual offences against minors under 18 never expire. -/
-theorem case_sexual_offence_against_minor_no_expiry :
-    limitationPeriod 4 false true = .noLimitation ∧
-    limitationPeriod 12 false true = .noLimitation := by
+theorem vec_par93_stk1_including_life_and_half_years :
+    limitationForOffence { maxPenalty := .fine } = .years 2 ∧
+    limitationForOffence { maxPenalty := .fixedMonths 12 } = .years 2 ∧
+    limitationForOffence { maxPenalty := .fixedMonths 18 } = .years 5 ∧
+    limitationForOffence { maxPenalty := .fixedMonths 48 } = .years 5 ∧
+    limitationForOffence { maxPenalty := .fixedMonths 72 } = .years 10 ∧
+    limitationForOffence { maxPenalty := .fixedMonths 192 } = .years 15 ∧
+    limitationForOffence { maxPenalty := .life } = .noLimitation := by
   decide
 
-/-- Case 11 (§ 93 a): International/treaty crimes covered by § 93 a never expire. -/
-theorem case_international_crime_no_expiry :
-    limitationPeriod 8 true false = .noLimitation := by
+theorem vec_par93_stk2_stk3_floors :
+    limitationForOffence { maxPenalty := .fixedMonths 12, isTaxCustomsLevySubsidyWithGain := true } = .years 5 ∧
+    limitationForOffence { maxPenalty := .fixedMonths 12, isPar290b := true } = .years 10 := by
+  decide
+
+/-- § 93, stk. 4 (N2 FIX): Empty offence list returns `none`; multi-offence stk. 1–3 harmonizes
+    to longest stk. 1–3 period; § 93 b imprescriptibility does NOT leak onto companion ordinary assault. -/
+theorem vec_par93_stk4_harmonization_and_no_93b_leak :
+    harmonizedStk1to3ForSingleAct [] = none ∧
+    harmonizedStk1to3ForSingleAct [
+      { maxPenalty := .fixedMonths 6 },
+      { maxPenalty := .fixedMonths 72 }
+    ] = some (.years 10) ∧
+    let sexOffence : OffenceProfile := { maxPenalty := .fixedMonths 48, coveredByPar93bStk2Minor := true }
+    let assault : OffenceProfile := { maxPenalty := .fixedMonths 36 }
+    limitationForOffenceInSingleAct sexOffence [assault] = .noLimitation ∧
+    limitationForOffenceInSingleAct assault [sexOffence] = .years 5 := by
+  decide
+
+theorem vec_par93a_and_93b_distinct :
+    limitationForOffence { maxPenalty := .fixedMonths 24, coveredByTreatyPar93a := true } = .noLimitation ∧
+    limitationForOffence { maxPenalty := .fixedMonths 24, coveredByKapitel13a := true } = .noLimitation ∧
+    limitationForOffence { maxPenalty := .fixedMonths 24, coveredByPar93bStk2Minor := true } = .noLimitation := by
   decide
 
 end DanishLaw.Rules.Cases

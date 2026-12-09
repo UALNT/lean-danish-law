@@ -1,8 +1,8 @@
-name: Daily Retsinformation Sync & Drift Audit
+name: Daily Retsinformation Sync & Live Drift Audit
 
 on:
   schedule:
-    # Runs daily at 05:15 UTC (06:15/07:15 CET — safely inside Retsinformation's 03:00–23:45 CET window)
+    # Runs daily at 05:15 UTC (06:15/07:15 CET — inside Retsinformation's 03:00–23:45 CET window)
     - cron: '15 5 * * *'
   workflow_dispatch:
 
@@ -12,25 +12,30 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Harvest latest in-force Danish primary statutes (LOVH + LBKH)
-        run: python3 tools/fetch_statutes.py --workers 8
-
-      - name: Regenerate Lean 4 corpus & audit reports
-        run: python3 tools/generate.py --batches 64
-
-      - name: Run Grounding, SourceAnchor SHA-256 Drift & Ratchet Checks
-        run: python3 tools/verify_grounding.py
-
-      - name: Run Python unit tests
-        run: python3 -m unittest discover -s tools -p 'test_*.py' -v
-
       - name: Install Lean 4 (elan)
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: Build Lean 4 & verify updated proofs
-        run: lake build && lake exe danish-law
+      - name: Build Lean 4 IO verifier
+        run: lake build
 
-      - name: Summarize changes vs repository
-        run: git status --short
+      - name: Harvest fresh in-force Danish primary statutes (LOVH + LBKH)
+        run: python3 tools/fetch_statutes.py --workers 8 --force
+
+      - name: Rebuild JSON corpus & Lean IO audit reports
+        run: python3 tools/generate.py
+
+      - name: Run Fail-Closed Live Grounding & SourceAnchor Drift Gate
+        run: python3 tools/verify_grounding.py --live
+
+      - name: Run Python unit & gold-set tests
+        run: python3 -m unittest discover -s tools -p 'test_*.py' -v
+
+      - name: Fail if generated audit reports drifted from repository
+        run: |
+          git diff --stat reports/ data/statutes_index.json
+          if ! git diff --quiet reports/audit.md data/statutes_index.json; then
+            echo "::warning::Danish statute corpus changed on Retsinformation.dk — review diff and update repository."
+            exit 1
+          fi

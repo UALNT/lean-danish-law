@@ -1,0 +1,208 @@
+[
+  {
+    "id": "gold_01_forv_par4_stk1",
+    "source": "lta:2014:433 § 4, stk. 1",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "4",
+    "text": "Bestemmelserne i § 3 gælder ikke, hvis det ville være umuligt eller forbundet med væsentlige vanskeligheder eller betænkelighed at lade en anden træde i den pågældendes sted under sagens behandling.",
+    "expected": [
+      {"scope": "internal", "targetDocId": "lta:2014:433", "targetKind": "paragraf", "kapitel": null, "paragraf": "3", "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_02_forv_par2_stk2_kap",
+    "source": "lta:2014:433 § 2, stk. 2",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "2",
+    "text": "Bestemmelserne i kapitel 2 om inhabilitet gælder også for behandlingen af sager om indgåelse af kontraktsforhold eller lignende privatretlige dispositioner.",
+    "expected": [
+      {"scope": "internal", "targetDocId": "lta:2014:433", "targetKind": "kapitel", "kapitel": "2", "paragraf": null, "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_03_forv_par1_stk3_self_stk",
+    "source": "lta:2014:433 § 1, stk. 3",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "1",
+    "text": "Vedkommende minister kan efter forhandling med justitsministeren fastsætte regler om, at loven helt eller delvis skal gælde for nærmere angivne selskaber, som ikke er omfattet af stk. 2.",
+    "expected": [
+      {"scope": "internal", "targetDocId": "lta:2014:433", "targetKind": "stk", "kapitel": null, "paragraf": "1", "stk": 2, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_04_forv_par27_stk1_cross_chain",
+    "source": "lta:2014:433 § 27, stk. 1",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "27",
+    "text": "Den, der virker inden for den offentlige forvaltning, har tavshedspligt, jf. straffelovens § 152 og §§ 152 c-152 f, med hensyn til oplysninger.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "lta:2025:1294", "targetKind": "paragraf", "kapitel": null, "paragraf": "152", "stk": null, "nummer": null},
+      {"scope": "crossAct", "targetDocId": "lta:2025:1294", "targetKind": "paragraf", "kapitel": null, "paragraf": "152c", "stk": null, "nummer": null},
+      {"scope": "crossAct", "targetDocId": "lta:2025:1294", "targetKind": "paragraf", "kapitel": null, "paragraf": "152d", "stk": null, "nummer": null},
+      {"scope": "crossAct", "targetDocId": "lta:2025:1294", "targetKind": "paragraf", "kapitel": null, "paragraf": "152e", "stk": null, "nummer": null},
+      {"scope": "crossAct", "targetDocId": "lta:2025:1294", "targetKind": "paragraf", "kapitel": null, "paragraf": "152f", "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_05_forv_par18_stk1_range",
+    "source": "lta:2014:433 § 18, stk. 1",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "18",
+    "text": "Bestemmelserne i §§ 12-14 gælder tilsvarende.",
+    "expected": [
+      {"scope": "internal", "targetDocId": "lta:2014:433", "targetKind": "paragraf", "kapitel": null, "paragraf": "12", "stk": null, "nummer": null},
+      {"scope": "internal", "targetDocId": "lta:2014:433", "targetKind": "paragraf", "kapitel": null, "paragraf": "13", "stk": null, "nummer": null},
+      {"scope": "internal", "targetDocId": "lta:2014:433", "targetKind": "paragraf", "kapitel": null, "paragraf": "14", "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_06_multi_nr_external_numbered",
+    "source": "lta:2024:289 § 47, stk. 1 (excerpt)",
+    "currentDocId": "lta:2024:289",
+    "currentParagraf": "47",
+    "text": "For behandlinger, hvortil der inden lovens ikrafttræden er opnået tilladelse efter § 50, stk. 1, nr. 2, 3 og 5, i lov nr. 429 af 31. maj 2000 om behandling af personoplysninger.",
+    "expected": [
+      {"scope": "externalExplicit", "targetDocId": "lov nr. 429 af 31. maj 2000 om behandling af personoplysning", "targetKind": "nummer", "kapitel": null, "paragraf": "50", "stk": 1, "nummer": "2"},
+      {"scope": "externalExplicit", "targetDocId": "lov nr. 429 af 31. maj 2000 om behandling af personoplysning", "targetKind": "nummer", "kapitel": null, "paragraf": "50", "stk": 1, "nummer": "3"},
+      {"scope": "externalExplicit", "targetDocId": "lov nr. 429 af 31. maj 2000 om behandling af personoplysning", "targetKind": "nummer", "kapitel": null, "paragraf": "50", "stk": 1, "nummer": "5"}
+    ]
+  },
+  {
+    "id": "gold_07_coord_stk_chain",
+    "source": "coordinated stk chain",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "12",
+    "text": "En fyldestgørende ansøgning, jf. § 10, stk. 3, 2. pkt., og stk. 10.",
+    "expected": [
+      {"scope": "internal", "targetDocId": "lta:2014:433", "targetKind": "stk", "kapitel": null, "paragraf": "10", "stk": 3, "nummer": null},
+      {"scope": "internal", "targetDocId": "lta:2014:433", "targetKind": "stk", "kapitel": null, "paragraf": "10", "stk": 10, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_08_anaphoric_resolved_antecedent",
+    "source": "anaphoric with antecedent in same stk",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "1",
+    "text": "Reglerne gælder jf. lov om offentlighed i forvaltningen § 7, stk. 1, samt samme lovs § 28.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "lta:2020:145", "targetKind": "stk", "kapitel": null, "paragraf": "7", "stk": 1, "nummer": null},
+      {"scope": "crossAct", "targetDocId": "lta:2020:145", "targetKind": "paragraf", "kapitel": null, "paragraf": "28", "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_09_anaphoric_unresolved",
+    "source": "anaphoric without antecedent -> explicit anaphoric error bucket",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "7",
+    "text": "For så vidt angår handlinger omfattet af samme lovs § 28.",
+    "expected": [
+      {"scope": "anaphoric", "targetDocId": "anaphoric_unresolved", "targetKind": "paragraf", "kapitel": null, "paragraf": "28", "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_10_unresolved_alias_not_external",
+    "source": "unknown statute -> unresolvedAlias (never silently external)",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "5",
+    "text": "Afgørelser truffet efter fiktivlovens § 12, stk. 2, kan påklages.",
+    "expected": [
+      {"scope": "unresolvedAlias", "targetDocId": "fiktivlovens", "targetKind": "stk", "kapitel": null, "paragraf": "12", "stk": 2, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_11_historical_override",
+    "source": "explicit prior law version -> historicalOrTerritorial",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "10",
+    "text": "Sager kan udføres efter den tidligere gældende § 131, stk. 2.",
+    "expected": [
+      {"scope": "historicalOrTerritorial", "targetDocId": "historical_or_territorial", "targetKind": "stk", "kapitel": null, "paragraf": "131", "stk": 2, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_12_territorial_override_faroe",
+    "source": "Faroese royal decree -> historicalOrTerritorial",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "2",
+    "text": "Opholdstilladelse efter § 19, stk. 1, i udlændingeloven som sat i kraft for Færøerne ved kongelig anordning.",
+    "expected": [
+      {"scope": "historicalOrTerritorial", "targetDocId": "historical_or_territorial", "targetKind": "stk", "kapitel": null, "paragraf": "19", "stk": 1, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_13_gdpr_article_no_false_stk",
+    "source": "lta:2024:289 § 6 (EU GDPR article must not emit Danish internal stk)",
+    "currentDocId": "lta:2024:289",
+    "currentParagraf": "6",
+    "text": "Behandling af personoplysninger må finde sted, hvis betingelserne i databeskyttelsesforordningens artikel 6, stk. 1, er opfyldt.",
+    "expected": []
+  },
+  {
+    "id": "gold_14_plain_prose_zero_refs",
+    "source": "lta:2014:433 § 1, stk. 1 (zero citations)",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "1",
+    "text": "Loven gælder for alle dele af den offentlige forvaltning.",
+    "expected": []
+  },
+  {
+    "id": "gold_15_no_word_bleed_letter_suffix",
+    "source": "lta:2014:433 § 13, stk. 1 (must not read '§ 12 interne' as '§ 12i')",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "13",
+    "text": "Retten til aktindsigt omfatter uanset bestemmelserne i § 12 interne arbejdsdokumenter.",
+    "expected": [
+      {"scope": "internal", "targetDocId": "lta:2014:433", "targetKind": "paragraf", "kapitel": null, "paragraf": "12", "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_16_letter_paragraf_and_stk",
+    "source": "lta:2014:433 § 9, stk. 5",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "9",
+    "text": "Tavshedspligt begrænser ikke pligten til at give aktindsigt efter § 15 a, stk. 1.",
+    "expected": [
+      {"scope": "internal", "targetDocId": "lta:2014:433", "targetKind": "stk", "kapitel": null, "paragraf": "15a", "stk": 1, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_17_self_stk_with_nr",
+    "source": "lta:2014:433 § 9, stk. 4",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "9",
+    "text": "Retten til aktindsigt efter stk. 2, nr. 1, gælder kun i begrænset omfang.",
+    "expected": [
+      {"scope": "internal", "targetDocId": "lta:2014:433", "targetKind": "nummer", "kapitel": null, "paragraf": "9", "stk": 2, "nummer": "1"}
+    ]
+  },
+  {
+    "id": "gold_18_borgerlig_straffelov_alias",
+    "source": "classic Danish alias 'borgerlig straffelovs'",
+    "currentDocId": "lta:2014:433",
+    "currentParagraf": "11",
+    "text": "Ved ændring af den betingede dom finder borgerlig straffelovs § 60 tilsvarende anvendelse.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "lta:2025:1294", "targetKind": "paragraf", "kapitel": null, "paragraf": "60", "stk": null, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_19_offentlighedsloven_to_databesk",
+    "source": "lta:2020:145 § 11, stk. 2",
+    "currentDocId": "lta:2020:145",
+    "currentParagraf": "11",
+    "text": "Retten gælder ikke for oplysninger omfattet af databeskyttelseslovens § 10, stk. 1.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "lta:2024:289", "targetKind": "stk", "kapitel": null, "paragraf": "10", "stk": 1, "nummer": null}
+    ]
+  },
+  {
+    "id": "gold_20_straffeloven_par152d_to_forv",
+    "source": "lta:2025:1294 § 152 d, stk. 2",
+    "currentDocId": "lta:2025:1294",
+    "currentParagraf": "152d",
+    "text": "Videregivelse af oplysninger i strid med forvaltningslovens § 28, stk. 1.",
+    "expected": [
+      {"scope": "crossAct", "targetDocId": "lta:2014:433", "targetKind": "stk", "kapitel": null, "paragraf": "28", "stk": 1, "nummer": null}
+    ]
+  }
+]

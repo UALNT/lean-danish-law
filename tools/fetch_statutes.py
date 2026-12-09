@@ -212,7 +212,8 @@ def main() -> int:
                 )
 
     if failed_slugs:
-        print(f"[warn]  {len(failed_slugs)} failed downloads: {failed_slugs[:20]}", file=sys.stderr)
+        print(f"[ERROR] {len(failed_slugs)} failed downloads: {failed_slugs[:20]}", file=sys.stderr)
+        return 1
     return 0
 
 

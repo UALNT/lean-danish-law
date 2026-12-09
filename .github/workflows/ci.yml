@@ -11,19 +11,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run Python parser & corpus unit tests
-        run: python3 -m unittest discover -s tools -p 'test_*.py' -v
-
-      - name: Run Grounding, SourceAnchor SHA-256 & Monotonic Ratchet Gate
-        run: python3 tools/verify_grounding.py
-
       - name: Install Lean 4 (elan)
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: Build Lean 4 corpus & verify all proofs
+      - name: Build pure-kernel Lean 4 library & IO verifier
         run: lake build
 
-      - name: Run Danish Law verifier CLI
-        run: lake exe danish-law
+      - name: Run Python parser, gold-set & zero-native_decide unit tests
+        run: python3 -m unittest discover -s tools -p 'test_*.py' -v
+
+      - name: Run Fail-Closed Live Grounding, Raw XML SHA-256 & Ratchet Gates
+        run: python3 tools/verify_grounding.py --live
+
+      - name: Run Danish Law Lean IO verifier CLI
+        run: lake exe danish-law --audit data/corpus_statutes.jsonl

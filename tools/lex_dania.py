@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """LexDania 2.1 XML parser and Danish legal cross-reference extractor.
 
-Supports the full corpus of Danish primary statutes (LOVH + LBKH) and
-executive orders (BEKH) from Retsinformation.dk:
-  - Multi-<Bog> documents
-  - Exclusion of <Ikraft> transitional blocks and embedded <Aendring> paragraphs
-  - Dynamic cross-act alias resolution across all in-force Danish statutes
-  - Danish statutory citation grammar (Kapitel, §, stk., nr./litra, ranges, genitives)
+Honest, non-gameable citation classification aligned with `DanishLaw.Model.RefScope`:
+  - `internal`                : citation within the current Act
+  - `crossAct`                : resolved citation to another Act in the corpus
+  - `externalExplicit`        : explicit EU regulation/directive, numbered statute (`lov nr.`),
+                                treaty, or known repealed statute (`persondataloven`)
+  - `unresolvedAlias`         : unknown `lov om ...` or `...lovens` (transparent error bucket!)
+  - `anaphoric`               : `samme lovs` / `nævnte lovs` whose antecedent wasn't resolved
+  - `historicalOrTerritorial` : explicit prior-version or Faroese/Greenlandic royal decree
+
+Source-namespaced document IDs (`lta:2025:1294`, `bek:2025:100`, `celex:32016R0679`).
 """
 
 from __future__ import annotations
@@ -18,27 +22,28 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 
-# Default fallback aliases when running on a small subset without a full index.
 DEFAULT_ACT_ALIASES: Dict[str, str] = {
-    "forvaltningsloven": "forvaltningsloven",
-    "forvaltningslovens": "forvaltningsloven",
-    "offentlighedsloven": "offentlighedsloven",
-    "offentlighedslovens": "offentlighedsloven",
-    "lov om offentlighed i forvaltningen": "offentlighedsloven",
-    "straffeloven": "straffeloven",
-    "straffelovens": "straffeloven",
-    "databeskyttelsesloven": "databeskyttelsesloven",
-    "databeskyttelseslovens": "databeskyttelsesloven",
-    "grundloven": "grundloven",
-    "grundlovens": "grundloven",
+    "forvaltningsloven": "lta:2014:433",
+    "forvaltningslovens": "lta:2014:433",
+    "offentlighedsloven": "lta:2020:145",
+    "offentlighedslovens": "lta:2020:145",
+    "lov om offentlighed i forvaltningen": "lta:2020:145",
+    "straffeloven": "lta:2025:1294",
+    "straffelovens": "lta:2025:1294",
+    "databeskyttelsesloven": "lta:2024:289",
+    "databeskyttelseslovens": "lta:2024:289",
+    "grundloven": "lta:1953:169",
+    "grundlovens": "lta:1953:169",
 }
 
-# External / EU / repealed statute cues outside the current corpus.
-EXTERNAL_STATUTE_CUES = (
+# Only genuinely explicit external legal sources (EU law, numbered acts, treaties, known repealed acts).
+# Note: `"lov om "` is intentionally NOT here — unresolved `lov om X` goes to `unresolvedAlias`!
+EXPLICIT_EXTERNAL_CUES = (
     "databeskyttelsesforordningen",
     "databeskyttelsesforordningens",
     "persondataloven",
     "persondatalovens",
+    "lov om behandling af personoplysninger",
     "forordning ",
     "direktiv ",
     "traktat",
@@ -48,11 +53,8 @@ EXTERNAL_STATUTE_CUES = (
     "bekendtgørelse nr.",
     "anordning nr.",
     "cirkulære nr.",
-    "lov om ",
 )
 
-# XML container tags whose nested <Paragraf> elements belong to OTHER acts
-# (consequential amendments / commencement clauses) rather than this statute.
 EXCLUDED_PARAGRAF_CONTAINERS = frozenset(
     {
         "Aendring",
@@ -77,16 +79,17 @@ class AmendmentRef:
 @dataclass
 class Underpunkt:
     kind: str  # "nummer" | "litra"
-    label: str  # e.g. "1", "2", "a"
+    label: str
     text: str
+    repealed: bool = False
 
 
 @dataclass
 class Reference:
     raw: str
-    scope: str  # "internal" | "cross_act" | "external"
-    target_act: str  # canonical slug or external label
-    target_kind: str  # "paragraf" | "stk" | "nummer" | "kapitel" | "act"
+    scope: str  # Lean RefScope camelCase: internal | crossAct | externalExplicit | unresolvedAlias | anaphoric | historicalOrTerritorial
+    target_doc_id: str
+    target_kind: str  # paragraf | stk | nummer | litra | kapitel | act
     kapitel: Optional[str] = None
     paragraf: Optional[str] = None
     stk: Optional[int] = None
@@ -104,8 +107,8 @@ class Stk:
 
 @dataclass
 class Paragraf:
-    id: str  # normalized canonical id, e.g. "1", "9a", "28-30"
-    display: str  # e.g. "§ 9 a"
+    id: str
+    display: str
     kapitel_id: str
     repealed: bool
     stykker: List[Stk] = field(default_factory=list)
@@ -113,8 +116,8 @@ class Paragraf:
 
 @dataclass
 class Kapitel:
-    id: str  # normalized canonical id, e.g. "1", "8a", "8b"
-    display: str  # e.g. "Kapitel 8 b" or "1. kapitel"
+    id: str
+    display: str
     title: str
     afsnit: str = ""
     paragraf_ids: List[str] = field(default_factory=list)
@@ -122,6 +125,7 @@ class Kapitel:
 
 @dataclass
 class Act:
+    doc_id: str
     slug: str
     module_name: str
     title: str
@@ -136,13 +140,21 @@ class Act:
     status: str
     has_body: bool
     ikraft_count: int
+    duplicate_paragraf_ids: List[str] = field(default_factory=list)
     amendments: List[AmendmentRef] = field(default_factory=list)
     kapitler: List[Kapitel] = field(default_factory=list)
     paragraffer: List[Paragraf] = field(default_factory=list)
 
 
+def slug_to_doc_id(slug: str) -> str:
+    """Convert `lta_2025_1294` -> `lta:2025:1294`."""
+    m = re.match(r"^([a-z0-9]+)_(\d{4})_(.+)$", slug)
+    if m:
+        return f"{m.group(1)}:{m.group(2)}:{m.group(3)}"
+    return slug
+
+
 def clean_ws(text: str) -> str:
-    # Strip soft hyphens (\xad) that occasionally appear in LexDania XML
     return re.sub(r"\s+", " ", text.replace("\xa0", " ").replace("\xad", "")).strip()
 
 
@@ -198,75 +210,73 @@ def is_repealed_text(text: str) -> bool:
 
 
 def expand_paragraf_range(start_str: str, end_str: str) -> List[str]:
-    """Expand numeric or letter range like ('19', '21') or ('152c', '152f')."""
     if start_str.isdigit() and end_str.isdigit():
         a, b = int(start_str), int(end_str)
-        if 0 < a <= b and (b - a) <= 25:
+        if 0 < a <= b and (b - a) <= 50:
             return [str(n) for n in range(a, b + 1)]
     m1 = re.match(r"^(\d+)([a-z])$", start_str)
     m2 = re.match(r"^(\d+)([a-z])$", end_str)
     if m1 and m2 and m1.group(1) == m2.group(1):
         c1, c2 = ord(m1.group(2)), ord(m2.group(2))
-        if c1 <= c2 and (c2 - c1) <= 15:
+        if c1 <= c2 and (c2 - c1) <= 20:
             return [f"{m1.group(1)}{chr(c)}" for c in range(c1, c2 + 1)]
     return [start_str, end_str]
 
 
-def build_alias_table(index_entries: List[Dict]) -> Dict[str, str]:
-    """Build a canonical Danish title -> slug lookup table from all in-force statutes.
-
-    Prefers consolidated Lovbekendtgørelser (LBKH) over older Lov (LOVH), and newer
-    publication years over older ones when aliases collide.
-    """
+def build_alias_table(index_entries: List[Dict]) -> Tuple[Dict[str, str], Dict[str, List[str]]]:
+    """Build canonical Danish title -> `docId` map AND record any alias collisions explicitly."""
     scored: Dict[str, Tuple[int, str]] = {}
+    all_candidates: Dict[str, List[str]] = {}
 
-    def register(name: str, slug: str, score: int) -> None:
+    def register(name: str, doc_id: str, score: int) -> None:
         key = clean_ws(name).lower().rstrip(".")
         if len(key) < 4 or key in ("loven", "lov", "denne lov"):
             return
+        cands = all_candidates.setdefault(key, [])
+        if doc_id not in cands:
+            cands.append(doc_id)
         prev = scored.get(key)
         if prev is None or score > prev[0]:
-            scored[key] = (score, slug)
-        # Register Danish genitive ("...lovens") if applicable
+            scored[key] = (score, doc_id)
         if key.endswith("loven"):
             gen = key + "s"
+            gcands = all_candidates.setdefault(gen, [])
+            if doc_id not in gcands:
+                gcands.append(doc_id)
             prev_g = scored.get(gen)
             if prev_g is None or score > prev_g[0]:
-                scored[gen] = (score, slug)
+                scored[gen] = (score, doc_id)
 
     for entry in index_entries:
         slug = entry["slug"]
+        doc_id = slug_to_doc_id(slug)
         eli_code = entry.get("documentTypeEliCode", "")
-        # Extract year from slug `lta_YYYY_NNN`
         m_yr = re.search(r"_(\d{4})_", slug)
         year = int(m_yr.group(1)) if m_yr else 0
-        # Prefer LBKH (consolidated act) + newer year
         score = (10000 if eli_code == "LBKH" else 0) + year
 
         pop = clean_ws(entry.get("popularTitle") or "")
         if pop:
-            register(pop, slug, score + 500)
+            register(pop, doc_id, score + 500)
 
         title = clean_ws(entry.get("title") or "")
-        # Extract parenthesized short title e.g. "Bekendtgørelse af lov om ... (databeskyttelsesloven)"
         m_paren = re.search(r"\(([^()]{4,60})\)\s*$", title)
         if m_paren:
             inner = clean_ws(m_paren.group(1))
             if not inner.startswith("*"):
-                register(inner, slug, score + 300)
+                register(inner, doc_id, score + 300)
 
-        # Strip "Bekendtgørelse af " prefix to register "lov om ..." and short names like "straffeloven"
         base = re.sub(r"^bekendtgørelse af\s+", "", title, flags=re.IGNORECASE)
         base = re.sub(r"\s*\([^()]*\)\s*$", "", base).strip()
         if base:
-            register(base, slug, score)
+            register(base, doc_id, score)
 
-    return {k: v[1] for k, v in scored.items()}
+    aliases = {k: v[1] for k, v in scored.items()}
+    collisions = {k: v for k, v in all_candidates.items() if len(v) > 1}
+    return aliases, collisions
 
 
 def _is_historical_or_territorial_override(before: str, after: str) -> bool:
-    """Detect explicit citations to repealed/prior statutory versions or Faroese/Greenlandic
-    royal decrees whose section numbering differs from current mainland Danish LBKs."""
     b_low = before.lower()
     a_low = after.lower()
     if re.search(r"\b(?:den|de|det)\s+(?:tidligere|hidtidige|ophævede|ældre)\b[^.;:]{0,45}$", b_low):
@@ -280,9 +290,44 @@ def _is_historical_or_territorial_override(before: str, after: str) -> bool:
     return False
 
 
-def _detect_trailing_act(after_text: str, aliases: Dict[str, str]) -> Optional[Tuple[str, str]]:
-    """Check if text immediately following a § citation specifies another Act."""
-    # Strip trailing coordinated items including `eller inddrages efter § 19, stk. 1,`
+def extract_hjemmelslov_from_indledning(
+    indledning: Optional[ET.Element], aliases: Dict[str, str]
+) -> Optional[str]:
+    """Extract the primary enabling statute (*hjemmelslov*) from a BEK's `<Indledning>`
+    (e.g. `I medfør af § 12 i lov om ...` or `I medfør af § 5 i forvaltningsloven`)."""
+    if indledning is None:
+        return None
+    txt = extract_text_without_footnotes(indledning)
+    low = txt.lower()
+    # Look for `i <statute name>` after `i medfør af` / `i henhold til`
+    for m in re.finditer(r"\bi\s+((?:lov\s+om\s+[a-zæøå0-9\s\-]{3,90}|[a-zæøå]{3,}loven))\b", low):
+        phrase = clean_ws(m.group(1))
+        if phrase in aliases:
+            return aliases[phrase]
+        words = phrase.split()
+        for n in range(min(len(words), 10), 0, -1):
+            cand = " ".join(words[:n])
+            if cand in aliases:
+                return aliases[cand]
+    # Also check genitive `i medfør af forvaltningslovens § ...`
+    for m in re.finditer(r"\b([a-zæøå]{3,}lovens)\b", low):
+        w = m.group(1)
+        if w in aliases:
+            return aliases[w]
+    return None
+
+
+def _detect_trailing_act(
+    after_text: str,
+    aliases: Dict[str, str],
+    is_bek: bool = False,
+    hjemmelslov_doc_id: Optional[str] = None,
+) -> Optional[Tuple[str, str]]:
+    """Check if text immediately following a § citation specifies another Act or regulation.
+    Distinguishes `crossAct`, `externalExplicit`, `historicalOrTerritorial`, and `unresolvedAlias`.
+    Fixes Opus N1: in a BEK, `i loven` resolves to `hjemmelslov_doc_id` or `unresolvedAlias`,
+    never `internal`; and `i bekendtgørelsen/anordningen/regulativet` in a LOV goes to `unresolvedAlias`.
+    """
     stripped = re.sub(
         r"^(?:(?:\s*,\s*|\s+og\s+|\s+eller\s+|\s*-\s*|\s*,?\s*jf\.\s+|\s+om\s+[a-zæøå\s]{2,35}?(?=,|\s+og\s+|\s+i\s+))(?:§§?\s*\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?|kapitel\s+\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?|stk\.\s*\d+(?:\s*-\s*\d+)?|nr\.\s*\d+(?:\s*-\s*\d+)?|\d+\.?\s*pkt\.|litra\s*[a-z]|\d+))*",
         "",
@@ -291,40 +336,63 @@ def _detect_trailing_act(after_text: str, aliases: Dict[str, str]) -> Optional[T
     )
     tail = stripped.lstrip(" ,;:")
     low = tail.lower()
-    if low.startswith("i denne lov"):
+    if not is_bek and low.startswith("i denne lov"):
+        return None
+    if is_bek and low.startswith("i denne bekendtgørelse"):
         return None
     m_in = re.match(r"^i\s+((?:nr\.|stk\.|\d+\.|[^,.;:()])+)", low)
     if not m_in:
         return None
     phrase = clean_ws(m_in.group(1))[:100]
-    if phrase.startswith("denne lov") or phrase.startswith("loven ") or phrase == "loven":
+
+    # Handle `i loven` depending on whether current doc is a LOV or a BEK (N1!)
+    if phrase == "loven" or phrase.startswith("loven "):
+        if is_bek:
+            if hjemmelslov_doc_id:
+                return ("crossAct", hjemmelslov_doc_id)
+            return ("unresolvedAlias", "hjemmelslov_unresolved")
+        return None
+    if phrase.startswith("denne lov"):
+        if is_bek:
+            return ("unresolvedAlias", "denne_lov_in_bek")
         return None
 
-    # Territorial override: `i udlændingeloven som sat i kraft for Færøerne` -> external decree
-    if re.search(r"\bsom\s+sat\s+i\s+kraft\s+for\s+(?:færøerne|grønland)\b", phrase):
-        return ("external", phrase[:60])
+    # Handle `i bekendtgørelsen` / `i anordningen` / `i regulativet` / `i bekendtgørelse om ...` (N1!)
+    if phrase == "bekendtgørelsen" or phrase.startswith("bekendtgørelsen "):
+        return None if is_bek else ("unresolvedAlias", "bekendtgørelsen")
+    if phrase.startswith("bekendtgørelse om ") or phrase.startswith("anordning om ") or phrase in ("anordningen", "regulativet") or phrase.startswith(("anordningen ", "regulativet ")):
+        return ("unresolvedAlias", phrase[:60])
 
-    # Exact or longest-prefix match against known in-force Danish statutes
+    if re.search(r"\bsom\s+sat\s+i\s+kraft\s+for\s+(?:færøerne|grønland)\b", phrase):
+        return ("historicalOrTerritorial", phrase[:60])
+
+    for cue in EXPLICIT_EXTERNAL_CUES:
+        if phrase.startswith(cue) or cue in phrase:
+            return ("externalExplicit", phrase[:60])
+
     if phrase in aliases:
-        return ("cross_act", aliases[phrase])
+        return ("crossAct", aliases[phrase])
     words = phrase.split()
     for n in range(min(len(words), 8), 0, -1):
         cand = " ".join(words[:n])
         if cand in aliases:
-            return ("cross_act", aliases[cand])
+            return ("crossAct", aliases[cand])
 
-    for cue in EXTERNAL_STATUTE_CUES:
-        if phrase.startswith(cue) or cue in phrase:
-            return ("external", phrase[:60])
+    if phrase.startswith("lov om "):
+        return ("unresolvedAlias", phrase[:60])
     if words and words[0].endswith("loven") and len(words[0]) > 6:
-        return ("external", words[0])
+        return ("unresolvedAlias", words[0])
     return None
 
 
-def _detect_preceding_act(before_text: str, aliases: Dict[str, str]) -> Optional[Tuple[str, str]]:
-    """Check if text immediately preceding `§` or `kapitel` names another Act."""
-    # Strip preceding coordinated citation chains, including short topic glosses like
-    # `skatteforvaltningslovens § 13 om Landsskatterettens virke og `
+def _detect_preceding_act(
+    before_text: str,
+    aliases: Dict[str, str],
+    last_named_act: Optional[Tuple[str, str]] = None,
+    is_bek: bool = False,
+    hjemmelslov_doc_id: Optional[str] = None,
+) -> Optional[Tuple[str, str]]:
+    """Check if text immediately preceding `§` or `kapitel` names another Act or regulation."""
     stripped = re.sub(
         r"(?:(?:(?:§§?\s*\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?(?:\s*-\s*\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?)?|kapitel\s+\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?)(?:,\s*(?:stk\.|nr\.|litra|\d+\.?\s*pkt\.)[^,.;:]*)*(?:\s+om\s+[^,.;:]{2,45})?)(?:\s*,\s*|\s+og\s+|\s+eller\s+))+$",
         "",
@@ -334,64 +402,101 @@ def _detect_preceding_act(before_text: str, aliases: Dict[str, str]) -> Optional
     head = stripped.rstrip(" ")
     low = head.lower()
 
-    # 1. Anaphoric references to a previously named external statute (`samme lovs § 28`, `nævnte lovs §§ 57`)
-    if re.search(r"\b(?:samme|nævnte|ovennævnte|sidstnævnte|førstnævnte|denne\s+sidstnævnte)\s+lovs$", low):
-        return ("external", "anaphoric_external_act")
+    # 1. Anaphoric reference (`samme lovs § 28`, `nævnte lovs §§ 57`)
+    if re.search(r"\b(?:samme|nævnte|ovennævnte|sidstnævnte|førstnævnte|denne\s+sidstnævnte)\s+(?:lovs|bekendtgørelses|anordnings)$", low):
+        if last_named_act is not None:
+            return last_named_act
+        return ("anaphoric", "anaphoric_unresolved")
 
-    # 1b. Classic Danish alias `borgerlig straffelov(s)` -> straffeloven
+    # 2. Classic Danish alias `borgerlig straffelov(s)` -> straffeloven
     if re.search(r"\bborgerlig\s+straffelovs$", low):
         if "straffelovens" in aliases:
-            return ("cross_act", aliases["straffelovens"])
-        return ("external", "borgerlig straffelov")
+            return ("crossAct", aliases["straffelovens"])
+        return ("unresolvedAlias", "borgerlig straffelov")
 
-    # 1c. Single-word genitive (`straffelovens`, `retsplejelovens`, `sølovens`, etc.)
+    # 3. Bare `lovens § X` inside a BEK -> enabling act (hjemmelslov), NEVER internal! (N1!)
+    if re.search(r"(?:^|\W)lovens$", low):
+        if is_bek:
+            if hjemmelslov_doc_id:
+                return ("crossAct", hjemmelslov_doc_id)
+            return ("unresolvedAlias", "hjemmelslov_unresolved")
+        return None
+
+    # 4. Non-statute genitives (`bekendtgørelsens § X`, `anordningens § X`, `regulativets § X`) (N1!)
+    if re.search(r"(?:^|\W)bekendtgørelsens$", low):
+        return None if is_bek else ("unresolvedAlias", "bekendtgørelsens")
+    if re.search(r"(?:^|\W)(?:anordningens|regulativets)$", low):
+        return ("unresolvedAlias", low.split()[-1])
+
+    # 5. Single-word genitive (`straffelovens`, `retsplejelovens`, etc.)
     m_gen = re.search(r"\b([a-zæøå]{2,}lovens)$", low)
     if m_gen:
         word = m_gen.group(1)
         if word in aliases:
-            return ("cross_act", aliases[word])
+            return ("crossAct", aliases[word])
+        if word in ("persondatalovens",):
+            return ("externalExplicit", word)
         if word != "lovens":
-            return ("external", word)
+            return ("unresolvedAlias", word)
 
-    # 2. Historical numbered act before `§`: `lov nr. 156 af 27. maj 1908 § 1`
+    # 6. Numbered act before `§`: `lov nr. 156 af 27. maj 1908 § 1`
     m_num = re.search(r"\b((?:lov|lovbekendtgørelse|bekendtgørelse|anordning)\s+nr\.\s*\d+\s+af\s+\d+\.\s*[a-zæøå]+\s+\d{4})$", low)
     if m_num:
-        return ("external", m_num.group(1)[:60])
+        return ("externalExplicit", m_num.group(1)[:60])
 
-    # 3. Non-genitive `lov om <Title> § X` (e.g. `lov om Arbejdsmarkedets Tillægspension § 2 a`)
-    m_lov_om = re.search(r"\b(lov\s+om\s+[a-zæøå0-9\s\-]{3,70})$", low)
+    # 7. Non-genitive `lov om <Title> § X` or `bekendtgørelse om <Title> § X`
+    m_lov_om = re.search(r"\b((?:lov|bekendtgørelse)\s+om\s+[a-zæøå0-9\s\-]{3,70})$", low)
     if m_lov_om:
         phrase = clean_ws(m_lov_om.group(1))
+        for cue in EXPLICIT_EXTERNAL_CUES:
+            if phrase.startswith(cue) or cue in phrase:
+                return ("externalExplicit", phrase[:60])
         if phrase in aliases:
-            return ("cross_act", aliases[phrase])
+            return ("crossAct", aliases[phrase])
         words = phrase.split()
         for n in range(min(len(words), 10), 2, -1):
             cand = " ".join(words[:n])
             if cand in aliases:
-                return ("cross_act", aliases[cand])
-        return ("external", phrase[:60])
+                return ("crossAct", aliases[cand])
+        return ("unresolvedAlias", phrase[:60])
 
-    for cue in EXTERNAL_STATUTE_CUES:
+    for cue in EXPLICIT_EXTERNAL_CUES:
         c = cue.strip()
         if c and re.search(rf"(?:^|\W){re.escape(c)}$", low):
-            return ("external", c)
+            return ("externalExplicit", c)
     return None
 
 
-# Regex patterns for Danish statutory citations.
+def _parse_nr_list(nr_tail: str) -> List[str]:
+    """Expand `nr. 2, 3 og 5` or `nr. 1-3` into `['2', '3', '5']` / `['1', '2', '3']`."""
+    out: List[str] = []
+    # Match ranges `a-b` or standalone numbers
+    for tok in re.finditer(r"(\d+)\s*-\s*(\d+)|(\d+)", nr_tail):
+        if tok.group(1) and tok.group(2):
+            a, b = int(tok.group(1)), int(tok.group(2))
+            if a <= b and b - a <= 25:
+                out.extend(str(x) for x in range(a, b + 1))
+            else:
+                out.extend([tok.group(1), tok.group(2)])
+        elif tok.group(3):
+            out.append(tok.group(3))
+    return out
+
+
 _PAR_NUM = r"\d+(?:\s*(?!i\s+[a-zæøå])[a-z](?![a-zæøå]))?"
+_NR_LIST = r"\d+(?:\s*-\s*\d+)?(?:(?:\s*,\s*|\s+og\s+|\s+eller\s+)\d+(?:\s*-\s*\d+)?)*"
 
 PAR_REF_RE = re.compile(
     rf"(?P<sym>§§?)\s*"
     rf"(?P<p1>{_PAR_NUM})"
     rf"(?:\s*-\s*(?P<p2>{_PAR_NUM}))?"
     r"(?:,\s*stk\.\s*(?P<stk>\d+))?"
-    r"(?:,\s*nr\.\s*(?P<nr>\d+))?",
+    rf"(?:,\s*nr\.\s*(?P<nr>{_NR_LIST}))?",
     re.IGNORECASE,
 )
 
 SELF_STK_RE = re.compile(
-    r"(?<![§\d,])\bstk\.\s*(?P<stk>\d+)(?:,\s*nr\.\s*(?P<nr>\d+))?",
+    rf"(?<![§\d,])\bstk\.\s*(?P<stk>\d+)(?:,\s*nr\.\s*(?P<nr>{_NR_LIST}))?",
     re.IGNORECASE,
 )
 
@@ -403,30 +508,29 @@ KAP_REF_RE = re.compile(
 
 def extract_references(
     text: str,
-    current_act_slug: str,
+    current_doc_id: str,
     current_par_id: str,
     aliases: Optional[Dict[str, str]] = None,
+    is_bek: bool = False,
+    hjemmelslov_doc_id: Optional[str] = None,
 ) -> List[Reference]:
-    """Extract Danish statutory cross-references from a provision's text."""
+    """Extract Danish statutory cross-references without silently dropping any citation."""
     act_aliases = aliases if aliases is not None else DEFAULT_ACT_ALIASES
     refs: List[Reference] = []
     seen = set()
     par_spans: List[Tuple[int, int]] = []
 
     def add_ref(ref: Reference) -> None:
-        key = (ref.scope, ref.target_act, ref.target_kind, ref.kapitel, ref.paragraf, ref.stk, ref.nummer)
+        key = (ref.scope, ref.target_doc_id, ref.target_kind, ref.kapitel, ref.paragraf, ref.stk, ref.nummer)
         if key not in seen:
             seen.add(key)
             refs.append(ref)
 
-    # Skip pure amending clauses inside a LOVH ("I lov om ..., foretages følgende ændringer:")
     if re.match(r"^I\s+(?:lov|lovbekendtgørelse|bekendtgørelse|anordning)\b", text):
         return refs
 
-    # Track explicit § matches (end_pos, scope, target_act, paragraf_id) so coordinated
-    # follow-up `stk. N` items (e.g. `§ 10, stk. 3, 2. pkt., og stk. 10`) bind to `§ 10`
-    # instead of wrongly binding to `current_par_id`.
     par_contexts: List[Tuple[int, str, str, str]] = []
+    last_named_act: Optional[Tuple[str, str]] = None
 
     # 1. Explicit § / §§ references
     for m in PAR_REF_RE.finditer(text):
@@ -435,44 +539,67 @@ def extract_references(
         after = text[m.end() : min(len(text), m.end() + 200)]
 
         if _is_historical_or_territorial_override(before, after):
-            scope, target_act = ("external", "historical_or_territorial")
+            scope, target_doc = ("historicalOrTerritorial", "historical_or_territorial")
         else:
-            ext = _detect_preceding_act(before, act_aliases) or _detect_trailing_act(after, act_aliases)
+            ext = _detect_preceding_act(
+                before, act_aliases, last_named_act, is_bek=is_bek, hjemmelslov_doc_id=hjemmelslov_doc_id
+            ) or _detect_trailing_act(
+                after, act_aliases, is_bek=is_bek, hjemmelslov_doc_id=hjemmelslov_doc_id
+            )
             if ext is not None:
-                scope, target_act = ext
-                if scope == "cross_act" and target_act == current_act_slug:
+                scope, target_doc = ext
+                if scope == "crossAct" and target_doc == current_doc_id:
                     scope = "internal"
+                elif scope in ("crossAct", "externalExplicit", "unresolvedAlias"):
+                    last_named_act = (scope, target_doc)
             else:
                 scope = "internal"
-                target_act = current_act_slug
+                target_doc = current_doc_id
 
         p1 = normalize_paragraf_id(m.group("p1"))
         p2 = normalize_paragraf_id(m.group("p2")) if m.group("p2") else None
         stk_val = int(m.group("stk")) if m.group("stk") else None
-        nr_val = m.group("nr") if m.group("nr") else None
+        nr_list = _parse_nr_list(m.group("nr")) if m.group("nr") else []
 
         targets = expand_paragraf_range(p1, p2) if p2 else [p1]
-        par_contexts.append((m.end(), scope, target_act, targets[-1]))
+        par_contexts.append((m.end(), scope, target_doc, targets[-1]))
         for pid in targets:
-            if nr_val is not None and stk_val is not None:
-                tkind = "nummer"
+            if nr_list and stk_val is not None:
+                for nr in nr_list:
+                    add_ref(
+                        Reference(
+                            raw=clean_ws(m.group(0)),
+                            scope=scope,
+                            target_doc_id=target_doc,
+                            target_kind="nummer",
+                            paragraf=pid,
+                            stk=stk_val,
+                            nummer=nr,
+                        )
+                    )
             elif stk_val is not None:
-                tkind = "stk"
-            else:
-                tkind = "paragraf"
-            add_ref(
-                Reference(
-                    raw=clean_ws(m.group(0)),
-                    scope=scope,
-                    target_act=target_act,
-                    target_kind=tkind,
-                    paragraf=pid,
-                    stk=stk_val,
-                    nummer=nr_val,
+                add_ref(
+                    Reference(
+                        raw=clean_ws(m.group(0)),
+                        scope=scope,
+                        target_doc_id=target_doc,
+                        target_kind="stk",
+                        paragraf=pid,
+                        stk=stk_val,
+                    )
                 )
-            )
+            else:
+                add_ref(
+                    Reference(
+                        raw=clean_ws(m.group(0)),
+                        scope=scope,
+                        target_doc_id=target_doc,
+                        target_kind="paragraf",
+                        paragraf=pid,
+                    )
+                )
 
-    # 2. Standalone or coordinated `stk. N` references
+    # 2. Standalone or coordinated `stk. N` references (NEVER silently dropped!)
     _COORD_BRIDGE_RE = re.compile(
         r"^(?:[\s,;-]|og|eller|jf\.?|dog|samt|henholdsvis|stk\.?\s*\d+(?:\s*-\s*\d+)?|nr\.?\s*\d+(?:\s*-\s*\d+)?|\d+\.?\s*(?:og\s*\d+\.?\s*)?pkt\.?|litra\s*[a-z](?:\s*-\s*[a-z])?|\d+(?:\s*-\s*\d+)?|[a-z]\))+?$",
         re.IGNORECASE,
@@ -482,16 +609,13 @@ def extract_references(
             continue
         before = text[max(0, m.start() - 80) : m.start()]
         after = text[m.end() : min(len(text), m.end() + 140)]
-        # Skip EU article / pkt / historical subsections
+        # EU Regulation / GDPR `artikel 6, stk. 1` is an EU article citation, not a Danish § stk.
         if re.search(r"\b(?:artikel|art\.)\s+\d+[^.;:]{0,40}$", before, re.IGNORECASE):
-            continue
-        if _is_historical_or_territorial_override(before, after):
             continue
 
         stk_val = int(m.group("stk"))
-        nr_val = m.group("nr") if m.group("nr") else None
+        nr_list = _parse_nr_list(m.group("nr")) if m.group("nr") else []
 
-        # Check if this `stk.` directly continues a preceding explicit `§` citation chain
         bound_ctx = None
         for end_pos, c_scope, c_act, c_pid in reversed(par_contexts):
             if end_pos <= m.start():
@@ -502,51 +626,61 @@ def extract_references(
 
         if bound_ctx is not None:
             c_scope, c_act, c_pid = bound_ctx
+        elif _is_historical_or_territorial_override(before, after):
+            c_scope, c_act, c_pid = ("historicalOrTerritorial", "historical_or_territorial", current_par_id)
+        else:
+            ext = _detect_trailing_act(after, act_aliases, is_bek=is_bek, hjemmelslov_doc_id=hjemmelslov_doc_id)
+            if ext is not None and ext[0] != "internal":
+                c_scope, c_act, c_pid = (ext[0], ext[1], current_par_id)
+            else:
+                c_scope, c_act, c_pid = ("internal", current_doc_id, current_par_id)
+
+        if nr_list:
+            for nr in nr_list:
+                add_ref(
+                    Reference(
+                        raw=clean_ws(m.group(0)),
+                        scope=c_scope,
+                        target_doc_id=c_act,
+                        target_kind="nummer",
+                        paragraf=c_pid,
+                        stk=stk_val,
+                        nummer=nr,
+                    )
+                )
+        else:
             add_ref(
                 Reference(
                     raw=clean_ws(m.group(0)),
                     scope=c_scope,
-                    target_act=c_act,
-                    target_kind="nummer" if nr_val else "stk",
+                    target_doc_id=c_act,
+                    target_kind="stk",
                     paragraf=c_pid,
                     stk=stk_val,
-                    nummer=nr_val,
-                )
-            )
-        else:
-            # Skip if trailing text clearly binds this stk to an external/other act
-            ext = _detect_trailing_act(after, act_aliases)
-            if ext is not None and ext[0] == "external":
-                continue
-            add_ref(
-                Reference(
-                    raw=clean_ws(m.group(0)),
-                    scope="internal",
-                    target_act=current_act_slug,
-                    target_kind="nummer" if nr_val else "stk",
-                    paragraf=current_par_id,
-                    stk=stk_val,
-                    nummer=nr_val,
                 )
             )
 
-    # 3. Chapter references (`kapitel 2`, `kapitel 8 a`, `5. kapitel`)
+    # 3. Chapter references
     for m in KAP_REF_RE.finditer(text):
         before = text[max(0, m.start() - 100) : m.start()]
         after = text[m.end() : min(len(text), m.end() + 100)]
         if re.search(r"(?:forordning(?:en|ens)|direktiv(?:et|ets)|traktat(?:en|ens)|bilag\s+\w+)\s*$", before, re.IGNORECASE):
             continue
         if _is_historical_or_territorial_override(before, after):
-            scope, target_act = ("external", "historical_or_territorial")
+            scope, target_doc = ("historicalOrTerritorial", "historical_or_territorial")
         else:
-            ext = _detect_preceding_act(before, act_aliases) or _detect_trailing_act(after, act_aliases)
+            ext = _detect_preceding_act(
+                before, act_aliases, last_named_act, is_bek=is_bek, hjemmelslov_doc_id=hjemmelslov_doc_id
+            ) or _detect_trailing_act(
+                after, act_aliases, is_bek=is_bek, hjemmelslov_doc_id=hjemmelslov_doc_id
+            )
             if ext is not None:
-                scope, target_act = ext
-                if scope == "cross_act" and target_act == current_act_slug:
+                scope, target_doc = ext
+                if scope == "crossAct" and target_doc == current_doc_id:
                     scope = "internal"
             else:
                 scope = "internal"
-                target_act = current_act_slug
+                target_doc = current_doc_id
 
         raw_k = m.group("k1") or m.group("k2") or ""
         kid = re.sub(r"\s+", "", raw_k.lower())
@@ -554,7 +688,7 @@ def extract_references(
             Reference(
                 raw=clean_ws(m.group(0)),
                 scope=scope,
-                target_act=target_act,
+                target_doc_id=target_doc,
                 target_kind="kapitel",
                 kapitel=kid,
             )
@@ -587,7 +721,6 @@ def parse_amendments(meta: ET.Element) -> List[AmendmentRef]:
 
 
 def _iter_own_paragraffer(node: ET.Element) -> List[ET.Element]:
-    """Collect `<Paragraf>` elements inside `node`, skipping embedded amendment/ikraft blocks."""
     out: List[ET.Element] = []
 
     def walk(el: ET.Element) -> None:
@@ -595,11 +728,29 @@ def _iter_own_paragraffer(node: ET.Element) -> List[ET.Element]:
             return
         if el.tag == "Paragraf":
             out.append(el)
-            return  # Never descend into nested <Paragraf> inside an amending <Paragraf>
+            return
         for child in el:
             walk(child)
 
     walk(node)
+    return out
+
+
+def _iter_own_indentatio(stk_elem: ET.Element) -> List[ET.Element]:
+    """Collect direct/non-amendment `<Indentatio>` elements inside `stk_elem` (fixes M4)."""
+    out: List[ET.Element] = []
+
+    def walk(el: ET.Element) -> None:
+        if el.tag in EXCLUDED_PARAGRAF_CONTAINERS or el.tag in ("Footnote", "Nota", "Notatus"):
+            return
+        if el.tag == "Indentatio":
+            out.append(el)
+            # Only collect top-level nummer/litra directly; don't flatten nested sub-lists into parent nr.
+            return
+        for child in el:
+            walk(child)
+
+    walk(stk_elem)
     return out
 
 
@@ -616,6 +767,7 @@ def parse_lexdania_xml(
     if meta is None:
         raise ValueError(f"Missing <Meta> in {xml_path}")
 
+    doc_id = slug_to_doc_id(slug)
     title = clean_ws(meta.findtext("DocumentTitle") or slug)
     popular_title = clean_ws(meta.findtext("PopularTitle") or "") or title
     doc_type = clean_ws(meta.findtext("DocumentType") or "")
@@ -631,6 +783,7 @@ def parse_lexdania_xml(
     indhold = root.find("DokumentIndhold")
     if indhold is None:
         return Act(
+            doc_id=doc_id,
             slug=slug,
             module_name=module_name,
             title=title,
@@ -649,22 +802,32 @@ def parse_lexdania_xml(
         )
 
     ikraft_count = len(indhold.findall("Ikraft"))
+    is_bek = doc_type.upper().startswith(("BEK", "AND"))
+    hjemmelslov_doc_id = (
+        extract_hjemmelslov_from_indledning(indhold.find("Indledning"), aliases or DEFAULT_ACT_ALIASES)
+        if is_bek
+        else None
+    )
     bogs = indhold.findall("Bog")
     containers = bogs if bogs else [indhold]
 
     kapitler: List[Kapitel] = []
     paragraffer: List[Paragraf] = []
     seen_par_ids: Dict[str, int] = {}
+    duplicate_par_ids: List[str] = []
 
     def parse_paragraf(par_elem: ET.Element, kap_id: str) -> Optional[Paragraf]:
         explicatus = clean_ws(par_elem.findtext("Explicatus") or "")
         local_id = par_elem.attrib.get("localId") or explicatus
         pid = normalize_paragraf_id(local_id)
-        # Skip legacy pre-LexDania royal preambles stuffed into <Paragraf> (e.g. `vichristiandentiende`)
-        if not pid or not pid[0].isdigit():
+        if not pid:
             return None
-        # Deduplicate rare malformed/repeated § ids deterministically
+        # Skip multi-word royal preamble mistakenly placed in <Paragraf> (e.g. `vichristiandentiende`)
+        # while keeping short typo IDs like `lta_2009_285`'s `§ l.` visible!
+        if not pid[0].isdigit() and len(pid) > 3:
+            return None
         if pid in seen_par_ids:
+            duplicate_par_ids.append(pid)
             seen_par_ids[pid] += 1
             pid = f"{pid}#{seen_par_ids[pid]}"
         else:
@@ -675,15 +838,25 @@ def parse_lexdania_xml(
         stk_elems = par_elem.findall("Stk")
         for idx, stk_elem in enumerate(stk_elems, start=1):
             stk_expl = clean_ws(stk_elem.findtext("Explicatus") or "")
+            full_stk_text = extract_text_without_footnotes(stk_elem)
             m_range = re.match(r"^stk\.?\s*(\d+)\s*-\s*(\d+)\.?$", stk_expl, re.IGNORECASE)
             if m_range:
                 lo_s, hi_s = int(m_range.group(1)), int(m_range.group(2))
-                full_stk_text = extract_text_without_footnotes(stk_elem)
                 stk_repealed = is_repealed_text(full_stk_text) or "(udelades)" in full_stk_text.lower()
+                # Preserve any references even inside range stykker (fixes H1!)
+                range_refs = extract_references(
+                    full_stk_text, doc_id, pid, aliases, is_bek=is_bek, hjemmelslov_doc_id=hjemmelslov_doc_id
+                )
                 if lo_s <= hi_s and (hi_s - lo_s) <= 30:
-                    for snum in range(lo_s, hi_s + 1):
+                    for offset, snum in enumerate(range(lo_s, hi_s + 1)):
                         stykker.append(
-                            Stk(num=snum, text=full_stk_text, repealed=stk_repealed, underpunkter=[], refs=[])
+                            Stk(
+                                num=snum,
+                                text=full_stk_text,
+                                repealed=stk_repealed,
+                                underpunkter=[],
+                                refs=range_refs if offset == 0 else [],
+                            )
                         )
                     continue
 
@@ -691,16 +864,24 @@ def parse_lexdania_xml(
             stk_num = int(m_stk.group(1)) if m_stk else idx
 
             underpunkter: List[Underpunkt] = []
-            for ind in stk_elem.iter("Indentatio"):
+            for ind in _iter_own_indentatio(stk_elem):
                 forma = (ind.attrib.get("formaInd") or "").lower()
                 if forma in ("nummer", "litra"):
                     lbl = normalize_label(ind.findtext("Explicatus") or "")
                     utext = extract_text_without_footnotes(ind)
-                    underpunkter.append(Underpunkt(kind=forma, label=lbl, text=utext))
+                    underpunkter.append(
+                        Underpunkt(
+                            kind=forma,
+                            label=lbl,
+                            text=utext,
+                            repealed=is_repealed_text(utext),
+                        )
+                    )
 
-            full_stk_text = extract_text_without_footnotes(stk_elem)
             stk_repealed = is_repealed_text(full_stk_text)
-            refs = extract_references(full_stk_text, slug, pid, aliases)
+            refs = extract_references(
+                full_stk_text, doc_id, pid, aliases, is_bek=is_bek, hjemmelslov_doc_id=hjemmelslov_doc_id
+            )
             stykker.append(
                 Stk(
                     num=stk_num,
@@ -765,7 +946,6 @@ def parse_lexdania_xml(
             for afs in afsnits:
                 handle_afsnit(afs)
         else:
-            # Handle statutes whose <Kapitel> or <ParagrafGruppe> sit directly under <Bog>
             kaps = cont.findall("Kapitel")
             if kaps:
                 for kap_elem in kaps:
@@ -799,6 +979,7 @@ def parse_lexdania_xml(
                     kapitler.append(Kapitel(id="", display="", title="", afsnit="", paragraf_ids=p_ids))
 
     return Act(
+        doc_id=doc_id,
         slug=slug,
         module_name=module_name,
         title=title,
@@ -813,6 +994,7 @@ def parse_lexdania_xml(
         status=status,
         has_body=len(paragraffer) > 0,
         ikraft_count=ikraft_count,
+        duplicate_paragraf_ids=duplicate_par_ids,
         amendments=amendments,
         kapitler=kapitler,
         paragraffer=paragraffer,

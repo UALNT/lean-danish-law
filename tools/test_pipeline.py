@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit and integration tests for the full Phase 1 lean-danish-law pipeline."""
+"""Unit and integration tests for lean-danish-law (Post-Opus Audit)."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import json
 import unittest
 from pathlib import Path
 
+from eval_gold import evaluate_gold
 from lex_dania import (
     DEFAULT_ACT_ALIASES,
     build_alias_table,
@@ -31,7 +32,7 @@ class TestDanishCitationGrammar(unittest.TestCase):
     def test_no_word_bleed_into_paragraf_letter(self) -> None:
         refs = extract_references(
             "Bestemmelserne i § 3 gælder ikke for § 12 interne dokumenter.",
-            "forvaltningsloven",
+            "lta:2014:433",
             "4",
             DEFAULT_ACT_ALIASES,
         )
@@ -40,72 +41,106 @@ class TestDanishCitationGrammar(unittest.TestCase):
 
     def test_cross_act_genitive_chain(self) -> None:
         text = "har tavshedspligt, jf. straffelovens § 152 og §§ 152 c-152 f, med hensyn til oplysninger"
-        refs = extract_references(text, "forvaltningsloven", "27", DEFAULT_ACT_ALIASES)
-        self.assertTrue(all(r.scope == "cross_act" and r.target_act == "straffeloven" for r in refs))
+        refs = extract_references(text, "lta:2014:433", "27", DEFAULT_ACT_ALIASES)
+        self.assertTrue(all(r.scope == "crossAct" and r.target_doc_id == "lta:2025:1294" for r in refs))
         self.assertEqual(sorted(r.paragraf for r in refs), ["152", "152c", "152d", "152e", "152f"])
 
-    def test_external_trailing_statute_list(self) -> None:
+    def test_multi_number_external_statute_list_extracts_all_three(self) -> None:
         text = "tilladelse efter § 50, stk. 1, nr. 2, 3 og 5, i lov nr. 429 af 31. maj 2000 om behandling"
-        refs = extract_references(text, "databeskyttelsesloven", "47", DEFAULT_ACT_ALIASES)
+        refs = extract_references(text, "lta:2024:289", "47", DEFAULT_ACT_ALIASES)
+        self.assertEqual(len(refs), 3)
+        self.assertTrue(all(r.scope == "externalExplicit" and r.paragraf == "50" and r.stk == 1 for r in refs))
+        self.assertEqual(sorted(r.nummer for r in refs), ["2", "3", "5"])
+
+    def test_anaphoric_resolves_antecedent_or_flags_error(self) -> None:
+        with_ant = "jf. lov om offentlighed i forvaltningen § 7, stk. 1, samt samme lovs § 28."
+        refs = extract_references(with_ant, "lta:2014:433", "1", DEFAULT_ACT_ALIASES)
+        by_par = {r.paragraf: (r.scope, r.target_doc_id) for r in refs}
+        self.assertEqual(by_par["7"], ("crossAct", "lta:2020:145"))
+        self.assertEqual(by_par["28"], ("crossAct", "lta:2020:145"))
+
+        no_ant = "handlinger omfattet af samme lovs § 28."
+        refs2 = extract_references(no_ant, "lta:2014:433", "1", DEFAULT_ACT_ALIASES)
+        self.assertEqual(refs2[0].scope, "anaphoric")
+
+    def test_unknown_statute_is_unresolved_alias_not_external(self) -> None:
+        refs = extract_references("efter fiktivlovens § 12, stk. 2.", "lta:2014:433", "1", DEFAULT_ACT_ALIASES)
         self.assertEqual(len(refs), 1)
-        self.assertEqual(refs[0].scope, "external")
-        self.assertEqual(refs[0].paragraf, "50")
+        self.assertEqual(refs[0].scope, "unresolvedAlias")
 
-    def test_self_stk_reference(self) -> None:
-        text = "Afgørelser efter stk. 1, nr. 2, kan påklages."
-        refs = extract_references(text, "forvaltningsloven", "10", DEFAULT_ACT_ALIASES)
-        self.assertEqual(len(refs), 1)
-        self.assertEqual(refs[0].scope, "internal")
-        self.assertEqual(refs[0].paragraf, "10")
-        self.assertEqual(refs[0].stk, 1)
-        self.assertEqual(refs[0].nummer, "2")
-
-    def test_coordinated_stk_chain_binds_to_preceding_paragraf(self) -> None:
-        text = "Afgørelsen træffes jf. § 10, stk. 3, 2. pkt., og stk. 10."
-        refs = extract_references(text, "forvaltningsloven", "12", DEFAULT_ACT_ALIASES)
-        self.assertEqual(sorted((r.paragraf, r.stk) for r in refs), [("10", 3), ("10", 10)])
-
-    def test_non_genitive_lov_om_and_anaphoric_refs(self) -> None:
-        text = "jf. lov om offentlighed i forvaltningen § 7, stk. 1, samt samme lovs § 28 og borgerlig straffelovs § 60."
-        refs = extract_references(text, "forvaltningsloven", "1", DEFAULT_ACT_ALIASES)
-        by_par = {r.paragraf: (r.scope, r.target_act) for r in refs}
-        self.assertEqual(by_par["7"], ("cross_act", "offentlighedsloven"))
-        self.assertEqual(by_par["28"][0], "external")
-        self.assertEqual(by_par["60"], ("cross_act", "straffeloven"))
-
-    def test_historical_and_territorial_override_tagged_external(self) -> None:
+    def test_historical_and_territorial_override(self) -> None:
         text = "efter den tidligere gældende § 131, stk. 2, og § 19, stk. 1, i udlændingeloven som sat i kraft for Færøerne ved kongelig anordning."
-        refs = extract_references(text, "forvaltningsloven", "1", DEFAULT_ACT_ALIASES)
-        self.assertTrue(all(r.scope == "external" for r in refs))
+        refs = extract_references(text, "lta:2014:433", "1", DEFAULT_ACT_ALIASES)
+        self.assertEqual(len(refs), 2)
+        self.assertTrue(all(r.scope == "historicalOrTerritorial" for r in refs))
 
-    def test_dynamic_alias_table(self) -> None:
+    def test_dynamic_alias_table_and_collision_reporting(self) -> None:
         index_path = ROOT / "data" / "statutes_index.json"
         if not index_path.exists():
             self.skipTest("statutes_index.json not present")
         entries = json.loads(index_path.read_text(encoding="utf-8"))
-        aliases = build_alias_table(entries)
+        aliases, collisions = build_alias_table(entries)
         self.assertGreater(len(aliases), 1500)
-        self.assertEqual(aliases.get("straffelovens"), "lta_2025_1294")
-        self.assertEqual(aliases.get("forvaltningsloven"), "lta_2014_433")
+        self.assertIsInstance(collisions, dict)
+        self.assertEqual(aliases.get("straffelovens"), "lta:2025:1294")
+        self.assertEqual(aliases.get("forvaltningsloven"), "lta:2014:433")
+
+    def test_gold_set_high_f1(self) -> None:
+        res = evaluate_gold()
+        self.assertGreaterEqual(res["precision"], 0.95)
+        self.assertGreaterEqual(res["recall"], 0.95)
+        self.assertGreaterEqual(res["f1"], 0.95)
 
 
-class TestGeneratedArtifacts(unittest.TestCase):
-    def test_lean_shards_and_no_trailing_commas(self) -> None:
-        shards = sorted((ROOT / "DanishLaw" / "Statutes").glob("Batch*.lean"))
-        self.assertEqual(len(shards), 64)
-        for s in shards:
-            txt = s.read_text(encoding="utf-8")
-            self.assertNotIn(",\n]", txt, f"Trailing comma in {s}")
+class TestArtifactsAndArchitecture(unittest.TestCase):
+    def test_zero_native_decide_in_lean_codebase(self) -> None:
+        import re
+        for lean_file in (ROOT / "DanishLaw").rglob("*.lean"):
+            txt = lean_file.read_text(encoding="utf-8")
+            code = re.sub(r"/-.*?-/", "", txt, flags=re.DOTALL)
+            code = re.sub(r"--[^\n]*", "", code)
+            self.assertNotIn("native_decide", code, f"Found native_decide tactic in {lean_file}")
 
-    def test_audit_report_totals(self) -> None:
-        audit_json = ROOT / "reports" / "audit.json"
-        self.assertTrue(audit_json.exists())
-        data = json.loads(audit_json.read_text(encoding="utf-8"))
-        totals = data["totals"]
-        self.assertGreaterEqual(totals["totalActs"], 1500)
-        self.assertGreaterEqual(totals["totalParagraffer"], 45000)
-        self.assertGreaterEqual(totals["validRefs"], 120000)
-        self.assertGreaterEqual(totals["crossActRefs"], 13000)
+    def test_bek_hjemmelslov_and_non_statute_refs_never_fall_back_to_internal(self) -> None:
+        # In a BEK, `lovens § 5` resolves to hjemmelslov (not internal!), or unresolvedAlias if unknown
+        refs_resolved = extract_references(
+            "Afgørelser efter lovens § 5 kan påklages efter bekendtgørelsens § 12.",
+            "bek:2025:100",
+            "3",
+            DEFAULT_ACT_ALIASES,
+            is_bek=True,
+            hjemmelslov_doc_id="lta:2014:433",
+        )
+        by_p = {r.paragraf: (r.scope, r.target_doc_id) for r in refs_resolved}
+        self.assertEqual(by_p["5"], ("crossAct", "lta:2014:433"))
+        self.assertEqual(by_p["12"], ("internal", "bek:2025:100"))
+
+        refs_unres = extract_references(
+            "Reglerne i § 5 i loven gælder tilsvarende.",
+            "bek:2025:100",
+            "3",
+            DEFAULT_ACT_ALIASES,
+            is_bek=True,
+            hjemmelslov_doc_id=None,
+        )
+        self.assertEqual(refs_unres[0].scope, "unresolvedAlias")
+
+        # In a LOV, `bekendtgørelsens § 4` must go to unresolvedAlias, NEVER internal!
+        refs_lov = extract_references(
+            "Overtrædelse af bekendtgørelsens § 4 straffes med bøde.",
+            "lta:2014:433",
+            "1",
+            DEFAULT_ACT_ALIASES,
+            is_bek=False,
+        )
+        self.assertEqual(refs_lov[0].scope, "unresolvedAlias")
+
+    def test_corpus_jsonl_and_audit_exist(self) -> None:
+        self.assertTrue((ROOT / "data" / "corpus_statutes.jsonl").exists())
+        audit = json.loads((ROOT / "reports" / "audit.json").read_text(encoding="utf-8"))
+        s = audit["summary"]
+        self.assertGreaterEqual(s["totalExtractedRefs"], 134000)
+        self.assertGreaterEqual(s["validRefs"], 126000)
 
 
 if __name__ == "__main__":

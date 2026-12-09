@@ -1,36 +1,90 @@
+import Lean.Data.Json
 import DanishLaw
 
+open Lean
 open DanishLaw
 open DanishLaw.Verify
 
-def main : IO Unit := do
-  let summary := summarizeCorpus corpus
-  let idx := buildCorpusIndex corpus
-  IO.println "=== lean-danish-law: Full Danish Primary Statute Book (Phase 1) ==="
-  IO.println s!"Statutes loaded       : {summary.totalActs} ({summary.actsWithBody} full LexDania XML, {summary.metaOnlyActs} pre-2007 meta-only)"
-  IO.println s!"Chapters (Kapitler)   : {summary.totalKapitler}"
-  IO.println s!"Paragraphs (§§)       : {summary.totalParagraffer}"
-  IO.println s!"Subsections (Stk.)    : {summary.totalStykker}"
-  IO.println s!"Post-LBK Amendments   : {summary.totalAmendments}"
-  IO.println "-------------------------------------------------------------------"
-  IO.println s!"Valid references      : {summary.validRefs} (incl. {summary.crossActRefs} cross-act)"
-  IO.println s!"External references   : {summary.externalRefs} (+ {summary.externalOutOfCorpusRefs} meta-only/out-of-corpus)"
-  IO.println s!"Repealed-target refs  : {summary.repealedTargetRefs}"
-  IO.println s!"Missing/dangling refs : {summary.missingRefs}"
-  IO.println "-------------------------------------------------------------------"
+structure AuditReportJson where
+  summary : AuditSummary
+  perAct : List ActAudit
+  deriving ToJson
+
+/-- Stream-decode a JSONL corpus file (one `Act` JSON object per line) so 10,000+ statutes
+    and executive orders parse line-by-line without constructing a single massive `Json` DOM tree
+    in memory (fixes Opus N5 ahead of Phase 2). Also accepts legacy JSON array files. -/
+private def loadCorpus (path : System.FilePath) : IO (List Act) := do
+  let raw ← IO.FS.readFile path
+  let trimmed := raw.trimAscii.toString
+  if trimmed.startsWith "[" then
+    match Json.parse trimmed with
+    | .error err => throw <| IO.userError s!"JSON array parse error in {path}: {err}"
+    | .ok j =>
+      match (fromJson? j : Except String (List Act)) with
+      | .error err => throw <| IO.userError s!"Corpus schema decode error in {path}: {err}"
+      | .ok acts => pure acts
+  else
+    let mut acts : Array Act := #[]
+    let mut lineNo : Nat := 0
+    for line in raw.splitOn "\n" do
+      lineNo := lineNo + 1
+      let s := line.trimAscii.toString
+      if s.isEmpty then continue
+      match Json.parse s with
+      | .error err => throw <| IO.userError s!"JSONL parse error at {path}:{lineNo}: {err}"
+      | .ok j =>
+        match (fromJson? j : Except String Act) with
+        | .error err => throw <| IO.userError s!"JSONL schema error at {path}:{lineNo}: {err}"
+        | .ok act => acts := acts.push act
+    pure acts.toList
+
+private def printHumanSummary (summary : AuditSummary) (perAct : List ActAudit) : IO Unit := do
+  IO.println "=== lean-danish-law: Corpus Verification Summary (Lean 4 IO JSONL Engine) ==="
+  IO.println s!"Statutes loaded             : {summary.totalActs} ({summary.actsWithBody} full LexDania XML, {summary.metaOnlyActs} pre-2007 meta-only)"
+  IO.println s!"Chapters (Kapitler)         : {summary.totalKapitler}"
+  IO.println s!"Paragraphs (§§)             : {summary.totalParagraffer}"
+  IO.println s!"Subsections (Stk.)          : {summary.totalStykker}"
+  IO.println s!"Post-LBK Amendments         : {summary.totalAmendments}"
+  IO.println "-----------------------------------------------------------------------------"
+  IO.println s!"Total extracted references  : {summary.totalExtractedRefs}"
+  IO.println s!"  Valid references          : {summary.validRefs} (incl. {summary.crossActRefs} cross-act)"
+  IO.println s!"  Repealed-target refs      : {summary.targetRepealedRefs}"
+  IO.println s!"  Missing/dangling refs     : {summary.missingRefs}"
+  IO.println s!"  Unresolved alias (ERROR)  : {summary.unresolvedAliasRefs}"
+  IO.println s!"  Unresolved anaphoric (ERR): {summary.anaphoricRefs}"
+  IO.println s!"  External (explicit)       : {summary.externalExplicitRefs}"
+  IO.println s!"  External (out-of-corpus)  : {summary.externalOutOfCorpusRefs}"
+  IO.println s!"  Historical / territorial  : {summary.historicalOrTerritorialRefs}"
+  IO.println "-----------------------------------------------------------------------------"
   IO.println "Iconic Acts Spot-Check:"
-  let iconic := [
-    Acts.Forvaltningsloven.act,
-    Acts.Offentlighedsloven.act,
-    Acts.Databeskyttelsesloven.act,
-    Acts.Straffeloven.act,
-    Acts.Grundloven.act
-  ]
-  for act in iconic do
-    let findings := auditActIdx idx act
-    let nValid := (findings.filter (·.status == .valid)).length
-    let nCross := (findings.filter (·.ref.scope == .crossAct)).length
-    let nRep := (findings.filter (·.status == .targetRepealed)).length
-    let nMiss := (findings.filter (·.status == .missing)).length
-    let note := if act.hasBody then "" else " [pre-2007 meta-only]"
-    IO.println s!"- {act.popularTitle} ({act.slug} / {act.accessionNumber}){note}: {act.paragraffer.length} §§ | valid={nValid} crossAct={nCross} repealedTarget={nRep} missing={nMiss} postLBKAmendments={act.amendments.length}"
+  let iconicIds := ["lta:2014:433", "lta:2020:145", "lta:2024:289", "lta:2025:1294", "lta:1953:169"]
+  for did in iconicIds do
+    if let some a := perAct.find? (·.docId == did) then
+      let note := if a.hasBody then "" else " [pre-2007 meta-only]"
+      IO.println s!"- {a.popularTitle} ({a.docId}){note}: {a.paragraffer} §§ | valid={a.validRefs} crossAct={a.crossActRefs} repealed={a.targetRepealedRefs} missing={a.missingRefs} unresAlias={a.unresolvedAliasRefs} amends={a.amendments}"
+
+def main (args : List String) : IO UInt32 := do
+  match args with
+  | ["--dump-anchors"] =>
+    IO.println (toJson DanishLaw.Rules.allRuleAnchors).pretty
+    return 0
+  | ["--audit-json", path] =>
+    let acts ← loadCorpus path
+    let (summary, perAct) := summarizeCorpus acts
+    let report : AuditReportJson := { summary := summary, perAct := perAct }
+    IO.println (toJson report).compress
+    return 0
+  | ["--audit", path] =>
+    let acts ← loadCorpus path
+    let (summary, perAct) := summarizeCorpus acts
+    printHumanSummary summary perAct
+    return 0
+  | [] =>
+    let defaultPath : System.FilePath := "data/corpus_statutes.jsonl"
+    let acts ← loadCorpus defaultPath
+    let (summary, perAct) := summarizeCorpus acts
+    printHumanSummary summary perAct
+    return 0
+  | _ =>
+    IO.eprintln "Usage: danish-law [--dump-anchors | --audit <corpus.jsonl> | --audit-json <corpus.jsonl>]"
+    return 1

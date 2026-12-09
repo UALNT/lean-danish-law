@@ -1,14 +1,19 @@
-/- F6-style executable rule formalization:
-   Forvaltningsloven (LBK nr. 433 af 22/04/2014), Kapitel 2 (§§ 3–4): Inhabilitet.
+/- F6 executable rule formalization:
+   Forvaltningsloven (LBK nr. 433 af 22/04/2014), Kapitel 1 (§ 2) & Kapitel 2 (§§ 3–4, § 6).
 
-   Pinned via `SourceAnchor` SHA-256 hashes to official Retsinformation.dk LexDania XML
-   so CI detects statutory drift automatically. Models:
-   - § 3, stk. 1, nr. 1–5 (disqualification grounds)
-   - § 3, stk. 2 (de minimis exception — "dog ikke")
-   - § 3, stk. 3 (participation bar)
-   - § 4, stk. 1 (substitution necessity exception — "gælder ikke")
-   - § 4, stk. 2 (collegial body rule + quorum / major-concern exception — "dog ikke")
-   - § 4, stk. 3 (collegial body elections to offices, excluding remuneration — "uanset", "gælder ikke")
+   Every clause is aligned line-by-line against `data/xml/forvaltningsloven.xml` and anchored
+   to raw canonical `<Paragraf>` XML SHA-256 hashes + `<Meta><Change>` count + explicit
+   exception-cue claims verified fail-closed by `tools/verify_grounding.py`.
+
+   Fixes from cross-model adversarial review (Claude Opus):
+   - C1 FIXED: § 4, stk. 3, 2. pkt. ("Bestemmelserne i § 3 gælder ikke for regionsråds eller
+     kommunalbestyrelsers beslutninger om vederlag m.v. til medlemmer") is an EXEMPTION
+     allowing participation — standalone from elections and limited to regionsråd /
+     kommunalbestyrelser.
+   - H5 FIXED: § 4, stk. 2, 2. pkt. models BOTH conjunctive prongs:
+     (wouldLoseQuorum || seriousCompositionConcern) && cannotPostponeWithoutSubstantialHarm.
+   - M9 FIXED: Scope (§ 2, stk. 1–2) and procedural notification/self-recusal (§ 6, stk. 1 & 3)
+     are explicitly modeled.
 -/
 import DanishLaw.Model
 
@@ -16,130 +21,254 @@ namespace DanishLaw.Rules.Inhabilitet
 
 open DanishLaw
 
-/-- Cryptographic provenance anchors verified against official LexDania XML by `tools/verify_grounding.py`. -/
+/-- Fail-closed provenance anchors bound to raw canonical `<Paragraf>` XML subtrees. -/
 def sourceAnchors : List SourceAnchor := [
-  { actSlug := "lta_2014_433"
+  { ruleModule := "DanishLaw.Rules.Inhabilitet"
+    docId := "lta:2014:433"
+    eli := "https://www.retsinformation.dk/eli/lta/2014/433"
+    accessionNumber := "A20140043329"
+    paragraf := "2"
+    rawXmlSha256 := "824a182de119229c176d7e06cf3c8d6aa9a248ef6e8bf3c61c3af0e187c5d4cd"
+    expectedAmendmentsCount := 2
+    claimedCues := [] },
+  { ruleModule := "DanishLaw.Rules.Inhabilitet"
+    docId := "lta:2014:433"
+    eli := "https://www.retsinformation.dk/eli/lta/2014/433"
     accessionNumber := "A20140043329"
     paragraf := "3"
-    xmlSha256 := "b9135e73bc82b5f6313914dcf6df28073d0577cc9b2da8f87575305d9a3566f7" },
-  { actSlug := "lta_2014_433"
+    rawXmlSha256 := "196317c3716d5c6cae0ba514fe77b8f781a692ff405c754d577bda36ead47017"
+    expectedAmendmentsCount := 2
+    claimedCues := [
+      { stk := 2, cue := "dog ikke", leanDef := "isInhabilUnderPar3" }
+    ] },
+  { ruleModule := "DanishLaw.Rules.Inhabilitet"
+    docId := "lta:2014:433"
+    eli := "https://www.retsinformation.dk/eli/lta/2014/433"
     accessionNumber := "A20140043329"
     paragraf := "4"
-    xmlSha256 := "5b123f070ce60ea6c79bbdf6295f370854b833b7257909edd5f4bfea29e293db" }
+    rawXmlSha256 := "4beb5f2607a336be34e7f5daab13f7f5445a0fe5fb1fee551c5423a92ab55332"
+    expectedAmendmentsCount := 2
+    claimedCues := [
+      { stk := 1, cue := "gælder ikke", leanDef := "exemptUnderPar4Stk1" },
+      { stk := 2, cue := "dog ikke", leanDef := "exemptUnderPar4Stk2Pkt2" },
+      { stk := 3, cue := "uanset", leanDef := "exemptUnderPar4Stk3Pkt1" },
+      { stk := 3, cue := "gælder ikke", leanDef := "exemptUnderPar4Stk3Pkt2" }
+    ] },
+  { ruleModule := "DanishLaw.Rules.Inhabilitet"
+    docId := "lta:2014:433"
+    eli := "https://www.retsinformation.dk/eli/lta/2014/433"
+    accessionNumber := "A20140043329"
+    paragraf := "6"
+    rawXmlSha256 := "169e322539dc1f0d05faa21d71b1bf7f6760428ca8911a1f6d8f113d89149a3a"
+    expectedAmendmentsCount := 2
+    claimedCues := [
+      { stk := 1, cue := "medmindre", leanDef := "mustNotifyOfDisqualification" },
+      { stk := 3, cue := "jfr. dog", leanDef := "mayParticipateInOwnRecusalDecision" },
+      { stk := 3, cue := "dog ikke", leanDef := "mayParticipateInOwnRecusalDecision" }
+    ] }
 ]
 
-/-- Facts describing an official's relationship to a pending administrative case
-    (Forvaltningsloven §§ 3–4). -/
-structure CaseRelation where
-  /-- § 3, stk. 1, nr. 1: Particular personal or economic interest in the outcome,
-      or represents someone with such an interest. -/
-  personalOrEconomicInterest : Bool := false
-  /-- § 3, stk. 1, nr. 2: Spouse, close relative, or household member has such interest. -/
-  closeFamilyInterest : Bool := false
-  /-- § 3, stk. 1, nr. 3: Participates in management of a private company/association
-      with a particular interest in the outcome. -/
-  companyOrOrgRole : Bool := false
-  /-- § 3, stk. 1, nr. 4: Participated in the case at a lower instance (appeal/supervision). -/
-  priorLowerInstanceRole : Bool := false
-  /-- § 3, stk. 1, nr. 5: Other concrete circumstances capable of raising doubt
-      about impartiality. -/
-  otherDoubtOfImpartiality : Bool := false
-  /-- § 3, stk. 2: Nature/strength of interest or case type poses no risk that
-      the decision will be influenced by irrelevant considerations. -/
-  deMinimis : Bool := false
-  /-- § 4, stk. 1: Replacing the official is impossible or involves substantial
-      difficulty or concern. -/
-  substitutionImpossible : Bool := false
-  /-- § 4, stk. 2: Official is a member of a collegial body (*kollegial forvaltningsmyndighed*,
-      e.g. a municipal council / *kommunalbestyrelse*). -/
-  isCollegialBodyMember : Bool := false
-  /-- § 4, stk. 2, 2. pkt.: Without this member, the collegial body would lose quorum
-      (*beslutningsdygtighed*) or substantial concern weighs against exclusion. -/
-  collegialWouldLoseQuorum : Bool := false
-  /-- § 4, stk. 3, 1. pkt.: Case is a collegial body election of members to public offices/hverv. -/
-  isCollegialElectionToOffice : Bool := false
-  /-- § 4, stk. 3, 2. pkt.: Decision concerns remuneration (*vederlag*) for the office. -/
-  concernsRemuneration : Bool := false
+/-- Type of administrative body handling the case (determines § 4, stk. 1–3 applicability). -/
+inductive BodyKind where
+  /-- Individual / monocratic authority or administrative caseworker (§ 4, stk. 1). -/
+  | nonCollegial
+  /-- General collegial administrative body (*kollegial forvaltningsmyndighed*, § 4, stk. 2 & stk. 3, 1. pkt.). -/
+  | collegialOther
+  /-- Regional council (*regionsråd*) or municipal council (*kommunalbestyrelse*, § 4, stk. 3, 2. pkt.). -/
+  | regionsraadOrKommunalbestyrelse
   deriving Repr, DecidableEq, BEq
 
-/-- § 3, stk. 1, nr. 1–5: Whether any statutory ground of disqualification is triggered. -/
-def hasDisqualificationGround (r : CaseRelation) : Bool :=
-  r.personalOrEconomicInterest ||
-  r.closeFamilyInterest ||
-  r.companyOrOrgRole ||
-  r.priorLowerInstanceRole ||
-  r.otherDoubtOfImpartiality
+def BodyKind.isCollegial : BodyKind → Bool
+  | .nonCollegial => false
+  | .collegialOther => true
+  | .regionsraadOrKommunalbestyrelse => true
 
-/-- § 3, stk. 1–2: Whether the official is legally disqualified (*inhabil*). -/
-def isInhabil (r : CaseRelation) : Bool :=
-  hasDisqualificationGround r && !r.deMinimis
+/-- Type of administrative matter (§ 2, stk. 1–2 scope of Kapitel 2). -/
+inductive MatterKind where
+  /-- § 2, stk. 1: Case in which an administrative decision (*afgørelse*) is or will be made. -/
+  | administrativeDecision
+  /-- § 2, stk. 2: Contract formation or similar private-law disposition (*kontraktsforhold*). -/
+  | contractOrPrivateDisposition
+  /-- Other administrative activity outside § 2, stk. 1–2 (unless extended by minister under § 2, stk. 4). -/
+  | otherActivity
+  deriving Repr, DecidableEq, BEq
 
-/-- § 4, stk. 1–3: Whether a statutory override permits an otherwise *inhabil* official
-    to participate anyway.
-    - § 4, stk. 3: Collegial election to office (not remuneration) overrides § 3.
-    - § 4, stk. 2: For collegial bodies, inability to call a substitute does NOT override § 3
-      unless the body would lose quorum (or substantial concern applies).
-    - § 4, stk. 1: For non-collegial officials, substitution impossibility overrides § 3. -/
-def hasParticipationOverride (r : CaseRelation) : Bool :=
-  if r.isCollegialBodyMember then
-    (r.isCollegialElectionToOffice && !r.concernsRemuneration) ||
-    r.collegialWouldLoseQuorum
-  else
-    r.substitutionImpossible
+/-- Structured facts for evaluating Forvaltningsloven §§ 2–4 & § 6. -/
+structure CaseFacts where
+  /-- § 2, stk. 1–2: Type of matter. -/
+  matter : MatterKind := .administrativeDecision
+  /-- Type of body (§ 4, stk. 1–3). -/
+  body : BodyKind := .nonCollegial
+  /-- N6 FIX: § 4, stk. 2 & stk. 3, 1. pkt. apply specifically to *members* (*medlemmer*)
+      of a collegial body. Non-member administrative staff preparing a case for a municipal
+      council fall under § 4, stk. 1 instead. -/
+  isMemberOfCollegialBody : Bool := false
+  /-- § 3, stk. 1, nr. 1: Particular personal/economic interest or representation. -/
+  personalOrEconomicInterest : Bool := false
+  /-- § 3, stk. 1, nr. 2: Spouse, close relative, or close associate has such interest. -/
+  closeFamilyInterest : Bool := false
+  /-- § 3, stk. 1, nr. 3: Management/close tie to private legal person with particular interest. -/
+  companyOrOrgRole : Bool := false
+  /-- § 3, stk. 1, nr. 4: Prior involvement in appeal/supervision target authority. -/
+  priorLowerInstanceRole : Bool := false
+  /-- § 3, stk. 1, nr. 5: Other concrete circumstances apt to raise doubt about impartiality. -/
+  otherDoubtOfImpartiality : Bool := false
+  /-- § 3, stk. 2: Nature/strength of interest, case type, or official's role creates no risk
+      of influence by irrelevant considerations. -/
+  noRiskOfImproperInfluence : Bool := false
+  /-- § 4, stk. 1: Replacing the person is impossible or entails substantial difficulty/concern. -/
+  substitutionImpossibleOrSubstantialDifficulty : Bool := false
+  /-- § 4, stk. 2, 2. pkt. (limb 1a): Collegial body would lose quorum (*beslutningsdygtighed*). -/
+  wouldLoseQuorum : Bool := false
+  /-- § 4, stk. 2, 2. pkt. (limb 1b): Serious concern regarding body's composition (*sammensætning*). -/
+  seriousCompositionConcern : Bool := false
+  /-- § 4, stk. 2, 2. pkt. (limb 2 — conjunctive): Handling cannot be postponed without
+      substantial harm to public or private interests. -/
+  cannotPostponeWithoutSubstantialHarm : Bool := false
+  /-- § 4, stk. 3, 1. pkt.: Collegial body election of members to public office/hverv. -/
+  isElectionOfMembersToOffice : Bool := false
+  /-- § 4, stk. 3, 2. pkt.: Decision by regionsråd or kommunalbestyrelse regarding
+      member remuneration (*vederlag m.v. til medlemmer*). -/
+  isMemberRemunerationDecision : Bool := false
+  /-- § 6, stk. 1: Official is aware of a § 3, stk. 1 circumstance. -/
+  awareOfPar3Stk1Circumstance : Bool := false
+  /-- § 6, stk. 1: Manifestly without significance (*åbenbart, at forholdet er uden betydning*). -/
+  manifestlyInsignificant : Bool := false
+  /-- § 6, stk. 3, 2. pkt.: Specific statutory rule elsewhere overrides self-recusal ban. -/
+  otherStatuteOverridesPar6Stk3 : Bool := false
+  deriving Repr, DecidableEq, BEq
 
-/-- § 3, stk. 3 & § 4, stk. 1–3: Whether the official may participate in deciding
-    or preparing the case. -/
-def mayParticipate (r : CaseRelation) : Bool :=
-  !isInhabil r || hasParticipationOverride r
+/-- § 2, stk. 1–2: Kapitel 2 (inhabilitet) applies to administrative decisions AND
+    contract/private-law dispositions. -/
+def kapitel2Applies (f : CaseFacts) : Bool :=
+  match f.matter with
+  | .administrativeDecision => true
+  | .contractOrPrivateDisposition => true
+  | .otherActivity => false
 
-/-! ### Statutory Theorems (100% Lean 4 Kernel-Checked, Zero `native_decide`) -/
+/-- § 3, stk. 1, nr. 1–5: Any statutory ground of disqualification is present. -/
+def hasPar3Stk1Ground (f : CaseFacts) : Bool :=
+  f.personalOrEconomicInterest ||
+  f.closeFamilyInterest ||
+  f.companyOrOrgRole ||
+  f.priorLowerInstanceRole ||
+  f.otherDoubtOfImpartiality
 
-/-- Under § 3, stk. 1, nr. 1, a direct personal or economic interest causes
-    disqualification unless excluded as de minimis under § 3, stk. 2. -/
-theorem personal_interest_disqualifies (r : CaseRelation)
-    (h1 : r.personalOrEconomicInterest = true)
-    (h2 : r.deMinimis = false) :
-    isInhabil r = true := by
-  simp [isInhabil, hasDisqualificationGround, h1, h2]
+/-- Whether the person is acting as a *member* of a collegial administrative body. -/
+def actsAsCollegialMember (f : CaseFacts) : Bool :=
+  f.body.isCollegial && f.isMemberOfCollegialBody
 
-/-- Under § 3, stk. 2, the de minimis exception overrides all § 3, stk. 1 grounds. -/
-theorem de_minimis_prevents_inhabilitet (r : CaseRelation)
-    (h : r.deMinimis = true) :
-    isInhabil r = false := by
-  simp [isInhabil, h]
+/-- § 4, stk. 1: Applies to anyone who is NOT a member of a collegial body (including
+    non-member administrative staff preparing cases for a municipal council). -/
+def exemptUnderPar4Stk1 (f : CaseFacts) : Bool :=
+  !actsAsCollegialMember f && f.substitutionImpossibleOrSubstantialDifficulty
 
-/-- Under § 4, stk. 1, substitution impossibility overrides § 3 for non-collegial officials. -/
-theorem non_collegial_necessity_permits_participation (r : CaseRelation)
-    (hcol : r.isCollegialBodyMember = false)
-    (hnec : r.substitutionImpossible = true) :
-    mayParticipate r = true := by
-  simp [mayParticipate, hasParticipationOverride, hcol, hnec]
+/-- § 4, stk. 2, 2. pkt.: For *members* of a collegial body, § 3 still applies even if no
+    substitute can be called (§ 4, stk. 2, 1. pkt.), UNLESS (quorum loss OR composition concern)
+    AND (cannot be postponed without substantial harm). -/
+def exemptUnderPar4Stk2Pkt2 (f : CaseFacts) : Bool :=
+  actsAsCollegialMember f &&
+  (f.wouldLoseQuorum || f.seriousCompositionConcern) &&
+  f.cannotPostponeWithoutSubstantialHarm
 
-/-- Under § 4, stk. 2, 1. pkt., a disqualified member of a collegial body (e.g. municipal council)
-    is STILL barred even if no substitute can be called, as long as quorum holds and it is not
-    a § 4, stk. 3 office election. -/
-theorem collegial_member_barred_despite_no_substitute (r : CaseRelation)
-    (hinh : isInhabil r = true)
-    (hcol : r.isCollegialBodyMember = true)
-    (hquo : r.collegialWouldLoseQuorum = false)
-    (helec : r.isCollegialElectionToOffice = false) :
-    mayParticipate r = false := by
-  simp [mayParticipate, hasParticipationOverride, hinh, hcol, hquo, helec]
+/-- § 4, stk. 3, 1. pkt.: In collegial body elections of members to public offices (*hverv*),
+    a *member* may participate regardless of § 3 even if nominated. -/
+def exemptUnderPar4Stk3Pkt1 (f : CaseFacts) : Bool :=
+  actsAsCollegialMember f && f.isElectionOfMembersToOffice
 
-/-- Under § 4, stk. 3, 2. pkt., the collegial election exception does NOT apply when
-    deciding remuneration (*vederlag*). -/
-theorem collegial_remuneration_not_exempted (r : CaseRelation)
-    (hinh : isInhabil r = true)
-    (hcol : r.isCollegialBodyMember = true)
-    (hquo : r.collegialWouldLoseQuorum = false)
-    (hrem : r.concernsRemuneration = true) :
-    mayParticipate r = false := by
-  simp [mayParticipate, hasParticipationOverride, hinh, hcol, hquo, hrem]
+/-- § 4, stk. 3, 2. pkt.: § 3 DOES NOT APPLY to regional council (*regionsråd*) or
+    municipal council (*kommunalbestyrelse*) decisions on member remuneration (*vederlag m.v.*).
+    Independent of elections. -/
+def exemptUnderPar4Stk3Pkt2 (f : CaseFacts) : Bool :=
+  match f.body with
+  | .regionsraadOrKommunalbestyrelse => f.isMemberRemunerationDecision
+  | _ => false
 
-/-- When no § 3, stk. 1 ground is present, the official is always eligible to participate. -/
-theorem clean_official_may_participate (r : CaseRelation)
-    (h : hasDisqualificationGround r = false) :
-    mayParticipate r = true := by
-  simp [mayParticipate, isInhabil, h]
+/-- Combined § 4 exemption from § 3. -/
+def exemptUnderPar4 (f : CaseFacts) : Bool :=
+  exemptUnderPar4Stk1 f ||
+  exemptUnderPar4Stk2Pkt2 f ||
+  exemptUnderPar4Stk3Pkt1 f ||
+  exemptUnderPar4Stk3Pkt2 f
+
+/-- § 3, stk. 1–2: Whether the person is disqualified (*inhabil*) under § 3. -/
+def isInhabilUnderPar3 (f : CaseFacts) : Bool :=
+  kapitel2Applies f && hasPar3Stk1Ground f && !f.noRiskOfImproperInfluence
+
+/-- § 3, stk. 3 & § 4, stk. 1–3: Whether the person may participate in deciding or
+    preparing the substantive case. -/
+def mayParticipate (f : CaseFacts) : Bool :=
+  !isInhabilUnderPar3 f || exemptUnderPar4 f
+
+/-- § 6, stk. 1: Duty to promptly notify superior (or collegial body) of § 3, stk. 1
+    circumstances, unless manifestly insignificant. -/
+def mustNotifyOfDisqualification (f : CaseFacts) : Bool :=
+  kapitel2Applies f && f.awareOfPar3Stk1Circumstance && !f.manifestlyInsignificant
+
+/-- § 6, stk. 3: Person may NOT participate in deciding their own disqualification,
+    subject to § 4, stk. 1–2 and statutory exceptions under § 6, stk. 3, 2. pkt. -/
+def mayParticipateInOwnRecusalDecision (f : CaseFacts) : Bool :=
+  exemptUnderPar4Stk1 f || exemptUnderPar4Stk2Pkt2 f || f.otherStatuteOverridesPar6Stk3
+
+/-! ### Pure Lean 4 Kernel Theorems (Zero `native_decide`) -/
+
+/-- C1 proof: Under § 4, stk. 3, 2. pkt., regional/municipal council members MAY participate
+    in decisions on member remuneration regardless of personal economic interest under § 3. -/
+theorem municipal_remuneration_decision_permits_participation (f : CaseFacts)
+    (hbody : f.body = .regionsraadOrKommunalbestyrelse)
+    (hrem : f.isMemberRemunerationDecision = true) :
+    mayParticipate f = true := by
+  simp [mayParticipate, exemptUnderPar4, exemptUnderPar4Stk3Pkt2, hbody, hrem]
+
+/-- H5 proof: Under § 4, stk. 2, 2. pkt., losing quorum ALONE is NOT enough to override § 3
+    if the case CAN be postponed without substantial harm. -/
+theorem quorum_loss_without_urgency_still_barred (f : CaseFacts)
+    (hinh : isInhabilUnderPar3 f = true)
+    (hbody : f.body = .collegialOther)
+    (hmem : f.isMemberOfCollegialBody = true)
+    (hpost : f.cannotPostponeWithoutSubstantialHarm = false)
+    (helec : f.isElectionOfMembersToOffice = false) :
+    mayParticipate f = false := by
+  simp [mayParticipate, exemptUnderPar4, exemptUnderPar4Stk1, exemptUnderPar4Stk2Pkt2,
+        exemptUnderPar4Stk3Pkt1, exemptUnderPar4Stk3Pkt2, actsAsCollegialMember,
+        BodyKind.isCollegial, hinh, hbody, hmem, hpost, helec]
+
+/-- Under § 4, stk. 2, 2. pkt., losing quorum AND inability to postpone DOES permit participation. -/
+theorem quorum_loss_with_urgency_permits_participation (f : CaseFacts)
+    (hmem : actsAsCollegialMember f = true)
+    (hquo : f.wouldLoseQuorum = true)
+    (hurg : f.cannotPostponeWithoutSubstantialHarm = true) :
+    mayParticipate f = true := by
+  simp [mayParticipate, exemptUnderPar4, exemptUnderPar4Stk2Pkt2, hmem, hquo, hurg]
+
+/-- N6 proof: Non-member administrative staff preparing a case for a municipal council
+    still receive § 4, stk. 1 substitution necessity (not restricted by § 4, stk. 2). -/
+theorem non_member_staff_for_council_gets_par4_stk1 (f : CaseFacts)
+    (hmem : f.isMemberOfCollegialBody = false)
+    (hnec : f.substitutionImpossibleOrSubstantialDifficulty = true) :
+    mayParticipate f = true := by
+  simp [mayParticipate, exemptUnderPar4, exemptUnderPar4Stk1, actsAsCollegialMember, hmem, hnec]
+
+/-- Under § 3, stk. 2, absence of risk of improper influence precludes disqualification. -/
+theorem de_minimis_precludes_inhabilitet (f : CaseFacts)
+    (h : f.noRiskOfImproperInfluence = true) :
+    isInhabilUnderPar3 f = false := by
+  simp [isInhabilUnderPar3, h]
+
+/-- Under § 2, stk. 2, Kapitel 2 applies to contract/private-law dispositions too. -/
+theorem contract_disposition_covered_by_kapitel2 (f : CaseFacts)
+    (h : f.matter = .contractOrPrivateDisposition) :
+    kapitel2Applies f = true := by
+  simp [kapitel2Applies, h]
+
+/-- Under § 6, stk. 3, a non-collegial official without necessity or statutory override
+    cannot decide their own disqualification. -/
+theorem cannot_decide_own_recusal_normally (f : CaseFacts)
+    (hbody : f.body = .nonCollegial)
+    (hnec : f.substitutionImpossibleOrSubstantialDifficulty = false)
+    (hstat : f.otherStatuteOverridesPar6Stk3 = false) :
+    mayParticipateInOwnRecusalDecision f = false := by
+  simp [mayParticipateInOwnRecusalDecision, exemptUnderPar4Stk1, exemptUnderPar4Stk2Pkt2,
+        actsAsCollegialMember, BodyKind.isCollegial, hbody, hnec, hstat]
 
 end DanishLaw.Rules.Inhabilitet

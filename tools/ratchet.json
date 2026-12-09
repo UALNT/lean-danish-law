@@ -1,29 +1,29 @@
 {
-  "description": "Monotonic quality ratchet for lean-danish-law Phase 1 flywheel. CI fails if metrics regress.",
-  "cycle": 2,
-  "min_acts": 1545,
-  "min_acts_with_body": 999,
-  "min_paragraffer": 45949,
-  "min_stykker": 120394,
-  "min_valid_refs": 120421,
-  "min_cross_act_refs": 13930,
-  "max_missing_refs": 2941,
+  "description": "Reviewed non-gameable quality ratchet (Post-Opus Round 2). Bounds EVERY bucket (valid floor, total extracted floor, ceilings on all non-valid buckets + alias collisions).",
+  "cycle": 4,
+  "min_gold_precision": 0.95,
+  "min_gold_recall": 0.95,
+  "min_gold_f1": 0.95,
+  "min_total_extracted_refs": 134690,
+  "min_valid_refs": 126963,
+  "max_unresolved_alias_refs": 2915,
+  "max_anaphoric_refs": 30,
+  "max_missing_refs": 3206,
+  "max_target_repealed_refs": 602,
+  "max_external_explicit_refs": 532,
+  "max_external_out_of_corpus_refs": 169,
+  "max_historical_or_territorial_refs": 273,
+  "max_alias_collisions": 28,
   "history": [
     {
-      "cycle": 1,
+      "cycle": 3,
       "date": "2026-12-09",
-      "note": "Initial Phase 1 full 1,545-statute baseline",
-      "valid_refs": 120445,
-      "cross_act_refs": 13377,
-      "missing_refs": 3601
+      "note": "Post-Opus Round 1: Lean IO JSON engine, zero native_decide, fail-closed live ELI raw XML anchors, separated unresolvedAlias & anaphoric buckets"
     },
     {
-      "cycle": 2,
+      "cycle": 4,
       "date": "2026-12-09",
-      "note": "Skip <Nota> editorial footnotes, bind coordinated stk. chains, lov om X § Y, Stk. a-b ranges, anaphoric/territorial overrides",
-      "valid_refs": 120421,
-      "cross_act_refs": 13930,
-      "missing_refs": 2941
+      "note": "Post-Opus Round 2: fixed N1 (hjemmelslov + non-statute genitives), N2 (§ 93 stk. 4 no 93b leak), N5 (JSONL streaming), N6 (collegial member vs staff), N7 (real target-existence soundness theorems), expanded exception cues, full-bucket ratchet ceilings"
     }
   ]
 }

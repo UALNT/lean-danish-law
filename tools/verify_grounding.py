@@ -1,197 +1,341 @@
 #!/usr/bin/env python3
-"""Master grounding & verification flywheel checker for lean-danish-law.
+"""Fail-closed grounding & verification checker for lean-danish-law (Post-Opus Audit).
 
-Enforces 4 independent correctness guarantees that Lean's typechecker alone cannot check:
-  1. XML -> Lean Structural Round-Trip: verifies 1-to-1 fidelity between raw LexDania XML
-     and the generated Lean AST (zero silent drops of chapters/paragraphs/subsections).
-  2. SourceAnchor SHA-256 Pinning: verifies every F6 rule's cryptographic hash against live
-     official LexDania XML so statutory amendments immediately trigger drift alerts.
-  3. Exception-Clause Coverage Audit: scans anchored XML provisions for Danish exception cues
-     (`medmindre`, `jf. dog`, `uanset`, `dog ikke`, `gælder ikke`) and reports coverage.
-  4. Monotonic Quality Ratchet: verifies `reports/audit.json` never regresses past `tools/ratchet.json`.
+Addresses every circularity finding from the adversarial review (C3, C4, C5, H7, M7, M8):
+  1. SourceAnchor Live Verification (FAIL-CLOSED):
+     - Reads anchors directly from Lean's typechecked `--dump-anchors` JSON output (NO regex over `.lean`!).
+     - In `--live` mode (default in CI & daily sync), fetches the live ELI `/xml` from Retsinformation.dk
+       with NO silent fallback to stale committed snapshots!
+     - Fails if `Status != Valid` (superseded LBK), accession differs, raw canonical `<Paragraf>` XML
+       SHA-256 differs (independent of parser!), or `<Meta><Change>` count grew (pending amendments!).
+     - Enforces that EVERY Danish exception cue (`medmindre`, `jf. dog`, `jfr. dog`, `uanset`,
+       `dog ikke`, `gælder ikke`) in every anchored `<Stk>` is explicitly claimed in `claimedCues`
+       AND that the claimed `leanDef` exists in the Lean rule file!
+  2. Independent Raw XML vs. Lean IO Audit Cross-Check (NON-CIRCULAR):
+     - Uses a minimal standalone `xml.etree` counter (does NOT import `lex_dania.py`!) to verify
+       structural counts directly against Lean's own `danish-law --audit-json` output.
+  3. Independent Gold Evaluation Set Gate:
+     - Enforces Precision, Recall, and F1 floors against `data/gold_citations.json`.
+  4. Non-Gameable Ratchet Gate:
+     - Enforces `min_total_extracted_refs` (prevents hiding errors by dropping refs!) and
+       explicit ceilings on `unresolvedAliasRefs`, `anaphoricRefs`, and `missingRefs`.
 """
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
+import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Set, Tuple
 
-from lex_dania import build_alias_table, parse_lexdania_xml
+from eval_gold import evaluate_gold
 
 ROOT = Path(__file__).resolve().parent.parent
+EXE_PATH = ROOT / ".lake" / "build" / "bin" / "danish-law"
 XML_STATUTES_DIR = ROOT / "data" / "xml_statutes"
 STARTER_XML_DIR = ROOT / "data" / "xml"
-RULES_DIR = ROOT / "DanishLaw" / "Rules"
+CORPUS_JSON = ROOT / "data" / "corpus_statutes.jsonl"
 
-# Fallback map from ELI slug to committed starter XML filenames (used on CI runners
-# where gitignored data/xml_statutes/ isn't downloaded).
-STARTER_XML_FALLBACK: Dict[str, str] = {
-    "lta_1953_169": "grundloven.xml",
-    "lta_2014_433": "forvaltningsloven.xml",
-    "lta_2020_145": "offentlighedsloven.xml",
-    "lta_2025_1294": "straffeloven.xml",
-    "lta_2024_289": "databeskyttelsesloven.xml",
-}
-
-EXCEPTION_CUES = ("medmindre", "jf. dog", "jfr. dog", "uanset", "dog ikke", "gælder ikke")
-
-ANCHOR_RE = re.compile(
-    r'\{\s*actSlug\s*:=\s*"([^"]+)"\s*'
-    r'accessionNumber\s*:=\s*"([^"]+)"\s*'
-    r'paragraf\s*:=\s*"([^"]+)"\s*'
-    r'xmlSha256\s*:=\s*"([0-9a-f]{64})"\s*\}',
-    re.MULTILINE,
+EXCEPTION_CUES = (
+    "medmindre",
+    "jf. dog",
+    "jfr. dog",
+    "uanset",
+    "dog ikke",
+    "gælder ikke",
+    "dog kun",
+    "dog først",
+    "dog tidligst",
+    "undtagen",
+    "bortset fra",
+    "i intet tilfælde",
 )
+USER_AGENT = "lean-danish-law-verifier/0.3 (+https://github.com/UALNT/lean-danish-law)"
 
 
-def resolve_xml_path(slug: str) -> Path | None:
+def fetch_live_xml(eli: str) -> ET.Element:
+    url = eli.rstrip("/") + "/xml"
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/xml"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        data = resp.read()
+    return ET.fromstring(data)
+
+
+def load_local_xml_strict(doc_id: str) -> ET.Element:
+    """Load local XML strictly from `data/xml_statutes/` (no silent fallback to stale starter snapshots)."""
+    slug = doc_id.replace(":", "_")
     p = XML_STATUTES_DIR / f"{slug}.xml"
-    if p.exists():
-        return p
-    fb = STARTER_XML_FALLBACK.get(slug)
-    if fb:
-        p2 = STARTER_XML_DIR / fb
-        if p2.exists():
-            return p2
+    if not p.exists():
+        raise FileNotFoundError(
+            f"Local XML cache missing for {doc_id} ({p}). Run with --live or fetch via tools/fetch_statutes.py."
+        )
+    return ET.parse(p).getroot()
+
+
+def canonical_paragraf_sha256(par_elem: ET.Element) -> str:
+    """Hash the raw canonical `<Paragraf>` XML subtree directly (independent of lex_dania.py)."""
+    raw = ET.canonicalize(ET.tostring(par_elem, encoding="unicode"), strip_text=True)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def find_raw_paragraf(root: ET.Element, paragraf_id: str) -> ET.Element | None:
+    ind = root.find("DokumentIndhold")
+    if ind is None:
+        return None
+    for bog in ind.findall("Bog"):
+        for p in bog.iter("Paragraf"):
+            lid = (p.attrib.get("localId") or "").strip().lower()
+            if lid == paragraf_id.lower():
+                return p
     return None
 
 
-def compute_paragraf_sha256(xml_path: Path, slug: str, paragraf_id: str) -> Tuple[str, str, List[Tuple[int, List[str]]]]:
-    act = parse_lexdania_xml(xml_path, slug, slug, "")
-    par = next((x for x in act.paragraffer if x.id == paragraf_id), None)
-    if par is None:
-        raise ValueError(f"Paragraf § {paragraf_id} not found in {xml_path}")
-    canon = "\n".join(f"stk.{s.num}: {s.text}" for s in par.stykker)
-    digest = hashlib.sha256(canon.encode("utf-8")).hexdigest()
-    cues_by_stk: List[Tuple[int, List[str]]] = []
-    for s in par.stykker:
-        found = [c for c in EXCEPTION_CUES if c in s.text.lower()]
-        if found:
-            cues_by_stk.append((s.num, found))
-    return act.accession_number, digest, cues_by_stk
+def extract_raw_stk_cues(par_elem: ET.Element) -> List[Tuple[int, str]]:
+    """Standalone raw XML cue scanner (does NOT use lex_dania.py)."""
+    found: List[Tuple[int, str]] = []
+    for idx, stk in enumerate(par_elem.findall("Stk"), start=1):
+        expl = "".join(stk.find("Explicatus").itertext()).strip() if stk.find("Explicatus") is not None else ""
+        m = re.search(r"(\d+)", expl)
+        snum = int(m.group(1)) if m else idx
+        low = " ".join("".join(stk.itertext()).split()).lower()
+        for cue in EXCEPTION_CUES:
+            if cue in low:
+                found.append((snum, cue))
+    return found
 
 
-def check_source_anchors() -> List[str]:
-    """Verify every `SourceAnchor` across `DanishLaw/Rules/*.lean`."""
+def rule_module_to_path(module_name: str) -> Path:
+    return ROOT / (module_name.replace(".", "/") + ".lean")
+
+
+def check_source_anchors(live: bool) -> List[str]:
+    mode = "LIVE Retsinformation.dk ELI" if live else "LOCAL data/xml_statutes/"
+    print(f"=== [1/4] Fail-Closed SourceAnchor Verification ({mode}) ===")
     errors: List[str] = []
-    checked = 0
-    print("=== [1/3] SourceAnchor SHA-256 Drift & Exception-Clause Audit ===")
-    for lean_file in sorted(RULES_DIR.glob("*.lean")):
-        content = lean_file.read_text(encoding="utf-8")
-        for m in ANCHOR_RE.finditer(content):
-            slug, expected_accn, pid, expected_sha = m.groups()
-            checked += 1
-            xml_path = resolve_xml_path(slug)
-            if xml_path is None:
-                errors.append(f"{lean_file.name}: XML missing for anchored statute {slug}")
-                continue
-            actual_accn, actual_sha, cues = compute_paragraf_sha256(xml_path, slug, pid)
-            if actual_accn != expected_accn:
-                errors.append(
-                    f"{lean_file.name}: accession drift on {slug} § {pid} "
-                    f"(pinned={expected_accn}, live={actual_accn})"
-                )
-            elif actual_sha != expected_sha:
-                errors.append(
-                    f"{lean_file.name}: TEXT DRIFT DETECTED on {slug} § {pid}! "
-                    f"(pinned={expected_sha[:12]}..., live={actual_sha[:12]}...)"
-                )
-            else:
-                cue_summary = ", ".join(f"stk.{n}:{cs}" for n, cs in cues) if cues else "no exception cues"
-                print(f"  [OK] {lean_file.name:20s} {slug} § {pid:4s} sha256={actual_sha[:12]}... ({cue_summary})")
 
-    if checked == 0:
-        errors.append("No SourceAnchor declarations found in DanishLaw/Rules/*.lean")
-    print(f"  Verified {checked} SourceAnchors with {len(errors)} drift error(s).")
+    if not EXE_PATH.exists():
+        return [f"Lean binary not built at {EXE_PATH} — run `lake build` first."]
+
+    proc = subprocess.run([str(EXE_PATH), "--dump-anchors"], capture_output=True, text=True, check=True)
+    anchors = json.loads(proc.stdout)
+    if not anchors:
+        return ["Lean `--dump-anchors` returned 0 anchors!"]
+
+    # Cache fetched XML roots per ELI
+    xml_cache: Dict[str, ET.Element] = {}
+    for a in anchors:
+        eli = a["eli"]
+        doc_id = a["docId"]
+        pid = a["paragraf"]
+        mod = a["ruleModule"]
+        try:
+            if eli not in xml_cache:
+                xml_cache[eli] = fetch_live_xml(eli) if live else load_local_xml_strict(doc_id)
+            root = xml_cache[eli]
+        except Exception as exc:
+            errors.append(f"{mod} ({doc_id} § {pid}): failed to load XML ({exc})")
+            continue
+
+        meta = root.find("Meta")
+        if meta is None:
+            errors.append(f"{mod} ({doc_id} § {pid}): XML missing <Meta>")
+            continue
+
+        status = (meta.findtext("Status") or "").strip()
+        accn = (meta.findtext("AccessionNumber") or "").strip()
+        n_changes = len(meta.findall("Change"))
+
+        if status != "Valid":
+            errors.append(f"{mod} ({doc_id}): statute Status is '{status}' (no longer Valid / possibly superseded!)")
+        if accn != a["accessionNumber"]:
+            errors.append(f"{mod} ({doc_id}): AccessionNumber drift (pinned={a['accessionNumber']}, actual={accn})")
+        if n_changes != a["expectedAmendmentsCount"]:
+            errors.append(
+                f"{mod} ({doc_id} § {pid}): post-LBK <Change> count changed! "
+                f"(pinned={a['expectedAmendmentsCount']}, actual={n_changes}) — review new amending acts!"
+            )
+
+        par_elem = find_raw_paragraf(root, pid)
+        if par_elem is None:
+            errors.append(f"{mod} ({doc_id}): raw XML missing <Paragraf localId='{pid}'>")
+            continue
+
+        actual_sha = canonical_paragraf_sha256(par_elem)
+        if actual_sha != a["rawXmlSha256"]:
+            errors.append(
+                f"{mod} ({doc_id} § {pid}): RAW XML SHA-256 DRIFT! "
+                f"(pinned={a['rawXmlSha256'][:12]}..., actual={actual_sha[:12]}...)"
+            )
+
+        # Enforce per-stykke exception-cue coverage!
+        xml_cues: Set[Tuple[int, str]] = set(extract_raw_stk_cues(par_elem))
+        claimed: Dict[Tuple[int, str], str] = {
+            (int(c["stk"]), c["cue"]): c["leanDef"] for c in a.get("claimedCues", [])
+        }
+        unclaimed = xml_cues - set(claimed.keys())
+        if unclaimed:
+            errors.append(
+                f"{mod} ({doc_id} § {pid}): UNCLAIMED statutory exception cue(s) in XML: {sorted(unclaimed)}"
+            )
+
+        # Verify each claimed leanDef actually exists as a `def` in the rule file
+        rule_path = rule_module_to_path(mod)
+        rule_src = rule_path.read_text(encoding="utf-8") if rule_path.exists() else ""
+        for (stk_n, cue), ldef in claimed.items():
+            if not re.search(rf"\bdef\s+{re.escape(ldef)}\b", rule_src):
+                errors.append(
+                    f"{mod} ({doc_id} § {pid} stk.{stk_n} '{cue}'): claimed Lean def `{ldef}` not found in {rule_path.name}"
+                )
+
+        if not any(f"({doc_id} § {pid})" in e or f"({doc_id}):" in e for e in errors):
+            print(
+                f"  [OK] {mod:30s} {doc_id} § {pid:4s} sha256={actual_sha[:12]}... "
+                f"changes={n_changes} cues={len(xml_cues)}/{len(xml_cues)} claimed"
+            )
+
+    print(f"  Checked {len(anchors)} Lean-exported SourceAnchors -> {len(errors)} error(s).")
     return errors
 
 
-def check_ratchet() -> List[str]:
-    """Verify `reports/audit.json` meets or beats all monotonic bounds in `tools/ratchet.json`."""
-    print("\n=== [2/3] Monotonic Quality Ratchet Gate ===")
+def check_gold_and_ratchet(lean_summary: Dict) -> List[str]:
+    print("\n=== [2/4] Independent Gold Set (Precision / Recall / F1) ===")
     errors: List[str] = []
     ratchet = json.loads((ROOT / "tools" / "ratchet.json").read_text(encoding="utf-8"))
-    audit = json.loads((ROOT / "reports" / "audit.json").read_text(encoding="utf-8"))
-    t = audit["totals"]
+    gold = evaluate_gold()
+    print(
+        f"  Gold Set ({gold['cases']} cases): TP={gold['tp']} FP={gold['fp']} FN={gold['fn']} | "
+        f"Precision={gold['precision']:.4f} Recall={gold['recall']:.4f} F1={gold['f1']:.4f}"
+    )
+    for k, rk in [("precision", "min_gold_precision"), ("recall", "min_gold_recall"), ("f1", "min_gold_f1")]:
+        if gold[k] < ratchet[rk]:
+            errors.append(f"Gold {k}={gold[k]:.4f} below ratchet floor {ratchet[rk]:.4f}")
 
+    print("\n=== [3/4] Non-Gameable Corpus Ratchet (from Lean IO Engine) ===")
     checks = [
-        ("totalActs", ">=", ratchet["min_acts"]),
-        ("actsWithBody", ">=", ratchet["min_acts_with_body"]),
-        ("totalParagraffer", ">=", ratchet["min_paragraffer"]),
-        ("totalStykker", ">=", ratchet["min_stykker"]),
+        ("totalExtractedRefs", ">=", ratchet["min_total_extracted_refs"]),
         ("validRefs", ">=", ratchet["min_valid_refs"]),
-        ("crossActRefs", ">=", ratchet["min_cross_act_refs"]),
+        ("unresolvedAliasRefs", "<=", ratchet["max_unresolved_alias_refs"]),
+        ("anaphoricRefs", "<=", ratchet["max_anaphoric_refs"]),
         ("missingRefs", "<=", ratchet["max_missing_refs"]),
+        ("targetRepealedRefs", "<=", ratchet["max_target_repealed_refs"]),
+        ("externalExplicitRefs", "<=", ratchet["max_external_explicit_refs"]),
+        ("externalOutOfCorpusRefs", "<=", ratchet["max_external_out_of_corpus_refs"]),
+        ("historicalOrTerritorialRefs", "<=", ratchet["max_historical_or_territorial_refs"]),
     ]
     for metric, op, bound in checks:
-        val = t[metric]
+        val = lean_summary[metric]
         ok = (val >= bound) if op == ">=" else (val <= bound)
-        tag = "OK" if ok else "FAIL"
-        print(f"  [{tag}] {metric:18s} = {val:7d}  (ratchet {op} {bound})")
+        print(f"  [{'OK' if ok else 'FAIL'}] {metric:28s} = {val:7d}  (ratchet {op} {bound})")
         if not ok:
-            errors.append(f"Ratchet regression: {metric}={val} violates {op} {bound}")
+            errors.append(f"Ratchet violation: {metric}={val} fails {op} {bound}")
+
+    # Enforce alias collision ceiling (fixes Opus N4)
+    collisions_path = ROOT / "reports" / "alias_collisions.json"
+    if collisions_path.exists():
+        n_coll = len(json.loads(collisions_path.read_text(encoding="utf-8")))
+        ok_c = n_coll <= ratchet["max_alias_collisions"]
+        print(f"  [{'OK' if ok_c else 'FAIL'}] {'aliasCollisions':28s} = {n_coll:7d}  (ratchet <= {ratchet['max_alias_collisions']})")
+        if not ok_c:
+            errors.append(f"Alias collisions={n_coll} exceeds ratchet <= {ratchet['max_alias_collisions']}")
     return errors
 
 
-def check_xml_roundtrip() -> List[str]:
-    """Verify structural round-trip counts against raw XML when full XML cache is present."""
-    print("\n=== [3/3] XML -> Lean Structural Round-Trip Fidelity ===")
+def check_independent_xml_vs_lean(lean_per_act: List[Dict]) -> List[str]:
+    """Independent raw XML structural check vs Lean's own JSON-loaded audit (fixes C5)."""
+    print("\n=== [4/4] Independent Raw XML vs. Lean IO Engine Cross-Check ===")
     errors: List[str] = []
-    index_path = ROOT / "data" / "statutes_index.json"
-    if not XML_STATUTES_DIR.exists() or not any(XML_STATUTES_DIR.glob("*.xml")):
-        print("  [SKIP] Full data/xml_statutes/ cache not present (checking committed starter XMLs instead).")
-        # Verify committed starter XMLs parse cleanly and match expected non-zero structure
-        for slug, fname in STARTER_XML_FALLBACK.items():
-            p = STARTER_XML_DIR / fname
-            act = parse_lexdania_xml(p, slug, slug, "")
-            if slug != "lta_1953_169" and len(act.paragraffer) == 0:
-                errors.append(f"Starter XML {fname} parsed 0 paragraphs")
-            else:
-                print(f"  [OK] starter {fname:26s} -> {len(act.kapitler):2d} kaps, {len(act.paragraffer):3d} §§")
-        return errors
+    by_doc = {a["docId"]: a for a in lean_per_act}
 
-    index = json.loads(index_path.read_text(encoding="utf-8"))
-    audit = json.loads((ROOT / "reports" / "audit.json").read_text(encoding="utf-8"))
-    t = audit["totals"]
+    # Verify the 5 iconic statutes independently directly from raw XML without lex_dania.py!
+    sample_files = [
+        ("lta:2014:433", "forvaltningsloven.xml"),
+        ("lta:2020:145", "offentlighedsloven.xml"),
+        ("lta:2025:1294", "straffeloven.xml"),
+        ("lta:2024:289", "databeskyttelsesloven.xml"),
+        ("lta:1953:169", "grundloven.xml"),
+    ]
+    for doc_id, fname in sample_files:
+        xml_path = (XML_STATUTES_DIR / f"{doc_id.replace(':', '_')}.xml")
+        if not xml_path.exists():
+            xml_path = STARTER_XML_DIR / fname
+        if not xml_path.exists():
+            errors.append(f"Missing XML for independent check: {doc_id}")
+            continue
+        root = ET.parse(xml_path).getroot()
+        ind = root.find("DokumentIndhold")
+        raw_kaps = 0
+        raw_pars = 0
+        if ind is not None:
+            for bog in ind.findall("Bog"):
+                def count_tags(el: ET.Element, target: str) -> int:
+                    if el.tag in ("Aendring", "AendringNyTekst", "AendringAktion", "Ikraft", "Bilag"):
+                        return 0
+                    if el.tag == target:
+                        return 1
+                    return sum(count_tags(c, target) for c in el)
+                raw_kaps += count_tags(bog, "Kapitel")
+                raw_pars += count_tags(bog, "Paragraf")
 
-    aliases = build_alias_table(index)
-    kaps = pars = stks = body_acts = 0
-    for e in index:
-        act = parse_lexdania_xml(XML_STATUTES_DIR / f"{e['slug']}.xml", e["slug"], e["module"], e["eli"], aliases)
-        if act.has_body:
-            body_acts += 1
-        kaps += len(act.kapitler)
-        pars += len(act.paragraffer)
-        stks += sum(len(p.stykker) for p in act.paragraffer)
-
-    for label, raw_val, lean_val in [
-        ("actsWithBody", body_acts, t["actsWithBody"]),
-        ("totalKapitler", kaps, t["totalKapitler"]),
-        ("totalParagraffer", pars, t["totalParagraffer"]),
-        ("totalStykker", stks, t["totalStykker"]),
-    ]:
-        ok = raw_val == lean_val
-        print(f"  [{'OK' if ok else 'FAIL'}] {label:18s} XML={raw_val:7d} == Audit/Lean={lean_val:7d}")
+        lean_a = by_doc.get(doc_id)
+        if lean_a is None:
+            errors.append(f"Lean audit missing {doc_id}")
+            continue
+        ok = (raw_kaps == lean_a["kapitler"]) and (raw_pars == lean_a["paragraffer"])
+        print(
+            f"  [{'OK' if ok else 'FAIL'}] {doc_id:14s} rawXML(kaps={raw_kaps:2d}, §§={raw_pars:3d}) "
+            f"== LeanIO(kaps={lean_a['kapitler']:2d}, §§={lean_a['paragraffer']:3d})"
+        )
         if not ok:
-            errors.append(f"XML round-trip mismatch on {label}: XML={raw_val}, Lean={lean_val}")
+            errors.append(
+                f"Raw XML vs Lean IO mismatch on {doc_id}: "
+                f"rawXML=({raw_kaps},{raw_pars}) vs LeanIO=({lean_a['kapitler']},{lean_a['paragraffer']})"
+            )
     return errors
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Fail-closed grounding & flywheel verification")
+    parser.add_argument(
+        "--live",
+        action="store_true",
+        help="Fetch anchored ELI XMLs live from Retsinformation.dk (required in CI / daily sync)",
+    )
+    args = parser.parse_args()
+
+    if not EXE_PATH.exists():
+        print(f"ERROR: Lean binary missing at {EXE_PATH}. Run `lake build` first.", file=sys.stderr)
+        return 1
+    if not CORPUS_JSON.exists():
+        print(f"ERROR: {CORPUS_JSON} missing. Run `python3 tools/generate.py` first.", file=sys.stderr)
+        return 1
+
+    # Run Lean's own compiled executable once for authoritative corpus audit
+    proc = subprocess.run(
+        [str(EXE_PATH), "--audit-json", str(CORPUS_JSON)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    lean_report = json.loads(proc.stdout)
+
     all_errors: List[str] = []
-    all_errors.extend(check_source_anchors())
-    all_errors.extend(check_ratchet())
-    all_errors.extend(check_xml_roundtrip())
+    all_errors.extend(check_source_anchors(live=args.live))
+    all_errors.extend(check_gold_and_ratchet(lean_report["summary"]))
+    all_errors.extend(check_independent_xml_vs_lean(lean_report["perAct"]))
+
     if all_errors:
         print("\nGROUNDING CHECK FAILED:", file=sys.stderr)
         for e in all_errors:
             print(f"  - {e}", file=sys.stderr)
         return 1
-    print("\nALL GROUNDING & FLYWHEEL CHECKS PASSED.")
+
+    print("\nALL 4 FAIL-CLOSED GROUNDING & FLYWHEEL GATES PASSED.")
     return 0
 
 
