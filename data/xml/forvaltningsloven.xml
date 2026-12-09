@@ -1,0 +1,1994 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Dokument SchemaLocation="https://www.retsinformation.dk/offentlig/xml/schemas/2013/08/13/LBKH.Retsinfo.LexDania_2.1.xsd">
+  <Meta>
+    <DocumentType>LBK H#LOKDOK03</DocumentType>
+    <Rank>A</Rank>
+    <AccessionNumber>A20140043329</AccessionNumber>
+    <DocumentId>AA007686</DocumentId>
+    <UniqueDocumentId>161411</UniqueDocumentId>
+    <DocumentTitle>Bekendtgørelse af forvaltningsloven
+</DocumentTitle>
+    <Year>2014</Year>
+    <DiesSigni>2014-04-22</DiesSigni>
+    <DateOfSubmit id="submit_1" />
+    <StartDate REFid="submit_1">2014-05-03</StartDate>
+    <EndDate REFid="submit_1">2026-12-08</EndDate>
+    <Status>Valid</Status>
+    <Number>433</Number>
+    <PopularTitle>Forvaltningsloven</PopularTitle>
+    <AnnouncedIn>Lovtidende A</AnnouncedIn>
+    <DiesEdicti>2023-01-19</DiesEdicti>
+    <Change id="change_1" />
+    <Ref_Accn REFid="change_1">A20180050330</Ref_Accn>
+    <Ref_Af REFid="change_1">2018-05-23</Ref_Af>
+    <Ref_Text REFid="change_1">Lov om ændring af lov om retshåndhævende myndigheders behandling af personoplysninger, lov om massemediers informationsdatabaser og forskellige andre love (Konsekvensændringer som følge af databeskyttelsesloven og databeskyttelsesforordningen samt medieansvarslovens anvendelse på offentligt tilgængelige informationsdatabaser m.v.)</Ref_Text>
+    <Change id="change_2" />
+    <Ref_Accn REFid="change_2">A20240065530</Ref_Accn>
+    <Ref_Af REFid="change_2">2024-06-11</Ref_Af>
+    <Ref_Text REFid="change_2">Lov om ændring af lov om offentlighed i forvaltningen og forvaltningsloven (Styrket beskyttelse af offentligt ansatte i sager om aktindsigt)</Ref_Text>
+    <Republished>Nej</Republished>
+    <Sign id="sign" />
+    <Signature REFid="sign">Karen Hækkerup</Signature>
+    <Sub-Sign id="subsign" />
+    <Signature REFid="subsign">Carsten Madsen</Signature>
+    <PlaceOfSignature>Justitsministeriet</PlaceOfSignature>
+    <JournalNumber>Justitsmin., j.nr. 2014-760-0309</JournalNumber>
+    <Ministry>Justitsministeriet</Ministry>
+  </Meta>
+  <TitelGruppe>
+    <Titel>
+      <Linea>
+        <Char>Bekendtgørelse af forvaltningsloven</Char>
+      </Linea>
+    </Titel>
+  </TitelGruppe>
+  <DokumentIndhold>
+    <Indledning>
+      <Exitus>
+        <Linea>
+          <Char>Herved bekendtgøres forvaltningsloven, jf. lovbekendtgørelse nr. 988 af 9. oktober 2012, med de ændringer, der følger af § 1 i lov nr. 638 af 12. juni 2013 og § 1 i lov nr. 1624 af 26. december 2013.</Char>
+        </Linea>
+      </Exitus>
+    </Indledning>
+    <Bog id="Bog0">
+      <Afsnit id="Afs0">
+        <Kapitel id="Kap1">
+          <Explicatus>Kapitel 1</Explicatus>
+          <Rubrica>
+            <Linea>
+              <Char>Lovens almindelige anvendelsesområde</Char>
+            </Linea>
+          </Rubrica>
+          <ParagrafGruppe id="Kap1_X1">
+            <Paragraf id="Par1" localId="1">
+              <Explicatus>§ 1.</Explicatus>
+              <Stk id="Par1_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Loven gælder for alle dele af den offentlige forvaltning.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par1_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Loven gælder desuden for al virksomhed, der udøves af</Char>
+                  </Linea>
+                </Exitus>
+                <Exitus>
+                  <Index id="Par1_Stk2_X1">
+                    <Indentatio formaInd="Nummer" id="Par1_Stk2_Num1">
+                      <Explicatus>1)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>selvejende institutioner, foreninger, fonde m.v., der er oprettet ved lov eller i henhold til lov, og</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par1_Stk2_Num2">
+                      <Explicatus>2)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>selvejende institutioner, foreninger, fonde m.v., der er oprettet på privatretligt grundlag, og som udøver offentlig virksomhed af mere omfattende karakter og er undergivet intensiv offentlig regulering, intensivt offentlig tilsyn og intensiv offentlig kontrol.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                  </Index>
+                </Exitus>
+              </Stk>
+              <Stk id="Par1_Stk3">
+                <Explicatus>Stk. 3.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Vedkommende minister kan efter forhandling med justitsministeren fastsætte regler om, at loven helt eller delvis skal gælde for nærmere angivne selskaber, institutioner, foreninger m.v., som ikke er omfattet af stk. 2.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Det gælder dog kun, hvis udgifterne ved deres virksomhed overvejende dækkes af statslige, regionale eller kommunale midler, eller i det omfang de ved eller i henhold til lov har fået tillagt beføjelse til at træffe afgørelser på det offentliges vegne.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Vedkommende minister kan herunder fastsætte nærmere regler om opbevaring af dokumenter m.v. og om tavshedspligt.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par2" localId="2">
+              <Explicatus>§ 2.</Explicatus>
+              <Stk id="Par2_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Loven gælder for behandlingen af sager, hvori der er eller vil blive truffet afgørelse af en forvaltningsmyndighed.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par2_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelserne i kapitel 2 om inhabilitet gælder også for behandlingen af sager om indgåelse af kontraktsforhold eller lignende privatretlige dispositioner.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par2_Stk3">
+                <Explicatus>Stk. 3.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelserne i kapitel 8 og 8 a gælder for al virksomhed, der udøves inden for den offentlige forvaltning.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par2_Stk4">
+                <Explicatus>Stk. 4.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Vedkommende minister kan efter forhandling med justitsministeren fastsætte regler om, at lovens bestemmelser i øvrigt helt eller delvis skal gælde for anden forvaltningsvirksomhed end nævnt i stk. 1.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+        </Kapitel>
+        <Kapitel id="Kap2">
+          <Explicatus>Kapitel 2</Explicatus>
+          <Rubrica>
+            <Linea>
+              <Char>Inhabilitet</Char>
+            </Linea>
+          </Rubrica>
+          <ParagrafGruppe id="Kap2_X1">
+            <Paragraf id="Par3" localId="3">
+              <Explicatus>§ 3.</Explicatus>
+              <Stk id="Par3_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Den, der virker inden for den offentlige forvaltning, er inhabil i forhold til en bestemt sag, hvis</Char>
+                  </Linea>
+                </Exitus>
+                <Exitus>
+                  <Index id="Par3_Stk1_X1">
+                    <Indentatio formaInd="Nummer" id="Par3_Stk1_Num1">
+                      <Explicatus>1)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>vedkommende selv har en særlig personlig eller økonomisk interesse i sagens udfald eller er eller tidligere i samme sag har været repræsentant for nogen, der har en sådan interesse,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par3_Stk1_Num2">
+                      <Explicatus>2)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>vedkommendes ægtefælle, beslægtede eller besvogrede i op- eller nedstigende linie eller i sidelinien så nær som søskendebørn eller andre nærstående har en særlig personlig eller økonomisk interesse i sagens udfald eller er repræsentant for nogen, der har en sådan interesse,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par3_Stk1_Num3">
+                      <Explicatus>3)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>vedkommende deltager i ledelsen af eller i øvrigt har en nær tilknytning til et selskab, en forening eller en anden privat juridisk person, der har en særlig interesse i sagens udfald,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par3_Stk1_Num4">
+                      <Explicatus>4)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>sagen vedrører klage over eller udøvelse af kontrol- eller tilsynsvirksomhed over for en anden offentlig myndighed, og vedkommende tidligere hos denne myndighed har medvirket ved den afgørelse eller ved gennemførelsen af de foranstaltninger, sagen angår, eller</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par3_Stk1_Num5">
+                      <Explicatus>5)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>der i øvrigt foreligger omstændigheder, som er egnede til at vække tvivl om vedkommendes upartiskhed.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                  </Index>
+                </Exitus>
+              </Stk>
+              <Stk id="Par3_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Inhabilitet foreligger dog ikke, hvis der som følge af interessens karakter eller styrke, sagens karakter eller den pågældendes funktioner i forbindelse med sagsbehandlingen ikke kan antages at være fare for, at afgørelsen i sagen vil kunne blive påvirket af uvedkommende hensyn.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par3_Stk3">
+                <Explicatus>Stk. 3.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Den, der er inhabil i forhold til en sag, må ikke træffe afgørelse, deltage i afgørelsen eller i øvrigt medvirke ved behandlingen af den pågældende sag.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par4" localId="4">
+              <Explicatus>§ 4.</Explicatus>
+              <Stk id="Par4_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelserne i § 3 gælder ikke, hvis det ville være umuligt eller forbundet med væsentlige vanskeligheder eller betænkelighed at lade en anden træde i den pågældendes sted under sagens behandling.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par4_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>For medlemmer af en kollegial forvaltningsmyndighed gælder bestemmelserne i § 3, selv om en stedfortræder ikke kan indkaldes.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Bestemmelsen gælder dog ikke, hvis myndigheden ville miste sin beslutningsdygtighed eller det af hensyn til myndighedens sammensætning ville give anledning til væsentlig betænkelighed, dersom medlemmet ikke kunne deltage i sagens behandling, og behandlingen ikke kan udsættes uden væsentlig skade for offentlige eller private interesser.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par4_Stk3">
+                <Explicatus>Stk. 3.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Ved kollegiale forvaltningsmyndigheders valg af medlemmer til hverv kan et medlem uanset bestemmelserne i § 3 deltage, selv om medlemmet er bragt i forslag.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Bestemmelserne i § 3 gælder ikke for regionsråds eller kommunalbestyrelsers beslutninger om vederlag m.v. til medlemmer.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par5" localId="5">
+              <Explicatus>§ 5.</Explicatus>
+              <Stk id="Par5_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Vedkommende minister kan efter forhandling med justitsministeren for bestemte områder fastsætte regler, der fastlægger den nærmere rækkevidde af bestemmelserne i §§ 3 og 4.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par6" localId="6">
+              <Explicatus>§ 6.</Explicatus>
+              <Stk id="Par6_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Den, der er bekendt med, at der for den pågældendes vedkommende foreligger forhold, som er nævnt i § 3, stk. 1, skal snarest underrette sin foresatte inden for myndigheden herom, medmindre det er åbenbart, at forholdet er uden betydning.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>For så vidt angår medlemmer af en kollegial forvaltningsmyndighed gives underretningen til myndigheden.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par6_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Spørgsmålet om, hvorvidt en person er inhabil, afgøres af den i stk. 1 nævnte myndighed.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par6_Stk3">
+                <Explicatus>Stk. 3.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Vedkommende må ikke selv deltage i behandlingen og afgørelsen af spørgsmålet om inhabilitet, jfr.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>dog § 4, stk. 1 og 2.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Dette gælder dog ikke på områder, hvor andet er fastsat i henhold til lov.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+        </Kapitel>
+        <Kapitel id="Kap3">
+          <Explicatus>Kapitel 3</Explicatus>
+          <Rubrica>
+            <Linea>
+              <Char>Vejledning og repræsentation m.v.</Char>
+            </Linea>
+          </Rubrica>
+          <ParagrafGruppe id="Kap3_X1">
+            <Paragraf id="Par7" localId="7">
+              <Explicatus>§ 7.</Explicatus>
+              <Stk id="Par7_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>En forvaltningsmyndighed skal i fornødent omfang yde vejledning og bistand til personer, der retter henvendelse om spørgsmål inden for myndighedens sagsområde.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par7_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Modtager en forvaltningsmyndighed en skriftlig henvendelse, som ikke vedrører dens sagsområde, videresendes henvendelsen så vidt muligt til rette myndighed.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par8" localId="8">
+              <Explicatus>§ 8.</Explicatus>
+              <Stk id="Par8_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Den, der er part i en sag, kan på ethvert tidspunkt af sagens behandling lade sig repræsentere eller bistå af andre.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Myndigheden kan dog kræve, at parten medvirker personligt, når det er af betydning for sagens afgørelse.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par8_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelsen i stk. 1, 1. pkt., gælder ikke, hvis partens interesse i at kunne lade sig repræsentere eller bistå findes at burde vige for væsentlige hensyn til offentlige eller private interesser, eller hvor andet er fastsat ved lov.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+        </Kapitel>
+        <Kapitel id="Kap4">
+          <Explicatus>Kapitel 4</Explicatus>
+          <Rubrica>
+            <Linea>
+              <Char>Partens aktindsigt</Char>
+            </Linea>
+          </Rubrica>
+          <ParagrafGruppe id="Kap4_X1">
+            <Rubrica>
+              <Linea>
+                <Char>Retten til aktindsigt</Char>
+              </Linea>
+            </Rubrica>
+            <Paragraf id="Par9" localId="9">
+              <Explicatus>§ 9.</Explicatus>
+              <Stk id="Par9_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Den, der er part i en sag, hvori der er eller vil blive truffet afgørelse af en forvaltningsmyndighed, kan forlange at blive gjort bekendt med sagens dokumenter.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par9_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>En parts ret til aktindsigt omfatter med de i §§ 12-15 b nævnte undtagelser</Char>
+                  </Linea>
+                </Exitus>
+                <Exitus>
+                  <Index id="Par9_Stk2_X1">
+                    <Indentatio formaInd="Nummer" id="Par9_Stk2_Num1">
+                      <Explicatus>1)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>alle dokumenter, der vedrører sagen, og</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par9_Stk2_Num2">
+                      <Explicatus>2)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>indførelser i journaler, registre og andre fortegnelser vedrørende den pågældende sags dokumenter.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                  </Index>
+                </Exitus>
+              </Stk>
+              <Stk id="Par9_Stk3">
+                <Explicatus>Stk. 3.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Den, der ansøger eller har ansøgt om ansættelse eller forfremmelse i det offentliges tjeneste, kan dog kun forlange at blive gjort bekendt med de dokumenter m.v., der vedrører den pågældendes egne forhold.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par9_Stk4">
+                <Explicatus>Stk. 4.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Retten til aktindsigt efter stk. 2, nr. 1, i et dokument, der er afsendt af myndigheden m.v. til andre end den part, der anmoder om aktindsigt, gælder først fra dagen efter afsendelsen af dokumentet.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par9_Stk5">
+                <Explicatus>Stk. 5.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelser om tavshedspligt for personer, der virker i offentlig tjeneste eller hverv, begrænser ikke pligten til at give aktindsigt efter dette kapitel, jf. dog § 15 a, stk. 1.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+          <ParagrafGruppe id="Kap4_X2">
+            <Rubrica>
+              <Linea>
+                <Char>Identifikationskravet</Char>
+              </Linea>
+            </Rubrica>
+            <Paragraf id="Par9a" localId="9a">
+              <Explicatus>§ 9 a.</Explicatus>
+              <Stk id="Par9a_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>En anmodning om aktindsigt skal angive den sag, hvis dokumenter den pågældende part ønsker at blive gjort bekendt med.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+          <ParagrafGruppe id="Kap4_X3">
+            <Rubrica>
+              <Linea>
+                <Char>Udsættelse af sagen</Char>
+              </Linea>
+            </Rubrica>
+            <Paragraf id="Par9b" localId="9b">
+              <Explicatus>§ 9 b.</Explicatus>
+              <Stk id="Par9b_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Fremsætter en part under sagens behandling anmodning om aktindsigt, og denne anmodning efter loven skal imødekommes, udsættes sagens afgørelse, indtil der er givet parten adgang til at gøre sig bekendt med dokumenterne.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par9b_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelsen i stk. 1 gælder dog ikke, hvis udsættelse vil medføre overskridelse af en lovbestemt frist for sagens afgørelse, eller hvis partens interesse i, at sagens afgørelse udsættes, findes at burde vige for væsentlige hensyn til offentlige eller private interesser, der taler imod en sådan udsættelse.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+          <ParagrafGruppe id="Kap4_X4">
+            <Rubrica>
+              <Linea>
+                <Char>Meroffentlighedsprincippet</Char>
+              </Linea>
+            </Rubrica>
+            <Paragraf id="Par10" localId="10">
+              <Explicatus>§ 10.</Explicatus>
+              <Stk id="Par10_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Det skal i forbindelse med behandlingen af en anmodning om aktindsigt overvejes, om der kan gives aktindsigt i dokumenter og oplysninger i videre omfang, end hvad der følger af §§ 12-15 b.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Der kan gives aktindsigt i videre omfang, medmindre det vil være i strid med anden lovgivning, herunder regler om tavshedspligt og regler i lov om behandling af personoplysninger.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par10_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Stk. 1 gælder også i forbindelse med behandlingen af en anmodning om aktindsigt i dokumenter og oplysninger, som indgår i sager, der er undtaget fra aktindsigt efter § 11.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+          <ParagrafGruppe id="Kap4_X5">
+            <Rubrica>
+              <Linea>
+                <Char>Undtagelse af sager</Char>
+              </Linea>
+            </Rubrica>
+            <Paragraf id="Par11" localId="11">
+              <Explicatus>§ 11.</Explicatus>
+              <Stk id="Par11_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelserne i dette kapitel gælder ikke sager om strafferetlig forfølgning af lovovertrædelser, jf. dog § 18.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par11_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>I forbindelse med varetægtsfængsling og fuldbyrdelse af fængselsstraf og forvaring gælder bestemmelserne i dette kapitel endvidere ikke sager om</Char>
+                  </Linea>
+                </Exitus>
+                <Exitus>
+                  <Index id="Par11_Stk2_X1">
+                    <Indentatio formaInd="Nummer" id="Par11_Stk2_Num1">
+                      <Explicatus>1)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>valg af varetægtsfængsel eller afsoningsinstitution,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par11_Stk2_Num2">
+                      <Explicatus>2)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>overførelse til andet varetægtsfængsel eller anden afsoningsinstitution,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par11_Stk2_Num3">
+                      <Explicatus>3)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>overførelse til anden afdeling i et varetægtsfængsel eller en afsoningsinstitution,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par11_Stk2_Num4">
+                      <Explicatus>4)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>udelukkelse fra fællesskab og</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par11_Stk2_Num5">
+                      <Explicatus>5)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>straffuldbyrdelsens iværksættelse, udsættelse og benådning og fuldbyrdelse af straf på bopælen under intensiv overvågning og kontrol, for så vidt angår oplysninger, der er indhentet for at belyse hensynet til politiets forebyggende virksomhed som nævnt i § 10, nr. 2, § 12, stk. 1, og § 78 a, stk. 3, i lov om fuldbyrdelse af straf m.v.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                  </Index>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+          <ParagrafGruppe id="Kap4_X6">
+            <Rubrica>
+              <Linea>
+                <Char>Undtagelse af dokumenter</Char>
+              </Linea>
+            </Rubrica>
+            <Paragraf id="Par12" localId="12">
+              <Explicatus>§ 12.</Explicatus>
+              <Stk id="Par12_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Retten til aktindsigt omfatter ikke en myndigheds interne arbejdsdokumenter.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Som interne arbejdsdokumenter anses dokumenter, der ikke er afgivet til udenforstående.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par12_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Dokumenter omfattet af stk. 1, der afgives til udenforstående, mister deres interne karakter, medmindre afgivelsen sker af retlige grunde, til forskningsmæssig brug eller af andre lignende grunde.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par13" localId="13">
+              <Explicatus>§ 13.</Explicatus>
+              <Stk id="Par13_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Retten til aktindsigt omfatter uanset bestemmelserne i § 12 interne arbejdsdokumenter, som foreligger i endelig form, når</Char>
+                  </Linea>
+                </Exitus>
+                <Exitus>
+                  <Index id="Par13_Stk1_X1">
+                    <Indentatio formaInd="Nummer" id="Par13_Stk1_Num1">
+                      <Explicatus>1)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>dokumenterne alene gengiver indholdet af myndighedens endelige beslutning vedrørende en sags afgørelse,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par13_Stk1_Num2">
+                      <Explicatus>2)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>dokumenterne alene indeholder en gengivelse af oplysninger, som myndigheden har haft pligt til at notere efter lov om offentlighed i forvaltningen, eller</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par13_Stk1_Num3">
+                      <Explicatus>3)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>dokumenterne er selvstændige dokumenter, der er udarbejdet af en myndighed for at tilvejebringe bevismæssig eller anden tilsvarende klarhed med hensyn til en sags faktiske omstændigheder.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                  </Index>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par14" localId="14">
+              <Explicatus>§ 14.</Explicatus>
+              <Stk id="Par14_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Retten til aktindsigt omfatter ikke:</Char>
+                  </Linea>
+                </Exitus>
+                <Exitus>
+                  <Index id="Par14_Stk1_X1">
+                    <Indentatio formaInd="Nummer" id="Par14_Stk1_Num1">
+                      <Explicatus>1)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>Statsrådsprotokoller, referater af møder mellem ministre og dokumenter, der udarbejdes af en myndighed til brug for sådanne møder.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par14_Stk1_Num2">
+                      <Explicatus>2)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>Dokumenter, der udveksles i forbindelse med, at en myndighed udfører sekretariatsopgaver for en anden myndighed.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par14_Stk1_Num3">
+                      <Explicatus>3)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>Myndigheders brevveksling med sagkyndige til brug i retssager eller ved overvejelse af, om retssag bør føres.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                  </Index>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+          <ParagrafGruppe id="Kap4_X7">
+            <Rubrica>
+              <Linea>
+                <Char>Meddelelse af faktiske oplysninger og eksterne faglige vurderinger</Char>
+              </Linea>
+            </Rubrica>
+            <Paragraf id="Par14a" localId="14a">
+              <Explicatus>§ 14 a.</Explicatus>
+              <Stk id="Par14a_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Retten til aktindsigt i dokumenter omfattet af § 12 og § 14 omfatter uanset disse bestemmelser oplysninger om en sags faktiske grundlag, i det omfang oplysningerne er relevante for sagens afgørelse.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Det samme gælder oplysninger om eksterne faglige vurderinger, som findes i sådanne dokumenter, der er omfattet af § 12 og § 14, nr. 1 og 2.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par14a_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Stk. 1 gælder ikke, i det omfang de pågældende oplysninger fremgår af andre dokumenter, som udleveres i forbindelse med aktindsigten.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+          <ParagrafGruppe id="Kap4_X8">
+            <Rubrica>
+              <Linea>
+                <Char>Meddelelse af interne faglige vurderinger</Char>
+              </Linea>
+            </Rubrica>
+            <Paragraf id="Par14b" localId="14b">
+              <Explicatus>§ 14 b.</Explicatus>
+              <Stk id="Par14b_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>I sager, hvor det er almindelig praksis at indhente eksterne faglige vurderinger af spørgsmål til brug for afgørelsen af den pågældende type sager, omfatter retten til aktindsigt oplysninger om interne faglige vurderinger i endelig form, som måtte være foretaget af de pågældende spørgsmål.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+          <ParagrafGruppe id="Kap4_X9">
+            <Rubrica>
+              <Linea>
+                <Char>Undtagelse af oplysninger</Char>
+              </Linea>
+            </Rubrica>
+            <Paragraf id="Par15" localId="15">
+              <Explicatus>§ 15.</Explicatus>
+              <Stk id="Par15_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Retten til aktindsigt kan begrænses på grund af afgørende hensyn til statens sikkerhed eller rigets forsvar, medmindre partens interesse i at kunne benytte kendskab til sagens dokumenter til varetagelse af sit tarv taler imod.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par15a" localId="15a">
+              <Explicatus>§ 15 a.</Explicatus>
+              <Stk id="Par15a_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Retten til aktindsigt kan af hensyn til rigets udenrigspolitiske interesser m.v., herunder forholdet til andre lande eller internationale organisationer, begrænses, i det omfang fortrolighed følger af EU-retlige eller folkeretlige forpligtelser el.lign.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par15a_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Retten til aktindsigt kan herudover begrænses, i det omfang partens interesse i at kunne benytte kendskab til sagens dokumenter til varetagelse af sit tarv findes at burde vige for afgørende hensyn til rigets udenrigspolitiske interesser m.v., herunder forholdet til andre lande eller internationale organisationer.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par15b" localId="15b">
+              <Explicatus>§ 15 b.</Explicatus>
+              <Stk id="Par15b_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Retten til aktindsigt kan begrænses, i det omfang partens interesse i at kunne benytte kendskab til sagens dokumenter til varetagelse af sit tarv findes at burde vige for afgørende hensyn til</Char>
+                  </Linea>
+                </Exitus>
+                <Exitus>
+                  <Index id="Par15b_Stk1_X1">
+                    <Indentatio formaInd="Nummer" id="Par15b_Stk1_Num1">
+                      <Explicatus>1)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>forebyggelse, opklaring og forfølgning af lovovertrædelser, straffuldbyrdelse og lign.</Char>
+                        </Linea>
+                        <Linea>
+                          <Char>samt beskyttelse af sigtede, vidner eller andre i sager om strafferetlig eller disciplinær forfølgning,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par15b_Stk1_Num2">
+                      <Explicatus>2)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>gennemførelse af offentlig kontrol-, regulerings- eller planlægningsvirksomhed eller af påtænkte foranstaltninger i henhold til skatte- og afgiftslovgivningen,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par15b_Stk1_Num3">
+                      <Explicatus>3)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>det offentliges økonomiske interesser, herunder udførelsen af det offentliges forretningsvirksomhed,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par15b_Stk1_Num4">
+                      <Explicatus>4)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>forskeres og kunstneres originale ideer samt foreløbige forskningsresultater og manuskripter eller</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par15b_Stk1_Num5">
+                      <Explicatus>5)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>private og offentlige interesser, hvor hemmeligholdelse efter forholdets særlige karakter er påkrævet.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                  </Index>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+          <ParagrafGruppe id="Kap4_X10">
+            <Rubrica>
+              <Linea>
+                <Char>Meddelelse af aktindsigt i en del af et dokument</Char>
+              </Linea>
+            </Rubrica>
+            <Paragraf id="Par15c" localId="15c">
+              <Explicatus>§ 15 c.</Explicatus>
+              <Stk id="Par15c_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Hvis de hensyn, der er nævnt i §§ 15-15 b, kun gør sig gældende for en del af et dokument, skal der meddeles parten aktindsigt i dokumentets øvrige indhold.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Det gælder dog ikke, hvis</Char>
+                  </Linea>
+                </Exitus>
+                <Exitus>
+                  <Index id="Par15c_Stk1_X1">
+                    <Indentatio formaInd="Nummer" id="Par15c_Stk1_Num1">
+                      <Explicatus>1)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>det vil medføre en prisgivelse af det eller de hensyn, der er nævnt i §§ 15-15 b,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par15c_Stk1_Num2">
+                      <Explicatus>2)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>det vil indebære, at der gives en klart vildledende information, eller</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par15c_Stk1_Num3">
+                      <Explicatus>3)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>det resterende indhold i dokumentet ikke har et forståeligt eller sammenhængende meningsindhold.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                  </Index>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+          <ParagrafGruppe id="Kap4_X11">
+            <Rubrica>
+              <Linea>
+                <Char>Behandlingen af anmodninger om aktindsigt og klageadgang</Char>
+              </Linea>
+            </Rubrica>
+            <Paragraf id="Par16" localId="16">
+              <Explicatus>§ 16.</Explicatus>
+              <Stk id="Par16_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Afgørelsen af, om en anmodning om aktindsigt skal imødekommes, træffes af den myndighed, der i øvrigt har afgørelsen af den pågældende sag.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par16_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Vedkommende myndighed m.v. afgør snarest, om partens anmodning om aktindsigt kan imødekommes.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>En anmodning om aktindsigt skal færdigbehandles inden 7 arbejdsdage efter modtagelsen, medmindre dette på grund af f.eks. sagens omfang eller kompleksitet undtagelsesvis ikke er muligt.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Den aktindsigtssøgende skal i givet fald underrettes om grunden til fristoverskridelsen og om, hvornår anmodningen kan forventes færdigbehandlet.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par16_Stk3">
+                <Explicatus>Stk. 3.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Dokumenterne skal udleveres i den form, som parten ønsker.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Dette gælder dog ikke, hvis det er umuligt eller meget vanskeligt eller der foreligger tungtvejende modhensyn.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par16_Stk4">
+                <Explicatus>Stk. 4.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Afgørelser om aktindsigtsspørgsmål kan påklages særskilt til den myndighed, som er klageinstans i forhold til afgørelsen af den sag, anmodningen om aktindsigt vedrører.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Bestemmelsen i § 9 b gælder tilsvarende.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par16_Stk5">
+                <Explicatus>Stk. 5.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Vedkommende minister kan fastsætte regler, der fraviger bestemmelserne i stk. 1 og stk. 4, 1. pkt.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par16_Stk6">
+                <Explicatus>Stk. 6.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Justitsministeren fastsætter regler om betaling for udlevering af dokumenter.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par17" localId="17">
+              <Explicatus>§ 17.</Explicatus>
+              <Stk id="Par17_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Hvor adgangen til at påklage afgørelsen i en sag er tidsbegrænset og begæringen om aktindsigt fremsættes efter, at afgørelsen er meddelt parten, men inden klagefristens udløb, kan myndigheden bestemme, at klagefristen afbrydes.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Klagefristen løber i så fald videre fra det tidspunkt, hvor aktindsigt er meddelt parten eller er afslået, dog med mindst 14 dage.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Underretning om, hvornår klagefristen herefter udløber, skal samtidig gives til andre klageberettigede, der har fået skriftlig meddelelse om selve afgørelsen.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+          <ParagrafGruppe id="Kap4_X12">
+            <Rubrica>
+              <Linea>
+                <Char>Aktindsigt i straffesager</Char>
+              </Linea>
+            </Rubrica>
+            <Paragraf id="Par18" localId="18">
+              <Explicatus>§ 18.</Explicatus>
+              <Stk id="Par18_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>En part i en straffesag kan, når sagen er afgjort, forlange at blive gjort bekendt med sagens dokumenter i det omfang, dette er rimeligt begrundet af hensyn til varetagelse af den pågældendes interesser, og hensynet til forebyggelse, opklaring og forfølgning af lovovertrædelser eller særlige hensyn til beskyttelse af sigtede, vidner eller andre ikke taler herimod.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Bestemmelserne i §§ 12-14 gælder tilsvarende.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par18_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelsen i stk. 1 omfatter ikke dokumenter hos politiet eller anklagemyndigheden.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par18_Stk3">
+                <Explicatus>Stk. 3.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Afgørelsen af, om og i hvilken form en begæring om aktindsigt kan imødekommes efter stk. 1, træffes af den myndighed, der har truffet den administrative beslutning i straffesagen.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Afgørelsen kan påklages til vedkommende overordnede forvaltningsmyndighed.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Justitsministeren fastsætter regler om betaling for afskrifter og kopier.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+        </Kapitel>
+        <Kapitel id="Kap5">
+          <Explicatus>Kapitel 5</Explicatus>
+          <Rubrica>
+            <Linea>
+              <Char>Partshøring</Char>
+            </Linea>
+          </Rubrica>
+          <ParagrafGruppe id="Kap5_X1">
+            <Paragraf id="Par19" localId="19">
+              <Explicatus>§ 19.</Explicatus>
+              <Stk id="Par19_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Kan en part ikke antages at være bekendt med, at myndigheden er i besiddelse af bestemte oplysninger om en sags faktiske grundlag eller eksterne faglige vurderinger, må der ikke træffes afgørelse, før myndigheden har gjort parten bekendt med oplysningerne eller vurderingerne og givet denne lejlighed til at fremkomme med en udtalelse.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Det gælder dog kun, hvis oplysningerne eller vurderingerne er til ugunst for den pågældende part og er af væsentlig betydning for sagens afgørelse.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Myndigheden kan fastsætte en frist for afgivelsen af den nævnte udtalelse.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par19_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelsen i stk. 1 gælder ikke, hvis</Char>
+                  </Linea>
+                </Exitus>
+                <Exitus>
+                  <Index id="Par19_Stk2_X1">
+                    <Indentatio formaInd="Nummer" id="Par19_Stk2_Num1">
+                      <Explicatus>1)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>det efter oplysningernes eller vurderingernes karakter og sagens beskaffenhed må anses for ubetænkeligt at træffe afgørelse i sagen på det foreliggende grundlag,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par19_Stk2_Num2">
+                      <Explicatus>2)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>udsættelse vil medføre overskridelse af en lovbestemt frist for sagens afgørelse,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par19_Stk2_Num3">
+                      <Explicatus>3)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>partens interesse i, at sagens afgørelse udsættes, findes at burde vige for væsentlige hensyn til offentlige eller private interesser, der taler imod en sådan udsættelse,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par19_Stk2_Num4">
+                      <Explicatus>4)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>parten ikke har ret til aktindsigt efter reglerne i kapitel 4 med hensyn til de pågældende oplysninger,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par19_Stk2_Num5">
+                      <Explicatus>5)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>den påtænkte afgørelse vil berøre en videre, ubestemt kreds af personer, virksomheder m.v., eller hvis forelæggelsen af oplysningerne eller vurderingerne for parten i øvrigt vil være forbundet med væsentlige vanskeligheder, eller</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par19_Stk2_Num6">
+                      <Explicatus>6)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>der ved lov er fastsat særlige bestemmelser, der sikrer parten adgang til at gøre sig bekendt med grundlaget for den påtænkte afgørelse og til at afgive en udtalelse til sagen, inden afgørelsen træffes.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                  </Index>
+                </Exitus>
+              </Stk>
+              <Stk id="Par19_Stk3">
+                <Explicatus>Stk. 3.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Vedkommende minister kan efter forhandling med justitsministeren fastsætte regler om, at nærmere angivne sagsområder, hvor bestemmelserne i stk. 2, nr. 1 eller 5, i almindelighed vil finde anvendelse, ikke skal være omfattet af bestemmelsen i stk. 1.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par20" localId="20">
+              <Explicatus>§ 20.</Explicatus>
+              <Stk id="Par20_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>I sager, hvor myndigheden efter anmodning fra en part kan ændre afgørelsen, kan myndigheden undlade at foretage partshøring, hvis sagens karakter og hensynet til parten selv taler for det.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par20_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Er partshøring undladt i medfør af stk. 1, skal afgørelsen ledsages af de oplysninger, som parten ellers skulle være gjort bekendt med efter bestemmelsen i § 19.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Parten skal samtidig gøres bekendt med adgangen til at få sagen genoptaget.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Myndigheden kan fastsætte en frist for fremsættelse af begæring om genoptagelse.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par20_Stk3">
+                <Explicatus>Stk. 3.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Hvor adgangen til at påklage den trufne afgørelse til en anden forvaltningsmyndighed er tidsbegrænset og begæringen om sagens genoptagelse fremsættes inden klagefristens udløb, afbrydes klagefristen.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Klagefristen løber i så fald videre fra det tidspunkt, hvor den nye afgørelse er meddelt parten, dog med mindst 14 dage.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+          <ParagrafGruppe id="Kap5_X2">
+            <Rubrica>
+              <Linea>
+                <Char>Retten til at afgive udtalelse</Char>
+              </Linea>
+            </Rubrica>
+            <Paragraf id="Par21" localId="21">
+              <Explicatus>§ 21.</Explicatus>
+              <Stk id="Par21_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Den, der er part i en sag, kan på ethvert tidspunkt af sagens behandling forlange, at sagens afgørelse udsættes, indtil parten har afgivet en udtalelse til sagen.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Myndigheden kan fastsætte en frist for afgivelsen af den nævnte udtalelse.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par21_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelsen i stk. 1 gælder ikke, hvis</Char>
+                  </Linea>
+                </Exitus>
+                <Exitus>
+                  <Index id="Par21_Stk2_X1">
+                    <Indentatio formaInd="Nummer" id="Par21_Stk2_Num1">
+                      <Explicatus>1)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>udsættelse vil medføre overskridelse af en lovbestemt frist for sagens afgørelse,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par21_Stk2_Num2">
+                      <Explicatus>2)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>partens interesse i, at sagens afgørelse udsættes, findes at burde vige for væsentlige hensyn til offentlige eller private interesser, der taler imod en sådan udsættelse, eller</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par21_Stk2_Num3">
+                      <Explicatus>3)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>der ved lov er fastsat særlige bestemmelser, der sikrer parten adgang til at afgive en udtalelse til sagen, inden afgørelsen træffes.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                  </Index>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+        </Kapitel>
+        <Kapitel id="Kap6">
+          <Explicatus>Kapitel 6</Explicatus>
+          <Rubrica>
+            <Linea>
+              <Char>Begrundelse m.v.</Char>
+            </Linea>
+          </Rubrica>
+          <ParagrafGruppe id="Kap6_X1">
+            <Paragraf id="Par22" localId="22">
+              <Explicatus>§ 22.</Explicatus>
+              <Stk id="Par22_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>En afgørelse skal, når den meddeles skriftligt, være ledsaget af en begrundelse, medmindre afgørelsen fuldt ud giver den pågældende part medhold.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par23" localId="23">
+              <Explicatus>§ 23.</Explicatus>
+              <Stk id="Par23_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Den, der har fået en afgørelse meddelt mundtligt, kan forlange at få en skriftlig begrundelse for afgørelsen, medmindre afgørelsen fuldt ud giver den pågældende part medhold.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>En begæring herom skal fremsættes over for myndigheden inden 14 dage efter, at parten har modtaget underretning om afgørelsen.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par23_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>En begæring om skriftlig begrundelse efter stk. 1 skal besvares snarest muligt.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Hvis begæringen ikke er besvaret inden 14 dage efter, at begæringen er modtaget af vedkommende myndighed, skal denne underrette parten om grunden hertil samt om, hvornår begæringen kan forventes besvaret.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par24" localId="24">
+              <Explicatus>§ 24.</Explicatus>
+              <Stk id="Par24_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>En begrundelse for en afgørelse skal indeholde en henvisning til de retsregler, i henhold til hvilke afgørelsen er truffet.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>I det omfang, afgørelsen efter disse regler beror på et administrativt skøn, skal begrundelsen tillige angive de hovedhensyn, der har været bestemmende for skønsudøvelsen.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par24_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Begrundelsen skal endvidere om fornødent indeholde en kort redegørelse for de oplysninger vedrørende sagens faktiske omstændigheder, som er tillagt væsentlig betydning for afgørelsen.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par24_Stk3">
+                <Explicatus>Stk. 3.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Stk. 1, 2. pkt., og stk. 2 gælder ikke i de sager, der er nævnt i § 11, stk. 2.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Begrundelsens indhold kan i øvrigt begrænses i det omfang, hvori oplysninger kan undtages fra aktindsigt, jf. §§ 15-15 b.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+        </Kapitel>
+        <Kapitel id="Kap7">
+          <Explicatus>Kapitel 7</Explicatus>
+          <Rubrica>
+            <Linea>
+              <Char>Klagevejledning</Char>
+            </Linea>
+          </Rubrica>
+          <ParagrafGruppe id="Kap7_X1">
+            <Paragraf id="Par25" localId="25">
+              <Explicatus>§ 25.</Explicatus>
+              <Stk id="Par25_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Afgørelser, som kan påklages til anden forvaltningsmyndighed, skal, når de meddeles skriftligt, være ledsaget af en vejledning om klageadgang med angivelse af klageinstans og oplysning om fremgangsmåden ved indgivelse af klage, herunder om eventuel tidsfrist.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Det gælder dog ikke, hvis afgørelsen fuldt ud giver den pågældende part medhold.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par25_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Vedkommende minister kan efter forhandling med justitsministeren fastsætte regler om, at klagevejledning på nærmere angivne sagsområder, hvor særlige forhold gør sig gældende, kan undlades eller ske på anden måde end nævnt i stk. 1.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par26" localId="26">
+              <Explicatus>§ 26.</Explicatus>
+              <Stk id="Par26_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Afgørelser, der kun kan indbringes for domstolene under iagttagelse af en lovbestemt frist for sagens anlæg, skal være ledsaget af oplysning herom.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+        </Kapitel>
+        <Kapitel id="Kap8">
+          <Explicatus>Kapitel 8</Explicatus>
+          <Rubrica>
+            <Linea>
+              <Char>Tavshedspligt m.v.</Char>
+            </Linea>
+          </Rubrica>
+          <ParagrafGruppe id="Kap8_X1">
+            <Rubrica>
+              <Linea>
+                <Char>Tavshedspligt</Char>
+              </Linea>
+            </Rubrica>
+            <Paragraf id="Par27" localId="27">
+              <Explicatus>§ 27.</Explicatus>
+              <Stk id="Par27_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Den, der virker inden for den offentlige forvaltning, har tavshedspligt, jf. straffelovens § 152 og §§ 152 c-152 f, med hensyn til oplysninger om</Char>
+                  </Linea>
+                </Exitus>
+                <Exitus>
+                  <Index id="Par27_Stk1_X1">
+                    <Indentatio formaInd="Nummer" id="Par27_Stk1_Num1">
+                      <Explicatus>1)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>enkeltpersoners private, herunder økonomiske, forhold og</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par27_Stk1_Num2">
+                      <Explicatus>2)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>tekniske indretninger eller fremgangsmåder eller om drifts- eller forretningsforhold el.lign.</Char>
+                        </Linea>
+                        <Linea>
+                          <Char> , for så vidt det er af væsentlig økonomisk betydning for den person eller virksomhed, oplysningerne angår, at oplysningerne ikke videregives.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                  </Index>
+                </Exitus>
+              </Stk>
+              <Stk id="Par27_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Den, der virker inden for den offentlige forvaltning, har desuden tavshedspligt, jf. straffelovens § 152 og §§ 152 c-152 f, når det er af væsentlig betydning for statens sikkerhed eller rigets forsvar.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Det samme gælder, når en oplysning ved lov eller anden gyldig bestemmelse er betegnet som fortrolig, herunder når fortrolighed følger af en EU-retlig eller folkeretlig forpligtelse el.lign.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par27_Stk3">
+                <Explicatus>Stk. 3.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Den, der virker inden for den offentlige forvaltning, har herudover tavshedspligt, jf. straffelovens § 152 og §§ 152 c-152 f, når det er nødvendigt at hemmeligholde en oplysning til beskyttelse af væsentlige hensyn til rigets udenrigspolitiske interesser, herunder forholdet til andre lande eller internationale organisationer.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par27_Stk4">
+                <Explicatus>Stk. 4.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Den, der virker inden for den offentlige forvaltning, har endvidere tavshedspligt, jf. straffelovens § 152 og §§ 152 c-152 f, med hensyn til oplysninger, som det i øvrigt er nødvendigt at hemmeligholde for at varetage væsentlige hensyn til</Char>
+                  </Linea>
+                </Exitus>
+                <Exitus>
+                  <Index id="Par27_Stk4_X1">
+                    <Indentatio formaInd="Nummer" id="Par27_Stk4_Num1">
+                      <Explicatus>1)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>forebyggelse, efterforskning og forfølgning af lovovertrædelser samt straffuldbyrdelse og beskyttelse af sigtede, vidner eller andre i sager om strafferetlig eller disciplinær forfølgning,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par27_Stk4_Num2">
+                      <Explicatus>2)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>gennemførelse af offentlig kontrol-, regulerings- eller planlægningsvirksomhed eller af påtænkte foranstaltninger i henhold til skatte- og afgiftslovgivningen,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par27_Stk4_Num3">
+                      <Explicatus>3)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>det offentliges økonomiske interesser, herunder udførelsen af det offentliges forretningsvirksomhed,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par27_Stk4_Num4">
+                      <Explicatus>4)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>forskeres og kunstneres originale ideer samt foreløbige forskningsresultater og manuskripter eller</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par27_Stk4_Num5">
+                      <Explicatus>5)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>private og offentlige interesser, hvor hemmeligholdelse efter forholdets særlige karakter er påkrævet.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                  </Index>
+                </Exitus>
+              </Stk>
+              <Stk id="Par27_Stk5">
+                <Explicatus>Stk. 5.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Inden for den offentlige forvaltning kan der kun pålægges tavshedspligt med hensyn til en oplysning, når det er nødvendigt at hemmeligholde den for at varetage væsentlige hensyn til bestemte offentlige eller private interesser som nævnt i stk. 1-4.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par27_Stk6">
+                <Explicatus>Stk. 6.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>En forvaltningsmyndighed kan bestemme, at en person uden for den offentlige forvaltning har tavshedspligt med hensyn til fortrolige oplysninger, som myndigheden videregiver til den pågældende uden at være forpligtet hertil.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par27_Stk7">
+                <Explicatus>Stk. 7.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Fastsættes der i henhold til § 1, stk. 3, regler om tavshedspligt, eller pålægges der tavshedspligt efter stk. 6, finder straffelovens § 152 og §§ 152 c-152 f tilsvarende anvendelse på overtrædelse af sådanne regler eller pålæg.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+          <ParagrafGruppe id="Kap8_X2">
+            <Rubrica>
+              <Linea>
+                <Char>Videregivelse af oplysninger til en anden forvaltningsmyndighed</Char>
+              </Linea>
+            </Rubrica>
+            <Paragraf id="Par28" localId="28">
+              <Explicatus>§ 28.</Explicatus>
+              <Stk id="Par28_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>For videregivelse af oplysninger om enkeltpersoner (personoplysninger) til en anden forvaltningsmyndighed gælder reglerne i § 5, stk. 1-3, §§ 6-8, § 10, § 11, stk. 1, § 38 og § 40 i lov om behandling af personoplysninger, jf. denne lovs § 1, stk. 3.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par28_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Oplysninger af fortrolig karakter, som ikke er omfattet af stk. 1, må kun videregives til en anden forvaltningsmyndighed, når</Char>
+                  </Linea>
+                </Exitus>
+                <Exitus>
+                  <Index id="Par28_Stk2_X1">
+                    <Indentatio formaInd="Nummer" id="Par28_Stk2_Num1">
+                      <Explicatus>1)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>den, oplysningen angår, udtrykkeligt har givet samtykke,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par28_Stk2_Num2">
+                      <Explicatus>2)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>det følger af lov eller bestemmelser fastsat i henhold til lov, at oplysningen skal videregives, eller</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par28_Stk2_Num3">
+                      <Explicatus>3)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>det må antages, at oplysningen vil være af væsentlig betydning for myndighedens virksomhed eller for en afgørelse, myndigheden skal træffe.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                  </Index>
+                </Exitus>
+              </Stk>
+              <Stk id="Par28_Stk3">
+                <Explicatus>Stk. 3.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Ved samtykke efter stk. 2, nr. 1, forstås enhver frivillig, specifik og informeret viljestilkendegivelse, hvorved den, oplysningen angår, indvilger i, at oplysningen videregives.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par28_Stk4">
+                <Explicatus>Stk. 4.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Et samtykke efter stk. 3 kan tilbagekaldes.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par28_Stk5">
+                <Explicatus>Stk. 5.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Lokale administrative organer, som ved lov er tillagt en selvstændig kompetence, anses som en selvstændig myndighed efter stk. 2.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par29" localId="29">
+              <Explicatus>§ 29.</Explicatus>
+              <Stk id="Par29_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>I sager, der rejses ved ansøgning, må oplysninger om ansøgerens rent private forhold ikke indhentes fra andre dele af forvaltningen eller fra en anden forvaltningsmyndighed.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par29_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelsen i stk. 1 gælder ikke, hvis</Char>
+                  </Linea>
+                </Exitus>
+                <Exitus>
+                  <Index id="Par29_Stk2_X1">
+                    <Indentatio formaInd="Nummer" id="Par29_Stk2_Num1">
+                      <Explicatus>1)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>ansøgeren har givet samtykke hertil,</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par29_Stk2_Num2">
+                      <Explicatus>2)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>andet følger af lov eller bestemmelser fastsat i henhold til lov eller</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                    <Indentatio formaInd="Nummer" id="Par29_Stk2_Num3">
+                      <Explicatus>3)</Explicatus>
+                      <Exitus>
+                        <Linea>
+                          <Char>særlige hensyn til ansøgeren eller tredjemand klart overstiger ansøgerens interesse i, at oplysningen ikke indhentes.</Char>
+                        </Linea>
+                      </Exitus>
+                    </Indentatio>
+                  </Index>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par30" localId="30">
+              <Explicatus>§ 30.</Explicatus>
+              <Stk id="Par30_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Fortrolige oplysninger, der udelukkende er indhentet med henblik på statistiske uddrag eller som led i en videnskabelig undersøgelse, må ikke videregives til en forvaltningsmyndighed til anden anvendelse.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par31" localId="31">
+              <Explicatus>§ 31.</Explicatus>
+              <Stk id="Par31_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>I det omfang en forvaltningsmyndighed er berettiget til at videregive en oplysning, skal myndigheden på begæring af en anden forvaltningsmyndighed videregive oplysningen, hvis den er af betydning for myndighedens virksomhed eller for en afgørelse, som myndigheden skal træffe.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par31_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelsen i stk. 1 finder dog ikke anvendelse, hvis videregivelsen påfører myndigheden et merarbejde, der væsentligt overstiger den interesse, den anden myndighed har i at få oplysningerne.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par32" localId="32">
+              <Explicatus>§ 32.</Explicatus>
+              <Stk id="Par32_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Den, der virker inden for den offentlige forvaltning, må ikke i den forbindelse skaffe sig fortrolige oplysninger, som ikke er af betydning for udførelsen af den pågældendes opgaver.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+        </Kapitel>
+        <Kapitel id="Kap8a">
+          <Explicatus>Kapitel 8 a</Explicatus>
+          <Rubrica>
+            <Linea>
+              <Char>Anvendelse af digital kommunikation</Char>
+            </Linea>
+          </Rubrica>
+          <ParagrafGruppe id="Kap8a_X1">
+            <Paragraf id="Par32a" localId="32a">
+              <Explicatus>§ 32 a.</Explicatus>
+              <Stk id="Par32a_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Vedkommende minister kan fastsætte regler om ret til at anvende digital kommunikation ved henvendelser til den offentlige forvaltning og om de nærmere vilkår herfor, herunder fravige formkrav i lovgivningen, der hindrer anvendelsen af digital kommunikation.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+        </Kapitel>
+        <Kapitel id="Kap8b">
+          <Explicatus>Kapitel 8 b</Explicatus>
+          <Rubrica>
+            <Linea>
+              <Char>Krav om identifikation m.v.</Char>
+            </Linea>
+          </Rubrica>
+          <ParagrafGruppe id="Kap8b_X1">
+            <Paragraf id="Par32b" localId="32b">
+              <Explicatus>§ 32 b.</Explicatus>
+              <Stk id="Par32b_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>I en sag, hvori der er eller vil blive truffet afgørelse af en forvaltningsmyndighed, skal de dokumenter, der udgår fra myndigheden til borgere, virksomheder m.v., være forsynet med en personlig underskrift eller være udformet på en måde, der i øvrigt sikrer en entydig identifikation af den, som er afsender af dokumentet, og at dokumentet er endeligt.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par32b_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelsen i stk. 1 gælder ikke for dokumenter, hvor der anvendes automatisk sagsbehandling.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par32b_Stk3">
+                <Explicatus>Stk. 3.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelsen i stk. 1 gælder endvidere ikke for dokumenter, hvorved der kvitteres, rykkes eller foretages andre sagsbehandlingsskridt, der ikke er væsentlige.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par32b_Stk4">
+                <Explicatus>Stk. 4.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Vedkommende minister kan efter forhandling med finansministeren og justitsministeren fastsætte nærmere regler om, hvornår betingelserne i stk. 1 skal anses for opfyldt.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+        </Kapitel>
+        <Kapitel id="Kap9">
+          <Explicatus>Kapitel 9</Explicatus>
+          <Rubrica>
+            <Linea>
+              <Char>Ikrafttræden, forholdet til anden lovgivning m.v.</Char>
+            </Linea>
+          </Rubrica>
+          <ParagrafGruppe id="Kap9_X1">
+            <Paragraf id="Par33" localId="33">
+              <Explicatus>§ 33.</Explicatus>
+              <Stk id="Par33_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Loven træder i kraft den 1. januar 1987.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>For kommunerne træder reglerne i §§ 19 og 20 samt kapitel 6 dog først i kraft den 1. januar 1989.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par34" localId="34">
+              <Explicatus>§ 34.</Explicatus>
+              <Stk id="Par34_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelser i andre love eller bestemmelser fastsat i henhold til lov, som i videre omfang end bestemmelserne i kapitel 2 medfører inhabilitet, opretholdes.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par35" localId="35">
+              <Explicatus>§ 35.</Explicatus>
+              <Stk id="Par35_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelserne i lovens kapitel 4 finder anvendelse på dokumenter, der er udfærdiget af en myndighed eller er kommet i en myndigheds besiddelse den 1. oktober 1964 eller senere.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Bestemmelserne i lovens § 18 kommer ikke til anvendelse på straffesager, der er afgjort inden lovens ikrafttræden.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par35_Stk2">
+                <Explicatus>Stk. 2.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Oplysninger om faktiske omstændigheder, der indeholdes i dokumenter, der er udfærdiget af en myndighed eller er kommet i en myndigheds besiddelse før den 1. oktober 1964, er dog omfattet af bestemmelserne i kapitel 4, hvis dokumenterne er indgået i en sag, der er eller har været under behandling af en forvaltningsmyndighed efter det nævnte tidspunkt, og oplysningerne er eller har været af væsentlig betydning for sagens afgørelse.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+              <Stk id="Par35_Stk3">
+                <Explicatus>Stk. 3.</Explicatus>
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelserne i andre love om parters aktindsigt opretholdes.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Dette gælder dog ikke bestemmelser, der i snævrere omfang end denne lovs kapitel 4 giver parten adgang til aktindsigt, medmindre de er trådt i kraft den 1. oktober 1964 eller senere.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par36" localId="36">
+              <Explicatus>§ 36.</Explicatus>
+              <Stk id="Par36_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Bestemmelser i andre love eller bestemmelser fastsat i medfør af lov, som stiller mere omfattende krav til begrundelsens indhold end de, der følger af § 24, opretholdes.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+            <Paragraf id="Par37" localId="37">
+              <Explicatus>§ 37.</Explicatus>
+              <Stk id="Par37_Stk1">
+                <Exitus>
+                  <Linea>
+                    <Char>Loven gælder ikke for sager om færøske og grønlandske anliggender, men kan ved kgl. anordning sættes i kraft for sådanne sager med de afvigelser, som de særlige færøske og grønlandske forhold tilsiger.</Char>
+                  </Linea>
+                  <Linea>
+                    <Char>Dette gælder dog kun for sager, der er eller har været under behandling af rigsmyndigheder.</Char>
+                  </Linea>
+                </Exitus>
+              </Stk>
+            </Paragraf>
+          </ParagrafGruppe>
+        </Kapitel>
+      </Afsnit>
+    </Bog>
+    <Ikraft>
+      <Exitus>
+        <Linea>
+          <Char>Lov nr. 347 af 6. juni 1991 (Aktindsigt i EF-sager)</Char>
+        </Linea>
+        <Nota id="Not1">
+          <Explicatus>1)</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Lovændringen vedrører § 14, stk. 1, nr. 3.</Char>
+            </Linea>
+          </Exitus>
+        </Nota>
+        <Linea>
+          <Char>indeholder følgende ikrafttrædelsesbestemmelse:</Char>
+        </Linea>
+      </Exitus>
+      <IkraftCentreretParagraf id="51d4d634-e004-4ec1-9c68-eca2f0f09676">
+        <Explicatus>§ 3</Explicatus>
+        <Stk>
+          <Explicatus>Stk. 1.</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Loven træder i kraft den 1. juli 1991.</Char>
+            </Linea>
+          </Exitus>
+        </Stk>
+        <Stk>
+          <Explicatus>Stk. 2.</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Loven gælder for dokumenter, der udarbejdes efter lovens ikrafttræden.</Char>
+            </Linea>
+          </Exitus>
+        </Stk>
+      </IkraftCentreretParagraf>
+    </Ikraft>
+    <Ikraft>
+      <Exitus>
+        <Linea>
+          <Char>Lov nr. 382 af 6. juni 2002 (Fangeflugt og begrænsning i indsattes adgang til aktindsigt m.v.)</Char>
+        </Linea>
+        <Nota id="Not2">
+          <Explicatus>2)</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Lovændringen vedrører § 9, stk. 4, nr. 1-4, og § 24, stk. 3.</Char>
+            </Linea>
+          </Exitus>
+        </Nota>
+        <Linea>
+          <Char>indeholder følgende ikrafttrædelsesbestemmelse:</Char>
+        </Linea>
+      </Exitus>
+      <IkraftCentreretParagraf id="99a98ce7-4431-4fda-981e-82b80b1d262a">
+        <Explicatus>§ 4</Explicatus>
+        <Stk>
+          <Explicatus>Stk. 1.</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Loven træder i kraft dagen efter bekendtgørelsen i Lovtidende.</Char>
+            </Linea>
+            <Nota id="Not3">
+              <Explicatus>3)</Explicatus>
+              <Exitus>
+                <Linea>
+                  <Char>Loven er kundgjort i Lovtidende den 6. juni 2002.</Char>
+                </Linea>
+              </Exitus>
+            </Nota>
+          </Exitus>
+        </Stk>
+        <Stk>
+          <Explicatus>Stk. 2.</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Forvaltningslovens § 9, stk. 4, som affattet ved denne lovs § 3, nr. 1, gælder for dokumenter, der udarbejdes efter lovens ikrafttræden.</Char>
+            </Linea>
+          </Exitus>
+        </Stk>
+      </IkraftCentreretParagraf>
+    </Ikraft>
+    <Ikraft>
+      <Exitus>
+        <Linea>
+          <Char>Lov nr. 501 af 12. juni 2009 (Styrket indsats mod bandekriminalitet m.v.)</Char>
+        </Linea>
+        <Nota id="Not4">
+          <Explicatus>4)</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Lovændringen vedrører § 9, stk. 4, nr. 3-5.</Char>
+            </Linea>
+          </Exitus>
+        </Nota>
+        <Linea>
+          <Char>indeholder følgende ikrafttrædelsesbestemmelse:</Char>
+        </Linea>
+      </Exitus>
+      <IkraftCentreretParagraf id="96e29411-8c1e-4a19-95d0-fe504d85b857">
+        <Explicatus>§ 7</Explicatus>
+        <Stk>
+          <Explicatus>Stk. 1.</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Loven træder i kraft den 15. juni 2009.</Char>
+            </Linea>
+          </Exitus>
+        </Stk>
+        <Stk>
+          <Explicatus>Stk. 2.</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>(Udelades)</Char>
+            </Linea>
+          </Exitus>
+        </Stk>
+        <Stk>
+          <Explicatus>Stk. 3.</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Forvaltningslovens § 9, stk. 4, nr. 5, som affattet ved denne lovs § 6, nr. 3, gælder for dokumenter, der udarbejdes efter lovens ikrafttræden.</Char>
+            </Linea>
+          </Exitus>
+        </Stk>
+      </IkraftCentreretParagraf>
+    </Ikraft>
+    <Ikraft>
+      <Exitus>
+        <Linea>
+          <Char>Lov nr. 503 af 12. juni 2009 (Udveksling af oplysninger mellem forvaltningsmyndigheder)</Char>
+        </Linea>
+        <Nota id="Not5">
+          <Explicatus>5)</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Lovændringen vedrører § 28.</Char>
+            </Linea>
+          </Exitus>
+        </Nota>
+        <Linea>
+          <Char>indeholder følgende ikrafttrædelsesbestemmelse:</Char>
+        </Linea>
+      </Exitus>
+      <IkraftCentreretParagraf id="c10baf51-2c85-4292-9aa9-31950c5d1750">
+        <Explicatus>§ 3</Explicatus>
+        <Stk>
+          <Exitus>
+            <Linea>
+              <Char>Loven træder i kraft den 1. juli 2009.</Char>
+            </Linea>
+          </Exitus>
+        </Stk>
+      </IkraftCentreretParagraf>
+    </Ikraft>
+    <Ikraft>
+      <Exitus>
+        <Linea>
+          <Char>Lov nr. 638 af 12. juni 2013 (Ændringer i lyset af lov om offentlighed i forvaltningen)</Char>
+        </Linea>
+        <Nota id="Not6">
+          <Explicatus>6)</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Lovændringen vedrører § 1, stk. 2 og 3, §§ 9-12, §§ 14-16, § 19, stk. 1, § 19, stk. 2, nr. 1 og 5, § 24, stk. 3 og § 27.</Char>
+            </Linea>
+          </Exitus>
+        </Nota>
+        <Linea>
+          <Char>indeholder følgende ikrafttrædelsesbestemmelser:</Char>
+        </Linea>
+      </Exitus>
+      <IkraftCentreretParagraf id="121f9300-3dcc-416a-b2c2-ce6b7d6fdeb4">
+        <Explicatus>§ 3</Explicatus>
+        <Stk>
+          <Explicatus>Stk. 1.</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Loven træder i kraft den 1. januar 2014.</Char>
+            </Linea>
+          </Exitus>
+        </Stk>
+        <Stk>
+          <Explicatus>Stk. 2.</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Lovens § 1 og § 2, nr. 2 og 6, finder ikke anvendelse på sager, der behandles efter lov om aktindsigt i miljøoplysninger.</Char>
+            </Linea>
+            <Linea>
+              <Char>I disse sager finder de hidtil gældende regler fortsat anvendelse.</Char>
+            </Linea>
+          </Exitus>
+        </Stk>
+        <Stk>
+          <Explicatus>Stk. 3.</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Anmodninger om aktindsigt, som er indgivet før lovens ikrafttræden, afgøres efter denne lov.</Char>
+            </Linea>
+          </Exitus>
+        </Stk>
+      </IkraftCentreretParagraf>
+    </Ikraft>
+    <Ikraft>
+      <Exitus>
+        <Linea>
+          <Char>Lov nr. 1624 af 26. december 2013 (Krav om identifikation m.v. i afgørelsessager og adgang til aktindsigt i PET's sager om administrative forhold)</Char>
+        </Linea>
+        <Nota id="Not7">
+          <Explicatus>7)</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Lovændringen vedrører kapitel 8 b.</Char>
+            </Linea>
+          </Exitus>
+        </Nota>
+        <Linea>
+          <Char>indeholder følgende ikrafttrædelsesbestemmelser:</Char>
+        </Linea>
+      </Exitus>
+      <IkraftCentreretParagraf id="92b1ac1e-0b91-4b9a-b394-b5533189f448">
+        <Explicatus>§ 4</Explicatus>
+        <Stk>
+          <Explicatus>Stk. 1.</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>Loven træder i kraft dagen efter bekendtgørelsen i Lovtidende, jf. dog stk. 2.</Char>
+            </Linea>
+          </Exitus>
+        </Stk>
+        <Stk>
+          <Explicatus>Stk. 2.</Explicatus>
+          <Exitus>
+            <Linea>
+              <Char>§§ 2 og 3 træder i kraft den 1. januar 2014.</Char>
+            </Linea>
+          </Exitus>
+        </Stk>
+      </IkraftCentreretParagraf>
+    </Ikraft>
+  </DokumentIndhold>
+  <UnderskriftGruppe>
+    <UnderskriftStedDato />
+    <Underskriver />
+  </UnderskriftGruppe>
+</Dokument>

@@ -1,0 +1,10 @@
+name = "lean-danish-law"
+version = "0.1.0"
+defaultTargets = ["DanishLaw", "danish-law"]
+
+[[lean_lib]]
+name = "DanishLaw"
+
+[[lean_exe]]
+name = "danish-law"
+root = "Main"

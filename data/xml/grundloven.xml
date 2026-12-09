@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Dokument>
+  <Meta>
+    <DocumentType>Lov</DocumentType>
+    <Rank>A</Rank>
+    <AccessionNumber>A19530016930</AccessionNumber>
+    <DocumentId>CM004518</DocumentId>
+    <UniqueDocumentId>45902</UniqueDocumentId>
+    <DocumentTitle>Danmarks Riges Grundlov (Grundloven) (* 1) </DocumentTitle>
+    <Year>1953</Year>
+    <DiesSigni>1953-06-05</DiesSigni>
+    <DateOfSubmit id="submit_1" />
+    <StartDate REFid="submit_1">1997-09-25</StartDate>
+    <EndDate REFid="submit_1">2026-03-06</EndDate>
+    <Status>Valid</Status>
+    <Number>169</Number>
+    <PopularTitle>Grundloven</PopularTitle>
+    <AnnouncedIn>Lovtidende A</AnnouncedIn>
+    <DiesEdicti>1999-01-22</DiesEdicti>
+    <Republished>Nej</Republished>
+    <Sign id="sign" />
+    <Signature REFid="sign">x</Signature>
+    <Sub-Sign id="subsign" />
+    <Signature REFid="subsign">x</Signature>
+    <PlaceOfSignature>x</PlaceOfSignature>
+    <JournalNumber>Ingen</JournalNumber>
+    <Ministry>Statsministeriet</Ministry>
+  </Meta>
+</Dokument>

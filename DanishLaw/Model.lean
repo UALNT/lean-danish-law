@@ -1,0 +1,92 @@
+/- Core Lean 4 structural model for Danish legislation parsed from Retsinformation.dk
+   LexDania XML (Kapitel -> § -> stk. -> nr./litra + cross-references + pending amendments).
+-/
+
+namespace DanishLaw
+
+inductive UnderpunktKind where
+  | nummer
+  | litra
+  deriving Repr, DecidableEq, BEq
+
+structure Underpunkt where
+  kind : UnderpunktKind
+  label : String
+  deriving Repr, DecidableEq, BEq
+
+inductive RefScope where
+  | internal
+  | crossAct
+  | external
+  deriving Repr, DecidableEq, BEq
+
+inductive RefTargetKind where
+  | paragraf
+  | stk
+  | nummer
+  | kapitel
+  | act
+  deriving Repr, DecidableEq, BEq
+
+structure Reference where
+  raw : String
+  scope : RefScope
+  targetAct : String
+  targetKind : RefTargetKind
+  kapitel : Option String := none
+  paragraf : Option String := none
+  stk : Option Nat := none
+  nummer : Option String := none
+  deriving Repr, DecidableEq, BEq
+
+structure Stk where
+  num : Nat
+  repealed : Bool
+  excerpt : String
+  underpunkter : List Underpunkt
+  refs : List Reference
+  deriving Repr, DecidableEq, BEq
+
+structure Paragraf where
+  id : String
+  display : String
+  kapitelId : String
+  repealed : Bool
+  stykker : List Stk
+  deriving Repr, DecidableEq, BEq
+
+structure Kapitel where
+  id : String
+  display : String
+  title : String
+  afsnit : String
+  paragrafIds : List String
+  deriving Repr, DecidableEq, BEq
+
+/-- Post-LBK amending act recorded in LexDania `<Meta><Change>`. -/
+structure AmendmentRef where
+  accn : String
+  date : String
+  title : String
+  deriving Repr, DecidableEq, BEq
+
+structure Act where
+  slug : String
+  title : String
+  popularTitle : String
+  docType : String
+  accessionNumber : String
+  eli : String
+  year : Nat
+  number : String
+  diesSigni : String
+  ministry : String
+  status : String
+  hasBody : Bool
+  ikraftCount : Nat
+  amendments : List AmendmentRef
+  kapitler : List Kapitel
+  paragraffer : List Paragraf
+  deriving Repr, DecidableEq, BEq
+
+end DanishLaw

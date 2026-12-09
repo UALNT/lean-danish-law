@@ -1,0 +1,109 @@
+{
+  "acts": [
+    {
+      "slug": "grundloven",
+      "accession_number": "A19530016930",
+      "has_body": false,
+      "kapitler": 0,
+      "paragraffer": 0,
+      "stykker": 0,
+      "amendments": 0,
+      "refs": {
+        "valid": 0,
+        "external": 0,
+        "externalOutOfCorpus": 0,
+        "targetRepealed": 0,
+        "missing": 0,
+        "crossAct": 0
+      }
+    },
+    {
+      "slug": "forvaltningsloven",
+      "accession_number": "A20140043329",
+      "has_body": true,
+      "kapitler": 11,
+      "paragraffer": 46,
+      "stykker": 102,
+      "amendments": 2,
+      "refs": {
+        "valid": 100,
+        "external": 9,
+        "externalOutOfCorpus": 0,
+        "targetRepealed": 0,
+        "missing": 0,
+        "crossAct": 25
+      }
+    },
+    {
+      "slug": "offentlighedsloven",
+      "accession_number": "A20200014529",
+      "has_body": true,
+      "kapitler": 6,
+      "paragraffer": 44,
+      "stykker": 105,
+      "amendments": 1,
+      "refs": {
+        "valid": 174,
+        "external": 0,
+        "externalOutOfCorpus": 0,
+        "targetRepealed": 0,
+        "missing": 0,
+        "crossAct": 1
+      }
+    },
+    {
+      "slug": "straffeloven",
+      "accession_number": "A20250129429",
+      "has_body": true,
+      "kapitler": 30,
+      "paragraffer": 408,
+      "stykker": 823,
+      "amendments": 4,
+      "refs": {
+        "valid": 736,
+        "external": 43,
+        "externalOutOfCorpus": 0,
+        "targetRepealed": 2,
+        "missing": 0,
+        "crossAct": 1
+      }
+    },
+    {
+      "slug": "databeskyttelsesloven",
+      "accession_number": "A20240028929",
+      "has_body": true,
+      "kapitler": 13,
+      "paragraffer": 48,
+      "stykker": 139,
+      "amendments": 0,
+      "refs": {
+        "valid": 82,
+        "external": 4,
+        "externalOutOfCorpus": 0,
+        "targetRepealed": 0,
+        "missing": 0,
+        "crossAct": 15
+      }
+    }
+  ],
+  "findings": [
+    {
+      "act": "straffeloven",
+      "paragraf": "93b",
+      "stk": 2,
+      "target_act": "straffeloven",
+      "target_paragraf": "221",
+      "raw": "§§ 216-224",
+      "status": "targetRepealed"
+    },
+    {
+      "act": "straffeloven",
+      "paragraf": "225",
+      "stk": 1,
+      "target_act": "straffeloven",
+      "target_paragraf": "221",
+      "raw": "§§ 216-224",
+      "status": "targetRepealed"
+    }
+  ]
+}

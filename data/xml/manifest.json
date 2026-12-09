@@ -1,0 +1,48 @@
+[
+  {
+    "slug": "grundloven",
+    "module": "Grundloven",
+    "name": "Danmarks Riges Grundlov",
+    "eli": "https://www.retsinformation.dk/eli/lta/1953/169",
+    "kind": "LOV",
+    "file": "grundloven.xml",
+    "eli_used": "https://www.retsinformation.dk/eli/lta/1953/169"
+  },
+  {
+    "slug": "forvaltningsloven",
+    "module": "Forvaltningsloven",
+    "name": "Forvaltningsloven",
+    "eli": "https://www.retsinformation.dk/eli/lta/2014/433",
+    "kind": "LBK",
+    "file": "forvaltningsloven.xml",
+    "eli_used": "https://www.retsinformation.dk/eli/lta/2014/433"
+  },
+  {
+    "slug": "offentlighedsloven",
+    "module": "Offentlighedsloven",
+    "name": "Offentlighedsloven",
+    "eli": "https://www.retsinformation.dk/eli/lta/2020/145",
+    "kind": "LBK",
+    "file": "offentlighedsloven.xml",
+    "eli_used": "https://www.retsinformation.dk/eli/lta/2020/145"
+  },
+  {
+    "slug": "straffeloven",
+    "module": "Straffeloven",
+    "name": "Straffeloven",
+    "eli": "https://www.retsinformation.dk/eli/lta/2025/1294",
+    "fallback_eli": "https://www.retsinformation.dk/eli/lta/2024/1145",
+    "kind": "LBK",
+    "file": "straffeloven.xml",
+    "eli_used": "https://www.retsinformation.dk/eli/lta/2025/1294"
+  },
+  {
+    "slug": "databeskyttelsesloven",
+    "module": "Databeskyttelsesloven",
+    "name": "Databeskyttelsesloven",
+    "eli": "https://www.retsinformation.dk/eli/lta/2024/289",
+    "kind": "LBK",
+    "file": "databeskyttelsesloven.xml",
+    "eli_used": "https://www.retsinformation.dk/eli/lta/2024/289"
+  }
+]
