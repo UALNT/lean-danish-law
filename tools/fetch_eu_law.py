@@ -71,9 +71,12 @@ def _to_celex(kind: str, a: str, b: str, *, has_nr: bool = False, org: str = "EU
     return _pair_to_celex(kind, a, b, has_nr=has_nr, org=org)
 
 
-def discover_top_cited_celex(top_n: int = 100) -> Dict[str, int]:
+def discover_top_cited_celex(top_n: int = 100, include_beks: bool = False) -> Dict[str, int]:
     counts: collections.Counter = collections.Counter()
-    for xml_dir in [ROOT / "data" / "xml_statutes"]:
+    dirs = [ROOT / "data" / "xml_statutes"]
+    if include_beks:
+        dirs.append(ROOT / "data" / "xml_bekendtgorelser")
+    for xml_dir in dirs:
         if not xml_dir.exists():
             continue
         for p in xml_dir.glob("*.xml"):
@@ -89,7 +92,8 @@ def discover_top_cited_celex(top_n: int = 100) -> Dict[str, int]:
     selected: Dict[str, int] = {}
     for c in CORE_EU_INSTRUMENTS:
         selected[c] = counts.get(c, 0)
-    for c, cnt in counts.most_common(top_n):
+    limit = len(counts) if top_n <= 0 else top_n
+    for c, cnt in counts.most_common(limit):
         if c not in selected:
             selected[c] = cnt
     return selected
@@ -185,14 +189,17 @@ def fetch_one_celex(
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--top", type=int, default=120)
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--top", type=int, default=120, help="Top N cited EU acts (0 = ALL cited EU acts)")
+    ap.add_argument("--include-beks", action="store_true", help="Also scan BEKH/ANDH XMLs for EU CELEX citations")
+    ap.add_argument("--index-path", type=str, default=str(INDEX_PATH), help="Output catalog JSON path")
+    ap.add_argument("--workers", type=int, default=10)
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--consolidated", action="store_true", default=True)
     args = ap.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    selected = discover_top_cited_celex(top_n=args.top)
+    out_index_path = Path(args.index_path)
+    selected = discover_top_cited_celex(top_n=args.top, include_beks=args.include_beks)
     print(f"Querying EU Cellar SPARQL for latest consolidations & in-force status of {len(selected)} EU instruments ...", flush=True)
     meta_map = query_cellar_consolidations_and_status(list(selected.keys()))
     n_cons = sum(1 for v in meta_map.values() if v["consolidatedCelex"])
@@ -239,8 +246,8 @@ def main() -> int:
                 )
 
     catalog.sort(key=lambda x: (-x["danishCitations"], x["celex"]))
-    INDEX_PATH.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Wrote {INDEX_PATH.relative_to(ROOT)} ({len(catalog)} EU instruments ready)")
+    out_index_path.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Wrote {out_index_path} ({len(catalog)} EU instruments ready)")
     if errors:
         print(f"Errors ({len(errors)}): {errors[:10]}")
     return 0

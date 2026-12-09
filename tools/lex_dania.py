@@ -71,13 +71,21 @@ EU_NAMED_ALIASES: Dict[str, str] = {
 }
 
 _EU_CELEX_CACHE: Optional[frozenset[str]] = None
+_EU_CELEX_INDEX_OVERRIDE: Optional[Path] = None
+
+
+def set_eu_celex_index(index_path: Optional[Path]) -> None:
+    """Override which EU index JSON `get_eu_celex_set()` loads (e.g. `data/eu_full_index.json`)."""
+    global _EU_CELEX_CACHE, _EU_CELEX_INDEX_OVERRIDE
+    _EU_CELEX_INDEX_OVERRIDE = index_path
+    _EU_CELEX_CACHE = None
 
 
 def get_eu_celex_set() -> frozenset[str]:
-    """Load the set of CELEX IDs present in `data/eu_index.json` (cached)."""
+    """Load the set of CELEX IDs present in `data/eu_index.json` (or override path, cached)."""
     global _EU_CELEX_CACHE
     if _EU_CELEX_CACHE is None:
-        idx_p = Path(__file__).resolve().parent.parent / "data" / "eu_index.json"
+        idx_p = _EU_CELEX_INDEX_OVERRIDE or (Path(__file__).resolve().parent.parent / "data" / "eu_index.json")
         if idx_p.exists():
             import json as _json
             entries = _json.loads(idx_p.read_text(encoding="utf-8"))

@@ -32,6 +32,25 @@ Following independent cross-model adversarial audits (Claude Opus), the reposito
   - `F2` Danish defined-term & Act-family consistency checker (`tools/check_definitions.py`: **10,828 formal definitions**, **181 BEK-vs-*hjemmelslov* shadows**).
   - `F4` Forensic fault-to-amending-act tracer (`tools/trace_faults.py`: **1,198 repealed-target citations** traced in `results/f4-traced.csv`).
   - `F5` Folketinget draft bill (*lovforslag*) linter (`tools/lint_bill.py` & `tools/fetch_and_lint_bills.py`): linted **10 live 2026 Folketinget bills** ([Bills/](Bills/), [results/f5-bills-report.md](results/f5-bills-report.md)) against all 10,279 Danish + consolidated EU instruments with consequential repeal blast radius & *Grundloven*/TFEU checklist.
+- [x] **Phase 6 — Complete Danish & EU Legal Archive + Unified SQLite/FTS5/Lean 4 Query Engine:**
+  - Full-corpus Lean 4 audit ([reports/audit_full_corpus.md](reports/audit_full_corpus.md)): **13,020 instruments** (`10,146` Danish statutes & BEKs + **2,874** consolidated EU Cellar acts) verified in **4.31s** — **200,075** `§§`/articles, **626,409** `stk.`, **479,218** cross-references (**417,582** Lean-verified valid refs, **2,414** Danish→EU cross-links).
+  - Expanded local Retsinformation archive (`tools/fetch_extra_danish.py` + `tools/law_db.py`): **39,971 official documents** (`1,545` statutes, `8,601` BEKs, `13,650` amending acts/treaties/circulars/guidelines, `2,874` consolidated EU acts, `2,551` FOB Ombudsman rulings, `10,000` administrative rulings, `750` Folketinget bills + *bemærkninger*) indexed into SQLite + FTS5 (`753,505` provisions, `479,218` citations, `22,717` precedent links, `10,828` definitions).
+- [x] **Phase 7 — Local Apple Silicon MLX QLoRA Legal Copilot (`tools/ask_law.py`):**
+  - Generated **2,792** Lean 4 & SQLite-verified Danish/English tool-use traces (`tools/gen_training_data.py`, stratified disjoint splits: `2,337` train / `205` valid / `250` held-out eval).
+  - Fine-tuned a 25 MB 4-bit MLX LoRA adapter on `mlx-community/Qwen2.5-3B-Instruct-4bit` (`6.65M` trainable params, 16 layers, rank 8, 250 iters; val loss `2.365 → 0.358`) wired directly into `LawQueryEngine` + compiled Lean 4 `--test-thesis -`.
+
+### Local LLM Evaluation (100 Held-Out Questions, Disjoint Eval Split)
+
+| Metric | Base `Qwen2.5-3B-Instruct-4bit` | Fine-Tuned MLX LoRA (`danish-law-lora`) | Improvement |
+| --- | ---: | ---: | ---: |
+| **Valid Tool Call Rate** | `73.0%` (73/100) | **`100.0%`** (100/100) | **+27.0 pp** |
+| **Exact Tool Accuracy** | `49.0%` (49/100) | **`100.0%`** (100/100) | **+51.0 pp** |
+| **Exact Argument Accuracy** | `47.0%` (47/100) | **`99.0%`** (99/100) | **+52.0 pp** |
+| Lean 4 Tax Policy Thesis (`tax_thesis`) | `0.0%` (0/19) | **`94.7%`** (19/19 tool, 18/19 exact args) | **+94.7 pp** |
+| Precedent Lookup (`precedent`) | `5.3%` (1/19) | **`100.0%`** (19/19) | **+94.7 pp** |
+| Exact Provision Lookup (`get_provision`) | `41.7%` (5/12) | **`100.0%`** (12/12) | **+58.3 pp** |
+
+Full benchmark JSONs: [results/llm_eval_base.json](results/llm_eval_base.json) and [results/llm_eval_lora.json](results/llm_eval_lora.json).
 
 ## Usage
 
@@ -43,9 +62,15 @@ lake build
 lake exe danish-law --audit data/corpus_statutes.jsonl data/corpus_eu.jsonl
 lake exe danish-law --audit data/corpus_statutes.jsonl data/corpus_bekendtgorelser.jsonl data/corpus_eu.jsonl
 
-# Lint a draft Folketinget lovforslag (F5) or test a tax policy thesis
+# Lint a draft Folketinget lovforslag (F5) or test a tax policy thesis (supports stdin via `-`)
 python3 tools/lint_bill.py --demo
 python3 tools/test_thesis.py --demo
+
+# Build unified 39,971-doc SQLite/FTS5/Lean 4 database & run local MLX LoRA copilot (Apple Silicon)
+python3 tools/law_db.py --build
+python3 tools/gen_training_data.py
+.venv-mlx/bin/python tools/ask_law.py --adapter adapters/danish-law-lora \
+  --question "Hvad hvis vi sænker selskabsskatten til 10% for grønne industrivirksomheder i Nordjylland ved bekendtgørelse uden lov?"
 
 # Run forensic F1/F2/F4 pipelines (per-fault CSVs, 200-row audit, definitions, amendment tracing)
 python3 tools/export_faults.py && python3 tools/audit_precision.py

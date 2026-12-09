@@ -1,0 +1,41 @@
+{
+  "evaluated": 100,
+  "validToolCallRate": 1.0,
+  "exactToolAccuracy": 1.0,
+  "exactArgAccuracy": 0.99,
+  "byCategory": {
+    "search": {
+      "n": 15,
+      "tool_ok": 15,
+      "arg_ok": 15
+    },
+    "precedent": {
+      "n": 19,
+      "tool_ok": 19,
+      "arg_ok": 19
+    },
+    "get_provision": {
+      "n": 12,
+      "tool_ok": 12,
+      "arg_ok": 12
+    },
+    "definition": {
+      "n": 19,
+      "tool_ok": 19,
+      "arg_ok": 19
+    },
+    "repeal_blast": {
+      "n": 16,
+      "tool_ok": 16,
+      "arg_ok": 16
+    },
+    "tax_thesis": {
+      "n": 19,
+      "tool_ok": 19,
+      "arg_ok": 18
+    }
+  },
+  "elapsedSec": 154.7,
+  "model": "mlx-community/Qwen2.5-3B-Instruct-4bit",
+  "adapter": "adapters/danish-law-lora"
+}

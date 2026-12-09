@@ -77,7 +77,7 @@ def main (args : List String) : IO UInt32 := do
     IO.println (toJson DanishLaw.Rules.allRuleAnchors).pretty
     return 0
   | ["--test-thesis", path] =>
-    let raw ← IO.FS.readFile path
+    let raw ← if path == "-" then (← IO.getStdin).readToEnd else IO.FS.readFile path
     match Json.parse raw with
     | .error err => throw <| IO.userError s!"Thesis JSON parse error in {path}: {err}"
     | .ok j =>

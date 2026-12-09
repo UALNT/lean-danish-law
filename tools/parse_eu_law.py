@@ -24,6 +24,7 @@ from lex_dania import (
     detect_eu_celex_in_context,
     get_eu_celex_set,
     normalize_kapitel_id,
+    set_eu_celex_index,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -479,16 +480,28 @@ def parse_eu_xhtml(entry: Dict) -> Act:
 
 
 def main() -> int:
-    if not EU_INDEX_PATH.exists():
-        print("Missing data/eu_index.json — run tools/fetch_eu_law.py first.")
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Parse EU Cellar XHTML into Lean 4 Act JSONL.")
+    ap.add_argument("--index", type=Path, default=EU_INDEX_PATH, help="EU index JSON path")
+    ap.add_argument("--out", type=Path, default=EU_JSONL_PATH, help="Output JSONL path")
+    args = ap.parse_args()
+
+    idx_path = args.index if args.index.is_absolute() else (ROOT / args.index)
+    out_path = args.out if args.out.is_absolute() else (ROOT / args.out)
+    if not idx_path.exists():
+        print(f"Missing {idx_path} — run tools/fetch_eu_law.py first.")
         return 1
-    entries = json.loads(EU_INDEX_PATH.read_text(encoding="utf-8"))
+    set_eu_celex_index(idx_path)
+    entries = json.loads(idx_path.read_text(encoding="utf-8"))
     t0 = time.time()
     acts: List[Act] = []
-    for e in entries:
+    for i, e in enumerate(entries, 1):
         acts.append(parse_eu_xhtml(e))
+        if i % 500 == 0:
+            print(f"  [eu] parsed {i:,}/{len(entries):,} ({time.time() - t0:.1f}s)...", flush=True)
 
-    with EU_JSONL_PATH.open("w", encoding="utf-8") as fh:
+    with out_path.open("w", encoding="utf-8") as fh:
         for a in acts:
             fh.write(json.dumps(act_to_lean_json(a), ensure_ascii=False, separators=(",", ":")) + "\n")
 
@@ -500,7 +513,8 @@ def main() -> int:
         f"[eu] parsed {len(acts)} EU instruments ({with_body} with structured articles: "
         f"{tot_arts:,} articles, {tot_stks:,} stk., {tot_refs:,} internal refs) in {time.time() - t0:.2f}s"
     )
-    print(f"[eu] wrote {EU_JSONL_PATH.relative_to(ROOT)} ({EU_JSONL_PATH.stat().st_size / 1e6:.2f} MB)")
+    rel_out = out_path.relative_to(ROOT) if out_path.is_relative_to(ROOT) else out_path
+    print(f"[eu] wrote {rel_out} ({out_path.stat().st_size / 1e6:.2f} MB)")
     for a in acts[:8]:
         print(f"  {a.doc_id:18s} arts={len(a.paragraffer):3d} stks={sum(len(p.stykker) for p in a.paragraffer):4d}  {a.popular_title[:60]}")
     return 0

@@ -1,0 +1,25 @@
+{
+  "leanSeconds": 4.31,
+  "summary": {
+    "actsWithBody": 11492,
+    "anaphoricRefs": 83,
+    "crossActRefs": 76885,
+    "externalExplicitRefs": 4964,
+    "externalOutOfCorpusRefs": 2190,
+    "historicalOrTerritorialRefs": 1486,
+    "metaOnlyActs": 1528,
+    "missingRefs": 46179,
+    "targetRepealedRefs": 1198,
+    "totalActs": 13020,
+    "totalAmendments": 12559,
+    "totalExtractedRefs": 479218,
+    "totalKapitler": 43569,
+    "totalParagraffer": 200075,
+    "totalStykker": 626409,
+    "unresolvedAliasRefs": 5536,
+    "validRefs": 417582
+  },
+  "danishInstruments": 10146,
+  "euInstruments": 2874,
+  "dkToEuCrossLinks": 2414
+}

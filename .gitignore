@@ -1,4 +1,5 @@
 .lake/
+.venv-mlx/
 build/
 __pycache__/
 *.pyc
@@ -7,6 +8,22 @@ data/xml_statutes/
 data/xml_bekendtgorelser/
 data/html_pre2007/
 data/xml_eu/
+data/xml_extra/
+data/xml_rulings/
+data/xml_bills/
 data/corpus_bekendtgorelser.jsonl
+data/corpus_statutes_full_eu.jsonl
+data/corpus_beks_full_eu.jsonl
+data/corpus_extra.jsonl
+data/corpus_rulings.jsonl
+data/corpus_eu_full.jsonl
+data/extra_danish_index.json
+data/fob_index.json
+data/admin_rulings_index.json
+data/bills_index.json
+data/eu_full_index.json
+data/danish_law.sqlite*
+data/training/
+adapters/
 
 
