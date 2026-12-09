@@ -52,9 +52,13 @@ EXCEPTION_CUES = (
     "dog kun",
     "dog først",
     "dog tidligst",
+    "dog mindst",
     "undtagen",
     "bortset fra",
     "i intet tilfælde",
+    "uden hvor",
+    "uden ved lov",
+    "kan kun",
 )
 USER_AGENT = "lean-danish-law-verifier/0.3 (+https://github.com/UALNT/lean-danish-law)"
 
@@ -125,11 +129,15 @@ def fetch_live_pre2007_html(eli: str) -> str:
 
 
 def load_local_pre2007_html(doc_id: str) -> str:
+    """Strictly load local pre-2007 HTML for `doc_id` — NEVER silently fall back to another statute (Opus R3 #8)."""
     slug = doc_id.replace(":", "_")
-    for p in (ROOT / "data" / "html_pre2007" / f"{slug}.html", STARTER_XML_DIR / "grundloven.html"):
+    candidates = [ROOT / "data" / "html_pre2007" / f"{slug}.html"]
+    if doc_id == "lta:1953:169":
+        candidates.append(STARTER_XML_DIR / "grundloven.html")
+    for p in candidates:
         if p.exists():
             return p.read_text(encoding="utf-8", errors="replace")
-    raise FileNotFoundError(f"Missing pre-2007 HTML for {doc_id}")
+    raise FileNotFoundError(f"Missing pre-2007 HTML for {doc_id} (checked {candidates})")
 
 
 def find_raw_html_paragraf(raw_html: str, paragraf_id: str) -> str | None:
@@ -238,21 +246,28 @@ def check_source_anchors(live: bool) -> List[str]:
                 f"(pinned={a['rawXmlSha256'][:12]}..., actual={actual_sha[:12]}...)"
             )
 
-        # Enforce per-stykke exception-cue coverage!
+        # Enforce per-stykke exception-cue coverage BOTH ways (unclaimed cues AND stale/phantom claims — Opus R3 #15!)
         claimed: Dict[Tuple[int, str], str] = {
             (int(c["stk"]), c["cue"]): c["leanDef"] for c in a.get("claimedCues", [])
         }
         unclaimed = xml_cues - set(claimed.keys())
         if unclaimed:
             errors.append(
-                f"{mod} ({doc_id} § {pid}): UNCLAIMED statutory exception cue(s) in XML: {sorted(unclaimed)}"
+                f"{mod} ({doc_id} § {pid}): UNCLAIMED statutory exception cue(s) in source: {sorted(unclaimed)}"
+            )
+        stale_claims = set(claimed.keys()) - xml_cues
+        if stale_claims:
+            errors.append(
+                f"{mod} ({doc_id} § {pid}): STALE/NON-EXISTENT claimed exception cue(s): {sorted(stale_claims)}"
             )
 
-        # Verify each claimed leanDef actually exists as a `def` in the rule file
+        # Verify each claimed leanDef actually exists as a `def` in non-comment Lean code (Opus R3 #15)
         rule_path = rule_module_to_path(mod)
         rule_src = rule_path.read_text(encoding="utf-8") if rule_path.exists() else ""
+        rule_code = re.sub(r"/-.*?-/", "", rule_src, flags=re.DOTALL)
+        rule_code = re.sub(r"--[^\n]*", "", rule_code)
         for (stk_n, cue), ldef in claimed.items():
-            if not re.search(rf"\bdef\s+{re.escape(ldef)}\b", rule_src):
+            if not re.search(rf"\bdef\s+{re.escape(ldef)}\b", rule_code):
                 errors.append(
                     f"{mod} ({doc_id} § {pid} stk.{stk_n} '{cue}'): claimed Lean def `{ldef}` not found in {rule_path.name}"
                 )
@@ -369,9 +384,11 @@ def check_independent_xml_vs_lean(lean_per_act: List[Dict], live: bool = False) 
                     local_html = STARTER_XML_DIR / fname.replace(".xml", ".html")
                 if local_html.exists():
                     raw_html = local_html.read_text(encoding="utf-8", errors="replace")
-            if raw_html:
-                raw_kaps = len(re.findall(r"<DIV\s+CLASS=KAPITEL\b", raw_html, re.IGNORECASE))
-                raw_pars = len(re.findall(r"<DIV\s+CLASS=(?:PARAGRAPH|PARAGRAF)\b", raw_html, re.IGNORECASE))
+            if not raw_html:
+                errors.append(f"Empty/missing pre-2007 raw HTML for independent check: {doc_id} (refusing 0==0 pass)")
+                continue
+            raw_kaps = len(re.findall(r"<DIV\s+CLASS=KAPITEL\b", raw_html, re.IGNORECASE))
+            raw_pars = len(re.findall(r"<DIV\s+CLASS=(?:PARAGRAPH|PARAGRAF)\b", raw_html, re.IGNORECASE))
 
         lean_a = by_doc.get(doc_id)
         if lean_a is None:

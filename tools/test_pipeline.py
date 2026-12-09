@@ -173,8 +173,33 @@ class TestArtifactsAndArchitecture(unittest.TestCase):
         self.assertEqual([s.num for s in p75.stykker], [1, 2])
 
     def test_eu_celex_artikel_extraction(self) -> None:
+        from lex_dania import _pair_to_celex, detect_eu_celex_in_context
+
+        # Opus R3 #3: NEVER swap year & number for old `(EF) nr. N/YYYY` or `(EØF) nr. N/YY` regulations!
+        self.assertEqual(_pair_to_celex("R", "1998", "2006", has_nr=True, org="EF"), "32006R1998")
+        self.assertEqual(_pair_to_celex("R", "95", "93", has_nr=True, org="EØF"), "31993R0095")
+        self.assertEqual(_pair_to_celex("R", "2016", "679", has_nr=False, org="EU"), "32016R0679")
+        self.assertEqual(_pair_to_celex("R", "575", "2013", has_nr=True, org="EU"), "32013R0575")
+        self.assertEqual(_pair_to_celex("L", "2013", "36"), "32013L0036")
+        self.assertEqual(_pair_to_celex("L", "2022", "2523"), "32022L2523")
+
+        # Opus R3 #4: Explicit trailing `i <non-EU>` or `i denne forordning` MUST block preceding look-back!
+        self.assertIsNone(
+            detect_eu_celex_in_context(
+                "artikel 107 i TEUF og ",
+                " i Den Europæiske Menneskerettighedskonvention",
+            )
+        )
+        self.assertEqual(
+            detect_eu_celex_in_context(
+                "artikel 4 i forordning (EU) nr. 575/2013 og ",
+                " i denne forordning",
+            ),
+            "__SELF__",
+        )
+
         refs = extract_references(
-            "Behandling efter databeskyttelsesforordningens artikel 6, stk. 1, litra a, og artikel 107, stk. 1, i TEUF samt artikel 92, stk. 1, i forordning (EU) nr. 575/2013.",
+            "Behandling efter databeskyttelsesforordningens artikel 6, stk. 1, litra a, og artikel 107, stk. 1, i TEUF samt artikel 92, stk. 1, i forordning (EU) nr. 575/2013 og artikel 8 i Den Europæiske Menneskerettighedskonvention.",
             "lta:2024:289",
             "6",
             DEFAULT_ACT_ALIASES,
@@ -183,6 +208,75 @@ class TestArtifactsAndArchitecture(unittest.TestCase):
         self.assertEqual(by_target.get(("celex:32016R0679", "6", 1, "a")), "crossAct")
         self.assertEqual(by_target.get(("celex:12016E/TXT", "107", 1, None)), "crossAct")
         self.assertEqual(by_target.get(("celex:32013R0575", "92", 1, None)), "crossAct")
+        # ECHR Art. 8 must NEVER be hijacked by preceding CRR/TFEU!
+        self.assertNotIn(("celex:12016E/TXT", "8", None, None), by_target)
+        self.assertNotIn(("celex:32013R0575", "8", None, None), by_target)
+
+    def test_phase5_f1_f2_f4_f5_outputs_and_bill_linter(self) -> None:
+        import csv as _csv
+        from lint_bill import DEMO_BILL, lint_bill_text, parse_draft_bill_text
+        from export_faults import build_lookup, load_corpora
+
+        for rel in (
+            "results/repealed-target-refs.csv",
+            "results/missing-refs.csv",
+            "results/eu-cross-links.csv",
+            "results/f1-precision-sample.csv",
+            "results/f1-precision-verdicts.json",
+            "results/f2-definitions.csv",
+            "results/f2-bek-shadowing.csv",
+            "results/f4-traced.csv",
+        ):
+            p = ROOT / rel
+            self.assertTrue(p.exists() and p.stat().st_size > 100, f"Missing or empty {rel}")
+
+        # Opus R3 #9 & #11: Recompute precision from verdicts AND verify 1-to-1 sample_id + row_fingerprint match with CSV!
+        with (ROOT / "results" / "f1-precision-sample.csv").open("r", encoding="utf-8") as _fh:
+            csv_rows = list(_csv.DictReader(_fh))
+        verdicts_doc = json.loads((ROOT / "results" / "f1-precision-verdicts.json").read_text(encoding="utf-8"))
+        vlist = verdicts_doc["verdicts"]
+        self.assertEqual(len(csv_rows), 200)
+        self.assertEqual(len(vlist), 200)
+        for crow, vrow in zip(csv_rows, vlist):
+            self.assertEqual(crow["sample_id"], vrow["sample_id"])
+            self.assertEqual(crow["row_fingerprint"], vrow["row_fingerprint"])
+        recomputed_tp = sum(1 for v in vlist if v["verdict"] == "TP")
+        recomputed_prec = recomputed_tp / len(vlist)
+        self.assertAlmostEqual(recomputed_prec, verdicts_doc["unweighted_precision"], places=3)
+        self.assertGreaterEqual(recomputed_prec, 0.90)
+
+        # Opus R3 #13: verify all Danish repeal phrasings
+        _, reps = parse_draft_bill_text(
+            "§ 1.\nI forvaltningsloven foretages følgende ændringer:\n"
+            "1. I § 27 ophæves stk. 3.\n"
+            "2. §§ 28-29 ophæves.\n"
+            "3. Kapitel 4 ophæves.\n"
+        )
+        rep_set = {(k, tid, s) for _, k, tid, s in reps}
+        self.assertIn(("paragraf", "27", 3), rep_set)
+        self.assertIn(("paragraf", "28", None), rep_set)
+        self.assertIn(("paragraf", "29", None), rep_set)
+        self.assertIn(("kapitel", "4", None), rep_set)
+
+        # Verify F5 bill linter catches exact targets (Opus R3 #24) + unresolved amended act (Opus R3 #13)
+        stat_idx = json.loads((ROOT / "data" / "statutes_index.json").read_text(encoding="utf-8"))
+        aliases, _ = build_alias_table(stat_idx)
+        acts, _ = load_corpora()
+        lookup = build_lookup(acts)
+        rep = lint_bill_text(DEMO_BILL, "Demo", acts, lookup, aliases)
+        err_targets = {(f["targetDocId"], f["status"], f["detail"]) for f in rep["issues"] if f["severity"] == "ERROR"}
+        self.assertIn(("lta:2014:433", "missing", "missing_par:99"), err_targets)
+        self.assertIn(("celex:32016R0679", "missing", "missing_par:999"), err_targets)
+        self.assertIn(("lta:2026:953", "repealed", "paragraf_repealed"), err_targets)
+        self.assertEqual(len(rep["repealBlastRadius"]), 1)
+        min_blast = 20 if (ROOT / "data" / "corpus_bekendtgorelser.jsonl").exists() else 2
+        self.assertGreaterEqual(rep["repealBlastRadius"][0]["brokenInboundCount"], min_blast)
+
+        rep_unres = lint_bill_text(
+            "§ 1.\nI fiktivloven foretages følgende ændringer:\n1. § 5 ophæves.\n",
+            "UnresTest", acts, lookup, aliases,
+        )
+        self.assertTrue(any(f["detail"] == "unresolved_amended_act" for f in rep_unres["issues"]))
 
     def test_corpus_jsonl_and_audit_exist(self) -> None:
         self.assertTrue((ROOT / "data" / "corpus_statutes.jsonl").exists())

@@ -43,14 +43,15 @@ def eli_to_api_path(eli: str, doc_id: str) -> str:
     return ""
 
 
-def collect_meta_only_targets() -> List[Tuple[str, str, str]]:
-    """Return list of (doc_id, api_path, corpus_kind) for all docs with hasBody == False."""
+def collect_meta_only_targets(statutes_only: bool = False) -> List[Tuple[str, str, str]]:
+    """Return list of (doc_id, api_path, corpus_kind) for all docs with hasBody == False
+    (or missing `<DokumentIndhold>` in `data/xml_statutes/`)."""
     targets: List[Tuple[str, str, str]] = []
     seen = set()
-    for fname, kind in [
-        ("corpus_statutes.jsonl", "statute"),
-        ("corpus_bekendtgorelser.jsonl", "bek"),
-    ]:
+    files = [("corpus_statutes.jsonl", "statute")]
+    if not statutes_only:
+        files.append(("corpus_bekendtgorelser.jsonl", "bek"))
+    for fname, kind in files:
         p = ROOT / "data" / fname
         if not p.exists():
             continue
@@ -60,10 +61,19 @@ def collect_meta_only_targets() -> List[Tuple[str, str, str]]:
                 if not line:
                     continue
                 d = json.loads(line)
-                if d.get("hasBody"):
-                    continue
                 doc_id = d["docId"]
                 if doc_id in seen:
+                    continue
+                # Check if XML lacks DokumentIndhold OR corpus hasBody is False
+                slug = doc_id_to_slug(doc_id)
+                xml_dir = "xml_statutes" if kind == "statute" else "xml_bekendtgorelser"
+                xml_p = ROOT / "data" / xml_dir / f"{slug}.xml"
+                needs_html = not d.get("hasBody")
+                if not needs_html and xml_p.exists():
+                    # Quick byte check: if XML doesn't contain <DokumentIndhold, it needs HTML fallback
+                    if b"<DokumentIndhold" not in xml_p.read_bytes():
+                        needs_html = True
+                if not needs_html:
                     continue
                 seen.add(doc_id)
                 api_path = eli_to_api_path(d.get("eli", ""), doc_id)
@@ -122,11 +132,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=10)
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--statutes-only", action="store_true")
     ap.add_argument("--limit", type=int, default=0)
     args = ap.parse_args()
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    targets = collect_meta_only_targets()
+    targets = collect_meta_only_targets(statutes_only=args.statutes_only)
     if args.limit > 0:
         targets = targets[: args.limit]
     n_statutes = sum(1 for _, _, k in targets if k == "statute")

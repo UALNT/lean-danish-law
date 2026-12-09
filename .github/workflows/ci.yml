@@ -25,5 +25,5 @@ jobs:
       - name: Run Fail-Closed Live Grounding, Raw XML SHA-256 & Ratchet Gates
         run: python3 tools/verify_grounding.py --live
 
-      - name: Run Danish Law Lean IO verifier CLI
-        run: lake exe danish-law --audit data/corpus_statutes.jsonl
+      - name: Run Danish + EU Law Lean IO verifier CLI
+        run: lake exe danish-law --audit data/corpus_statutes.jsonl data/corpus_eu.jsonl

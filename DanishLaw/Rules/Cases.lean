@@ -173,38 +173,48 @@ theorem vec_par93a_and_93b_distinct :
 
 /-! ### Danmarks Riges Grundlov (1953) §§ 3, 42, 43, 70 & 73 Statutory & Landmark-Doctrine Vectors -/
 
-/-- Grundloven § 42, stk. 1 & 6: 60 of 179 MPs (60*3 = 180 >= 179) within 3 weekdays may force
-    a referendum on an ordinary bill, whereas 59 MPs (59*3 = 177 < 179) or a tax bill cannot. -/
+/-- Grundloven § 42, stk. 1–3, 6 & 7: 60 of 179 MPs within 3 søgnedage to the Speaker may force
+    a referendum on an ordinary bill; 59 MPs, a tax bill, or unsubmitted request fails; § 19
+    special-statute exception triggers a mandatory referendum; stk. 3 allows 5-søgnedage withdrawal. -/
 theorem vec_grl_par42_referendum_thresholds :
     isValidReferendumRequestPar42
-      { billCategory := .ordinaryBill, requestingMPs := 60, weekdaysSinceAdoption := 3, writtenAndSigned := true } = true ∧
+      { billCategory := .ordinaryBill, requestingMPs := 60, soegnedageSinceAdoption := 3, writtenAndSigned := true, submittedToSpeaker := true } = true ∧
     isValidReferendumRequestPar42
-      { billCategory := .ordinaryBill, requestingMPs := 59, weekdaysSinceAdoption := 3, writtenAndSigned := true } = false ∧
+      { billCategory := .ordinaryBill, requestingMPs := 59, soegnedageSinceAdoption := 3, writtenAndSigned := true, submittedToSpeaker := true } = false ∧
     isValidReferendumRequestPar42
-      { billCategory := .directOrIndirectTaxAct, requestingMPs := 60, weekdaysSinceAdoption := 1, writtenAndSigned := true } = false ∧
+      { billCategory := .ordinaryBill, requestingMPs := 60, soegnedageSinceAdoption := 3, writtenAndSigned := true, submittedToSpeaker := false } = false ∧
     isValidReferendumRequestPar42
-      { billCategory := .foreignPolicyPar19Act, specialStatuteAuthorizesPar19 := true, requestingMPs := 60, weekdaysSinceAdoption := 2, writtenAndSigned := true } = true := by
+      { billCategory := .directOrIndirectTaxAct, requestingMPs := 60, soegnedageSinceAdoption := 1, writtenAndSigned := true } = false ∧
+    referendumEligibilityPar42Stk6 .foreignPolicyPar19Act true = .mandatoryBySpecialStatutePar19 ∧
+    mayRoyalAssentBeforeReferendumPar42Stk2And7 .ordinaryBill false false = false ∧
+    mayRoyalAssentBeforeReferendumPar42Stk2And7 .ordinaryBill true true = true ∧
+    folketingMayWithdrawBillPar42Stk3 true 5 = true ∧
+    folketingMayWithdrawBillPar42Stk3 true 6 = false := by
   decide
 
 /-- Grundloven § 42, stk. 5 (e.g. 1963 Jordlovene referendum vs. low-turnout rejection):
-    Requires BOTH majority of cast votes AND >= 30% of all eligible voters voting No. -/
+    Requires valid ballot count <= electorate, majority of valid cast votes, AND >= 30% of all eligible voters. -/
 theorem vec_grl_par42_stk5_quorum :
     billRejectedAtReferendumPar42Stk5 { yesVotes := 800000, noVotes := 1200000, eligibleVoters := 3000000 } = true ∧
     billRejectedAtReferendumPar42Stk5 { yesVotes := 100000, noVotes := 800000, eligibleVoters := 3000000 } = false := by
   decide
 
-/-- Grundloven § 43, § 70 & § 73 (incl. UfR 1999.841 H *Tvind* separation-of-powers / § 3 doctrine
-    and § 73 full-compensation + judicial-review requirement). -/
+/-- Grundloven § 3, § 43 (*ved lov* vs *ifølge lov*), § 70 & § 73 (stk. 1–3). -/
 theorem vec_grl_par3_par43_par70_par73 :
     constitutionalBearerPar3 .judicial = .courts ∧
-    lawfulUnderPar43 .imposeAlterOrRepealTax false = false ∧
-    lawfulUnderPar43 .imposeAlterOrRepealTax true = true ∧
+    lawfulUnderPar43 .imposeAlterOrRepealTax .withoutStatute = false ∧
+    lawfulUnderPar43 .imposeAlterOrRepealTax .pursuantToStatute = false ∧
+    lawfulUnderPar43 .imposeAlterOrRepealTax .byStatuteDirectly = true ∧
+    lawfulUnderPar43 .conscriptPersonnel .pursuantToStatute = true ∧
     violatesPar70 { basedOnReligiousBeliefOrDescent := true, deprivesCivilOrPoliticalRights := true } = true ∧
-    isLawfulExpropriationPar73
-      { servesCommonGood := true, authorizedByStatute := true, fullCompensation := true, judicialReviewAvailable := true } = true ∧
-    isLawfulExpropriationPar73
-      { servesCommonGood := true, authorizedByStatute := true, fullCompensation := false, judicialReviewAvailable := true } = false ∧
-    canDelayExpropriationUntilElectionPar73Stk2 60 179 3 = true := by
+    isSubstantivelyLawfulExpropriationPar73Stk1
+      { servesCommonGood := true, authorizedByStatute := true, fullCompensation := true } = true ∧
+    isSubstantivelyLawfulExpropriationPar73Stk1
+      { servesCommonGood := true, authorizedByStatute := true, fullCompensation := false } = false ∧
+    canDelayExpropriationUntilElectionPar73Stk2 true 60 179 3 = true ∧
+    canDelayExpropriationUntilElectionPar73Stk2 false 60 179 3 = false ∧
+    forumCompetentUnderPar73Stk3 .compensationAmount .specialStatutoryCompensationCourt = true ∧
+    forumCompetentUnderPar73Stk3 .legalityOfExpropriation .specialStatutoryCompensationCourt = false := by
   decide
 
 end DanishLaw.Rules.Cases

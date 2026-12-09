@@ -27,7 +27,11 @@ Following independent cross-model adversarial audits (Claude Opus), the reposito
 - [x] **Phase 2 — All 8,601 In-Force Executive Orders & Royal Decrees (`BEKH` 8,471 + `ANDH` 130) + *Hjemmelslov* Cross-Linking**
 - [x] **Phase 3 — Pre-2007 Full-Text HTML Recovery (2,666 instruments incl. *Grundloven* 1953) + Pure-Kernel *Grundloven* F6 Rules**
 - [x] **Phase 4 — EU Law (`celex:` namespace):** 133 top-cited EU Regulations, Directives & Treaties from EUR-Lex Cellar cross-linked with Danish law (`artikel X, stk. Y, litra Z`).
-- [ ] **Phase 5 — Forensic & Legislative Tooling Parity (`F1` fault CSVs & 200-row precision audit, `F2` Danish defined-term checker, `F4` fault-to-amendment tracer, `F5` Folketinget *lovforslag* bill linter)**
+- [x] **Phase 5 — Forensic & Legislative Tooling Parity (`F1`–`F5`):**
+  - `F1` Per-fault CSV catalog (`results/repealed-target-refs.csv`, `results/missing-refs.csv`, `results/eu-cross-links.csv`) + seeded 200-row stratified precision audit (`results/f1-precision-report.md`: **95.5% unweighted [95% CI 91.7–97.6%], 94.2% pool-weighted**, with transparent fault-list triage).
+  - `F2` Danish defined-term & Act-family consistency checker (`tools/check_definitions.py`: **10,828 formal definitions**, **181 BEK-vs-*hjemmelslov* shadows**).
+  - `F4` Forensic fault-to-amending-act tracer (`tools/trace_faults.py`: **1,198 repealed-target citations** traced in `results/f4-traced.csv`).
+  - `F5` Folketinget draft bill (*lovforslag*) linter (`tools/lint_bill.py`: outbound Danish + EU citation check + consequential repeal blast radius across all 10,279 instruments + *Grundloven*/TFEU checklist).
 
 ## Usage
 
@@ -35,12 +39,17 @@ Following independent cross-model adversarial audits (Claude Opus), the reposito
 # Build pure-kernel Lean 4 library & IO verifier (~4 seconds)
 lake build
 
-# Audit primary statutes (Phase 1) or all 10,146 statutes + BEKs (Phase 1 + 2)
-lake exe danish-law --audit data/corpus_statutes.jsonl
-lake exe danish-law --audit data/corpus_statutes.jsonl data/corpus_bekendtgorelser.jsonl
+# Audit primary statutes + EU law or all 10,279 statutes + BEKs + EU law
+lake exe danish-law --audit data/corpus_statutes.jsonl data/corpus_eu.jsonl
+lake exe danish-law --audit data/corpus_statutes.jsonl data/corpus_bekendtgorelser.jsonl data/corpus_eu.jsonl
 
-# Test a Danish tax policy thesis against Grundloven, EU law & live statutes
+# Lint a draft Folketinget lovforslag (F5) or test a tax policy thesis
+python3 tools/lint_bill.py --demo
 python3 tools/test_thesis.py --demo
+
+# Run forensic F1/F2/F4 pipelines (per-fault CSVs, 200-row audit, definitions, amendment tracing)
+python3 tools/export_faults.py && python3 tools/audit_precision.py
+python3 tools/check_definitions.py && python3 tools/trace_faults.py
 
 # Run unit tests, gold-set precision/recall, and fail-closed LIVE grounding checks
 python3 -m unittest discover -s tools -p 'test_*.py' -v

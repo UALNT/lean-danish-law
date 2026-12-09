@@ -205,7 +205,10 @@ def _extract_eu_internal_refs(text: str, doc_id: str, cur_art: str) -> List[Refe
         after_low = after.lower()
 
         celex = detect_eu_celex_in_context(before, after)
-        if celex:
+        if celex == "__SELF__":
+            scope = "internal"
+            target_doc = doc_id
+        elif celex:
             target_doc = f"celex:{celex}"
             if target_doc == doc_id:
                 scope = "internal"
@@ -341,8 +344,9 @@ def parse_eu_xhtml(entry: Dict) -> Act:
             if m_stk:
                 snum = int(m_stk.group(1))
                 body = clean_ws(m_stk.group(2))
-                # Guard against bogus numbers like years `2016.`
-                if 1 <= snum <= 60:
+                # Guard against Danish ordinal dates like `1. januar 2024` (Opus R3 #28)
+                is_date = bool(re.match(r"^(?:januar|februar|marts|april|maj|juni|juli|august|september|oktober|november|december)\b", body, re.I))
+                if 1 <= snum <= 60 and not is_date:
                     current_par.stykker.append(Stk(num=snum, text=body, repealed=False, underpunkter=[], refs=[]))
                     continue
             m_il = _INLINE_LITRA_RE.match(txt)

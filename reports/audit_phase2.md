@@ -14,14 +14,14 @@ Generated directly by `lake exe danish-law --audit-json data/corpus_statutes.jso
 | Subsections (*Stk.*) | **417,883** |
 | Pending post-LBK/BEK amending acts (`<Meta><Change>`) | **12,559** |
 | BEKs/ANDs with resolved enabling statute (*hjemmelslov*) | **5,582 / 8,601** (64.9%) |
-| **Total extracted references** | **366,594** |
-| **Valid references** | **336,756** |
-| — of which cross-instrument citations (incl. BEK → *hjemmelslov*) | **58,278** |
+| **Total extracted references** | **366,374** |
+| **Valid references** | **336,764** |
+| — of which cross-instrument citations (incl. BEK → *hjemmelslov*) | **58,180** |
 | Repealed-target references (`(Ophævet)`) | **1,198** |
-| Missing / dangling references | **16,160** |
+| Missing / dangling references | **16,155** |
 | Unresolved alias references (explicit error bucket) | **5,536** |
 | Unresolved anaphoric references (explicit error bucket) | **83** |
-| Explicit external references (EU, `lov nr.`, repealed acts) | **5,292** |
+| Explicit external references (EU, `lov nr.`, repealed acts) | **5,069** |
 | Out-of-corpus / pre-2007 meta-only target references | **83** |
 | Historical / territorial override references | **1,486** |
 
@@ -56,7 +56,7 @@ Generated directly by `lake exe danish-law --audit-json data/corpus_statutes.jso
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Bekendtgørelse af lov om finansiel virksomhed | `lta:2026:432` | 593 | 2690 | 284 | **83** | 47 | 14 |
 | Årsregnskabsloven | `lta:2026:402` | 253 | 1132 | 41 | **31** | 6 | 0 |
-| Retsplejeloven | `lta:2025:1298` | 1223 | 3262 | 434 | **29** | 68 | 27 |
+| Retsplejeloven | `lta:2025:1298` | 1223 | 3262 | 433 | **29** | 67 | 27 |
 | Aktivloven | `lta:2026:793` | 156 | 1079 | 254 | **28** | 65 | 5 |
 | Lov om et midlertidigt børnetilskud til visse forsørger | `lta:2019:1550` | 20 | 81 | 61 | **26** | 17 | 0 |
 | Friplejeboligloven | `lta:2025:1254` | 119 | 472 | 139 | **26** | 36 | 4 |

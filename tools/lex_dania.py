@@ -88,11 +88,11 @@ def get_eu_celex_set() -> frozenset[str]:
 
 
 _EU_REG_NUM_RE = re.compile(
-    r"forordning\s*\((?:EU|EF|EØF|Euratom)(?:,\s*Euratom)?\)\s*(?:nr\.\s*)?(\d{1,4})/(\d{2,4})",
+    r"forordning\s*\((?P<org>EU|EF|EØF|Euratom)(?:,\s*Euratom)?\)\s*(?P<nr>nr\.\s*)?(?P<a>\d{1,4})/(?P<b>\d{2,4})",
     re.IGNORECASE,
 )
 _EU_DIR_NUM_RE = re.compile(
-    r"direktiv\s*(?:\((?:EU|EF|EØF)\)\s*)?(\d{2,4})/(\d{1,4})(?:/(?:EU|EF|EØF))?",
+    r"direktiv\s*(?:\((?:EU|EF|EØF)\)\s*)?(?P<a>\d{2,4})/(?P<b>\d{1,4})(?:/(?:EU|EF|EØF))?",
     re.IGNORECASE,
 )
 _EU_ART_REF_RE = re.compile(
@@ -103,65 +103,110 @@ _EU_ART_REF_RE = re.compile(
 )
 
 
-def _pair_to_celex(kind: str, a: str, b: str) -> Optional[str]:
+def _norm_eu_year(val: int) -> Optional[int]:
+    if 1957 <= val <= 2030:
+        return val
+    if 57 <= val <= 99:
+        return 1900 + val
+    if 0 <= val <= 30:
+        return 2000 + val
+    return None
+
+
+def _pair_to_celex(
+    kind: str, a: str, b: str, *, has_nr: bool = False, org: str = "EU"
+) -> Optional[str]:
+    """Convert EU Regulation/Directive `(a, b)` pair to CELEX without swapping year & number (Opus R3 #3).
+
+    Official EU numbering rules:
+      - Directives (`L`): ALWAYS `YYYY/N` (or `YY/N`), so `a` = year, `b` = number.
+      - Regulations (`R`):
+        * Old / `nr.` form: `(EF) nr. N/YYYY`, `(EØF) nr. N/YY`, `(EU) nr. N/YYYY` -> `a` = number, `b` = year!
+          (Fixes `(EF) nr. 1998/2006` -> `32006R1998` and `(EØF) nr. 95/93` -> `31993R0095`!)
+        * Post-2015 form (no `nr.`): `(EU) YYYY/N` -> `a` = year, `b` = number!
+    """
     ai, bi = int(a), int(b)
-    if 1957 <= ai <= 2030:
-        yr, num = ai, bi
-    elif 1957 <= bi <= 2030:
-        yr, num = bi, ai
-    elif 57 <= ai <= 99:
-        yr, num = 1900 + ai, bi
-    elif 57 <= bi <= 99:
-        yr, num = 1900 + bi, ai
+    if kind == "L":
+        yr = _norm_eu_year(ai)
+        num = bi
     else:
-        return None
-    if num <= 0 or num > 9999:
+        org_up = org.upper()
+        if has_nr or org_up in ("EF", "EØF"):
+            # `nr. N/YYYY` or `(EF)/(EØF) N/YY` -> second is year, first is number
+            yr = _norm_eu_year(bi)
+            num = ai
+        else:
+            # Modern `(EU) YYYY/N` -> first is year (4-digit 2015..2030), second is number
+            if 1957 <= ai <= 2030:
+                yr, num = ai, bi
+            elif 1957 <= bi <= 2030:
+                yr, num = bi, ai
+            else:
+                yr = _norm_eu_year(ai)
+                num = bi
+    if yr is None or num <= 0 or num > 9999:
         return None
     return f"3{yr}{kind}{num:04d}"
 
 
 def detect_eu_celex_in_context(before: str, after: str) -> Optional[str]:
-    """Identify an EU CELEX ID named immediately before or after an `artikel` citation."""
+    """Identify an EU CELEX ID named immediately before or after an `artikel` citation.
+
+    Opus R3 #4 fix: An explicit trailing `i <instrument>` is AUTHORITATIVE:
+      - `i denne forordning` / `i dette direktiv` / `i nærværende ...` returns `"__SELF__"` (never hijacked by look-back!).
+      - `i <non-EU instrument>` (e.g. `i Den Europæiske Menneskerettighedskonvention`, `i bilag`) returns `None`
+        immediately without falling back to preceding text!
+    """
     b_low = before.lower()
     a_low = after.lower()
 
-    # 1. Check immediate following `i <EU instrument>` (highest specificity — allow `(EU)` & `nr.`!)
+    # 1. Check immediate following `i <instrument>` (AUTHORITATIVE when present!)
     m_after = re.match(
         r"^(?:\s*,\s*(?:stk\.|litra|nr\.|pkt\.|afsnit|led)[^,;:.]*|\s+og\s+artikel\s+\d+)*\s*,?\s*i\s+((?:nr\.|\([^)]{1,20}\)|[^.;:])+)",
         a_low,
     )
     if m_after:
-        seg = m_after.group(1)[:150]
+        seg = clean_ws(m_after.group(1))[:150]
+        if re.match(r"^(?:denne|dette|nærværende)\s+(?:forordning|direktiv|traktat|afgørelse|beslutning)\b", seg):
+            return "__SELF__"
+        if re.match(r"^(?:den\s+europæiske\s+menneskerettighedskonvention|emrk|konvention|overenskomst|aftale|dobbeltbeskatning|bilag|lov\b)", seg):
+            return None
         m_r = _EU_REG_NUM_RE.search(seg)
         if m_r:
-            c = _pair_to_celex("R", m_r.group(1), m_r.group(2))
+            c = _pair_to_celex("R", m_r.group("a"), m_r.group("b"), has_nr=bool(m_r.group("nr")), org=m_r.group("org"))
             if c:
                 return c
         m_d = _EU_DIR_NUM_RE.search(seg)
         if m_d:
-            c = _pair_to_celex("L", m_d.group(1), m_d.group(2))
+            c = _pair_to_celex("L", m_d.group("a"), m_d.group("b"))
             if c:
                 return c
+        # Pick the EARLIEST named EU alias in `seg`
+        earliest_hit: Optional[Tuple[int, str]] = None
         for name, celex in EU_NAMED_ALIASES.items():
-            if seg.startswith(name) or re.search(rf"\b{re.escape(name)}\b", seg[:60]):
-                return celex
+            m_n = re.search(rf"\b{re.escape(name)}\b", seg[:90])
+            if m_n and (earliest_hit is None or m_n.start() < earliest_hit[0]):
+                earliest_hit = (m_n.start(), celex)
+        if earliest_hit is not None:
+            return earliest_hit[1]
+        # Explicit `i <unrecognized instrument>` -> DO NOT fall back to preceding look-back! (Opus R3 #4)
+        if re.match(r"^(?:forordning|direktiv|traktat|charter|protokol|kommissionens|rådets|europa-parlamentets)", seg):
+            return None
+        return None
 
     # 2. Check immediate preceding named EU instrument or numbered regulation/directive (within ~90 chars)
     b_tail = b_low[-95:]
-    # Stop at sentence boundary
     if "." in b_tail:
-        # keep text after last sentence period (ignoring `nr.` / `jf.` / `stk.` / `art.`)
         parts = re.split(r"(?<!\bnr)(?<!\bjf)(?<!\bstk)(?<!\bart)(?<!\bpkt)\.\s+", b_tail)
         b_tail = parts[-1]
 
-    # Prefer the closest match to the right end of b_tail
     best: Optional[Tuple[int, str]] = None
     for m_r in _EU_REG_NUM_RE.finditer(b_tail):
-        c = _pair_to_celex("R", m_r.group(1), m_r.group(2))
+        c = _pair_to_celex("R", m_r.group("a"), m_r.group("b"), has_nr=bool(m_r.group("nr")), org=m_r.group("org"))
         if c and (best is None or m_r.end() > best[0]):
             best = (m_r.end(), c)
     for m_d in _EU_DIR_NUM_RE.finditer(b_tail):
-        c = _pair_to_celex("L", m_d.group(1), m_d.group(2))
+        c = _pair_to_celex("L", m_d.group("a"), m_d.group("b"))
         if c and (best is None or m_d.end() > best[0]):
             best = (m_d.end(), c)
     for name, celex in EU_NAMED_ALIASES.items():
@@ -419,12 +464,13 @@ def build_alias_table(index_entries: List[Dict]) -> Tuple[Dict[str, str], Dict[s
         base = re.sub(r"\s*\([^()]*\)\s*$", "", base).strip()
         if base:
             register(base, doc_id, score)
-            # Also register without trailing `m.v.` / `mv.` / `m.m.` and with normalized `mv.` <-> `m.v.`
+            # Also register without trailing `m.v.` / `mv.` / `m.m.` at strictly lower tier than exact titles
+            # (Opus R3 #18 fix: -50000 ensures an exact title ALWAYS beats a stripped m.v. title even across LBKH/LOVH!)
             stripped_mv = re.sub(r"\s+(?:m\.?\s*v\.?|m\.?\s*m\.?)\s*$", "", base, flags=re.IGNORECASE).strip()
             if stripped_mv and stripped_mv != base:
-                register(stripped_mv, doc_id, score - 10)
-                register(stripped_mv + " mv.", doc_id, score - 10)
-                register(stripped_mv + " m.v.", doc_id, score - 10)
+                register(stripped_mv, doc_id, score - 50000)
+                register(stripped_mv + " mv.", doc_id, score - 50000)
+                register(stripped_mv + " m.v.", doc_id, score - 50000)
             # Dynamic canonical statutory synonyms (stay fresh as LBKs update!)
             low_base = stripped_mv.lower()
             if low_base == "lov om merværdiafgift":
@@ -892,13 +938,13 @@ def extract_references(
             )
         )
 
-    # 4. EU Law `artikel X, stk. Y, litra Z` citations (Phase 4 — celex: namespace, fixes Opus N3!)
+    # 4. EU Law `artikel X, stk. Y, litra Z` citations (Phase 4 — celex: namespace, fixes Opus N3 & R3 #3/#4!)
     eu_celex_set = get_eu_celex_set()
     for m in _EU_ART_REF_RE.finditer(text):
         before = text[max(0, m.start() - 120) : m.start()]
         after = text[m.end() : min(len(text), m.end() + 140)]
         celex = detect_eu_celex_in_context(before, after)
-        if not celex:
+        if not celex or celex == "__SELF__":
             continue
         art_id = re.sub(r"\s+", "", m.group("art")).lower()
         stk_val = int(m.group("stk")) if m.group("stk") else None

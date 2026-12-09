@@ -1,0 +1,113 @@
+{
+  "totalDefinitions": 10828,
+  "statuteDefinitions": 1732,
+  "bekDefinitions": 9096,
+  "uniqueDefinedTerms": 6165,
+  "instrumentsWithDefinitions": 2014,
+  "sameInstrumentRedefinitions": 29,
+  "bekShadowingHjemmelslovTotal": 181,
+  "bekShadowingDivergent": 128,
+  "bekShadowingVerbatim": 53,
+  "topMultiStatuteTerms": [
+    {
+      "term": "forbruger",
+      "statuteCount": 12
+    },
+    {
+      "term": "øvrige ledelsesniveauer",
+      "statuteCount": 11
+    },
+    {
+      "term": "bestemmende indflydelse",
+      "statuteCount": 7
+    },
+    {
+      "term": "distributør",
+      "statuteCount": 7
+    },
+    {
+      "term": "importør",
+      "statuteCount": 7
+    },
+    {
+      "term": "koncern",
+      "statuteCount": 7
+    },
+    {
+      "term": "erhvervsdrivende",
+      "statuteCount": 6
+    },
+    {
+      "term": "kompetente myndigheder",
+      "statuteCount": 6
+    },
+    {
+      "term": "modervirksomhed",
+      "statuteCount": 6
+    },
+    {
+      "term": "variable løndele",
+      "statuteCount": 6
+    },
+    {
+      "term": "dattervirksomhed",
+      "statuteCount": 5
+    },
+    {
+      "term": "fabrikant",
+      "statuteCount": 5
+    },
+    {
+      "term": "finansielle instrumenter",
+      "statuteCount": 5
+    },
+    {
+      "term": "kompetent myndighed",
+      "statuteCount": 5
+    },
+    {
+      "term": "kreditinstitut",
+      "statuteCount": 5
+    },
+    {
+      "term": "kvalificeret andel",
+      "statuteCount": 5
+    },
+    {
+      "term": "leverandør",
+      "statuteCount": 5
+    },
+    {
+      "term": "lønmodtager",
+      "statuteCount": 5
+    },
+    {
+      "term": "multilateral handelsfacilitet (mhf",
+      "statuteCount": 5
+    },
+    {
+      "term": "outsourcingvirksomhed",
+      "statuteCount": 5
+    },
+    {
+      "term": "reel ejer",
+      "statuteCount": 5
+    },
+    {
+      "term": "reguleret marked",
+      "statuteCount": 5
+    },
+    {
+      "term": "virksomhed",
+      "statuteCount": 5
+    },
+    {
+      "term": "bemyndiget repræsentant",
+      "statuteCount": 4
+    },
+    {
+      "term": "bringe i omsætning",
+      "statuteCount": 4
+    }
+  ]
+}

@@ -57,30 +57,18 @@ CORE_EU_INSTRUMENTS: Dict[str, str] = {
 }
 
 _REG_RE = re.compile(
-    r"forordning\s*\((?:EU|EF|EØF|Euratom)(?:,\s*Euratom)?\)\s*(?:nr\.\s*)?(\d{1,4})/(\d{2,4})",
+    r"forordning\s*\((?P<org>EU|EF|EØF|Euratom)(?:,\s*Euratom)?\)\s*(?P<nr>nr\.\s*)?(?P<a>\d{1,4})/(?P<b>\d{2,4})",
     re.IGNORECASE,
 )
 _DIR_RE = re.compile(
-    r"direktiv\s*(?:\((?:EU|EF|EØF)\)\s*)?(\d{2,4})/(\d{1,4})(?:/(?:EU|EF|EØF))?",
+    r"direktiv\s*(?:\((?:EU|EF|EØF)\)\s*)?(?P<a>\d{2,4})/(?P<b>\d{1,4})(?:/(?:EU|EF|EØF))?",
     re.IGNORECASE,
 )
 
 
-def _to_celex(kind: str, a: str, b: str) -> str | None:
-    ai, bi = int(a), int(b)
-    if 1957 <= ai <= 2030:
-        yr, num = ai, bi
-    elif 1957 <= bi <= 2030:
-        yr, num = bi, ai
-    elif 57 <= ai <= 99:
-        yr, num = 1900 + ai, bi
-    elif 57 <= bi <= 99:
-        yr, num = 1900 + bi, ai
-    else:
-        return None
-    if num <= 0 or num > 9999:
-        return None
-    return f"3{yr}{kind}{num:04d}"
+def _to_celex(kind: str, a: str, b: str, *, has_nr: bool = False, org: str = "EU") -> str | None:
+    from lex_dania import _pair_to_celex
+    return _pair_to_celex(kind, a, b, has_nr=has_nr, org=org)
 
 
 def discover_top_cited_celex(top_n: int = 100) -> Dict[str, int]:
@@ -91,11 +79,11 @@ def discover_top_cited_celex(top_n: int = 100) -> Dict[str, int]:
         for p in xml_dir.glob("*.xml"):
             txt = p.read_text(encoding="utf-8", errors="replace")
             for m in _REG_RE.finditer(txt):
-                c = _to_celex("R", m.group(1), m.group(2))
+                c = _to_celex("R", m.group("a"), m.group("b"), has_nr=bool(m.group("nr")), org=m.group("org"))
                 if c:
                     counts[c] += 1
             for m in _DIR_RE.finditer(txt):
-                c = _to_celex("L", m.group(1), m.group(2))
+                c = _to_celex("L", m.group("a"), m.group("b"))
                 if c:
                     counts[c] += 1
     selected: Dict[str, int] = {}

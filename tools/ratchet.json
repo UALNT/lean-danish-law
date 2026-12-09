@@ -1,16 +1,16 @@
 {
-  "description": "Reviewed non-gameable quality ratchet (Cycle 6 — Phase 3b Grundloven F6 + Phase 4 EU Law 133 instruments). Bounds EVERY bucket (valid floor, total extracted floor, ceilings on all non-valid buckets + alias collisions).",
-  "cycle": 6,
+  "description": "Reviewed non-gameable quality ratchet (Cycle 7 — Post-Opus Round 3 Hardening + Phase 5 F1-F5 Parity). Bounds EVERY bucket (valid floor, total extracted floor, ceilings on all non-valid buckets + alias collisions).",
+  "cycle": 7,
   "min_gold_precision": 0.95,
   "min_gold_recall": 0.95,
   "min_gold_f1": 0.95,
-  "min_total_extracted_refs": 159321,
-  "min_valid_refs": 150030,
+  "min_total_extracted_refs": 159300,
+  "min_valid_refs": 150045,
   "max_unresolved_alias_refs": 999,
   "max_anaphoric_refs": 32,
-  "max_missing_refs": 5692,
+  "max_missing_refs": 5689,
   "max_target_repealed_refs": 675,
-  "max_external_explicit_refs": 1563,
+  "max_external_explicit_refs": 1530,
   "max_external_out_of_corpus_refs": 54,
   "max_historical_or_territorial_refs": 276,
   "max_alias_collisions": 32,
@@ -34,6 +34,11 @@
       "cycle": 6,
       "date": "2026-12-09",
       "note": "Phase 3b + Phase 4: Grundloven F6 pure-kernel rules (§§ 3, 42, 43, 70, 73 anchored live), 133 EU Regulations/Directives/Treaties from EU Cellar (celex:), EU artikel extraction, m.v. alias fix (unresolvedAliasRefs slashed 3,013 -> 999), 40-case gold set 1.0000 F1"
+    },
+    {
+      "cycle": 7,
+      "date": "2026-12-09",
+      "note": "Post-Opus Round 3 Hardening + Phase 5 (F1-F5): fixed EU CELEX year/number swap (#3) & look-back hijack (#4), Grundloven § 43 ved lov vs ifølge lov / søgnedage / § 42 stk. 2-3,5-7 / § 73 stk. 1-3 (#5-#7, #19-#21), fail-closed pre-2007 HTML + bidirectional cue checks (#8, #14, #15), independent text-grounded weighted F1 precision audit (#1, #2, #9-#11), F4 date-sorted tracing (#12), F5 full repeal patterns (#13). Removed 21 bogus ECHR/non-EU look-back hijacks; validRefs rose 150,030 -> 150,045."
     }
   ]
 }

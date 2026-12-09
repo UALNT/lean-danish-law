@@ -17913,9 +17913,9 @@
     {
       "amendments": 6,
       "anaphoricRefs": 0,
-      "crossActRefs": 143,
+      "crossActRefs": 137,
       "docId": "lta:2021:1155",
-      "externalExplicitRefs": 4,
+      "externalExplicitRefs": 3,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -17926,7 +17926,7 @@
       "stykker": 816,
       "targetRepealedRefs": 5,
       "unresolvedAliasRefs": 1,
-      "validRefs": 1175
+      "validRefs": 1169
     },
     {
       "amendments": 1,
@@ -19445,7 +19445,7 @@
       "anaphoricRefs": 0,
       "crossActRefs": 8,
       "docId": "lta:2022:801",
-      "externalExplicitRefs": 12,
+      "externalExplicitRefs": 11,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -19533,7 +19533,7 @@
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 1,
+      "crossActRefs": 0,
       "docId": "lta:2022:872",
       "externalExplicitRefs": 0,
       "externalOutOfCorpusRefs": 0,
@@ -19546,7 +19546,7 @@
       "stykker": 5,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 1
+      "validRefs": 0
     },
     {
       "amendments": 0,
@@ -19965,7 +19965,7 @@
     {
       "amendments": 1,
       "anaphoricRefs": 0,
-      "crossActRefs": 4,
+      "crossActRefs": 3,
       "docId": "lta:2023:1256",
       "externalExplicitRefs": 0,
       "externalOutOfCorpusRefs": 0,
@@ -19978,7 +19978,7 @@
       "stykker": 135,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 203
+      "validRefs": 202
     },
     {
       "amendments": 0,
@@ -22251,7 +22251,7 @@
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 90,
+      "crossActRefs": 88,
       "docId": "lta:2024:289",
       "externalExplicitRefs": 3,
       "externalOutOfCorpusRefs": 0,
@@ -22264,7 +22264,7 @@
       "stykker": 139,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 157
+      "validRefs": 155
     },
     {
       "amendments": 1,
@@ -23907,14 +23907,14 @@
     {
       "amendments": 3,
       "anaphoricRefs": 0,
-      "crossActRefs": 434,
+      "crossActRefs": 433,
       "docId": "lta:2025:1298",
       "externalExplicitRefs": 4,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
       "kapitler": 118,
-      "missingRefs": 68,
+      "missingRefs": 67,
       "paragraffer": 1223,
       "popularTitle": "Retsplejeloven",
       "stykker": 3255,
@@ -24899,7 +24899,7 @@
       "anaphoricRefs": 0,
       "crossActRefs": 25,
       "docId": "lta:2025:365",
-      "externalExplicitRefs": 3,
+      "externalExplicitRefs": 2,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -26627,7 +26627,7 @@
       "anaphoricRefs": 0,
       "crossActRefs": 131,
       "docId": "lta:2026:464",
-      "externalExplicitRefs": 27,
+      "externalExplicitRefs": 26,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -26679,9 +26679,9 @@
     {
       "amendments": 4,
       "anaphoricRefs": 0,
-      "crossActRefs": 159,
+      "crossActRefs": 153,
       "docId": "lta:2026:467",
-      "externalExplicitRefs": 5,
+      "externalExplicitRefs": 4,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -26692,7 +26692,7 @@
       "stykker": 885,
       "targetRepealedRefs": 5,
       "unresolvedAliasRefs": 0,
-      "validRefs": 1265
+      "validRefs": 1259
     },
     {
       "amendments": 4,
@@ -27507,7 +27507,7 @@
     {
       "amendments": 10,
       "anaphoricRefs": 0,
-      "crossActRefs": 233,
+      "crossActRefs": 234,
       "docId": "lta:2026:953",
       "externalExplicitRefs": 0,
       "externalOutOfCorpusRefs": 0,
@@ -27520,7 +27520,7 @@
       "stykker": 1123,
       "targetRepealedRefs": 8,
       "unresolvedAliasRefs": 4,
-      "validRefs": 2946
+      "validRefs": 2947
     },
     {
       "amendments": 0,
@@ -27849,25 +27849,25 @@
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 169,
+      "crossActRefs": 153,
       "docId": "celex:32013R0575",
       "externalExplicitRefs": 6,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
       "kapitler": 30,
-      "missingRefs": 102,
+      "missingRefs": 101,
       "paragraffer": 521,
       "popularTitle": "Kapitalkravsforordningen (CRR)",
       "stykker": 2691,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 1703
+      "validRefs": 1704
     },
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 24,
+      "crossActRefs": 22,
       "docId": "celex:32010R1093",
       "externalExplicitRefs": 8,
       "externalOutOfCorpusRefs": 0,
@@ -27885,9 +27885,9 @@
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 86,
+      "crossActRefs": 82,
       "docId": "celex:32019R2033",
-      "externalExplicitRefs": 27,
+      "externalExplicitRefs": 25,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -27898,7 +27898,7 @@
       "stykker": 422,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 302
+      "validRefs": 304
     },
     {
       "amendments": 0,
@@ -27921,7 +27921,7 @@
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 185,
+      "crossActRefs": 172,
       "docId": "celex:32013L0036",
       "externalExplicitRefs": 12,
       "externalOutOfCorpusRefs": 0,
@@ -28049,7 +28049,7 @@
       "anaphoricRefs": 0,
       "crossActRefs": 17,
       "docId": "celex:32009L0138",
-      "externalExplicitRefs": 18,
+      "externalExplicitRefs": 17,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -28060,14 +28060,14 @@
       "stykker": 1197,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 510
+      "validRefs": 511
     },
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 60,
+      "crossActRefs": 57,
       "docId": "celex:32023R1114",
-      "externalExplicitRefs": 15,
+      "externalExplicitRefs": 14,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -28078,30 +28078,30 @@
       "stykker": 1089,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 555
+      "validRefs": 556
     },
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 6,
+      "crossActRefs": 5,
       "docId": "celex:32009L0065",
       "externalExplicitRefs": 5,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
       "kapitler": 14,
-      "missingRefs": 22,
+      "missingRefs": 21,
       "paragraffer": 119,
       "popularTitle": "EUROPA-PARLAMENTETS OG RÅDETS DIREKTIV 2009/65/EF — af 13. juli 2009",
       "stykker": 530,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 332
+      "validRefs": 333
     },
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 83,
+      "crossActRefs": 81,
       "docId": "celex:32014R0600",
       "externalExplicitRefs": 3,
       "externalOutOfCorpusRefs": 0,
@@ -28121,7 +28121,7 @@
       "anaphoricRefs": 0,
       "crossActRefs": 46,
       "docId": "celex:32011L0061",
-      "externalExplicitRefs": 12,
+      "externalExplicitRefs": 11,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -28132,7 +28132,7 @@
       "stykker": 620,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 297
+      "validRefs": 298
     },
     {
       "amendments": 0,
@@ -28211,7 +28211,7 @@
       "anaphoricRefs": 0,
       "crossActRefs": 11,
       "docId": "celex:32014L0024",
-      "externalExplicitRefs": 9,
+      "externalExplicitRefs": 8,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -28222,14 +28222,14 @@
       "stykker": 602,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 265
+      "validRefs": 266
     },
     {
       "amendments": 0,
       "anaphoricRefs": 0,
       "crossActRefs": 8,
       "docId": "celex:32002L0087",
-      "externalExplicitRefs": 48,
+      "externalExplicitRefs": 46,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -28240,14 +28240,14 @@
       "stykker": 305,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 102
+      "validRefs": 104
     },
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 31,
+      "crossActRefs": 30,
       "docId": "celex:32015L2366",
-      "externalExplicitRefs": 5,
+      "externalExplicitRefs": 4,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -28258,7 +28258,7 @@
       "stykker": 486,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 300
+      "validRefs": 301
     },
     {
       "amendments": 0,
@@ -28373,7 +28373,7 @@
       "anaphoricRefs": 0,
       "crossActRefs": 3,
       "docId": "celex:32013L0034",
-      "externalExplicitRefs": 12,
+      "externalExplicitRefs": 11,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -28384,7 +28384,7 @@
       "stykker": 277,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 106
+      "validRefs": 107
     },
     {
       "amendments": 0,
@@ -28409,7 +28409,7 @@
       "anaphoricRefs": 0,
       "crossActRefs": 4,
       "docId": "celex:32019R1020",
-      "externalExplicitRefs": 7,
+      "externalExplicitRefs": 6,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -28420,7 +28420,7 @@
       "stykker": 259,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 103
+      "validRefs": 104
     },
     {
       "amendments": 0,
@@ -28461,9 +28461,9 @@
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 7,
+      "crossActRefs": 6,
       "docId": "celex:31986L0635",
-      "externalExplicitRefs": 38,
+      "externalExplicitRefs": 34,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -28474,7 +28474,7 @@
       "stykker": 346,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 75
+      "validRefs": 79
     },
     {
       "amendments": 0,
@@ -28533,7 +28533,7 @@
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 22,
+      "crossActRefs": 19,
       "docId": "celex:32010R1095",
       "externalExplicitRefs": 7,
       "externalOutOfCorpusRefs": 0,
@@ -28641,7 +28641,7 @@
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 52,
+      "crossActRefs": 48,
       "docId": "celex:32014R0537",
       "externalExplicitRefs": 2,
       "externalOutOfCorpusRefs": 0,
@@ -28679,7 +28679,7 @@
       "anaphoricRefs": 0,
       "crossActRefs": 0,
       "docId": "celex:31983L0349",
-      "externalExplicitRefs": 26,
+      "externalExplicitRefs": 25,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -28690,14 +28690,14 @@
       "stykker": 304,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 123
+      "validRefs": 124
     },
     {
       "amendments": 0,
       "anaphoricRefs": 0,
       "crossActRefs": 0,
       "docId": "celex:32001R0044",
-      "externalExplicitRefs": 2,
+      "externalExplicitRefs": 1,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -28708,7 +28708,7 @@
       "stykker": 220,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 47
+      "validRefs": 48
     },
     {
       "amendments": 0,
@@ -28767,7 +28767,7 @@
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 7,
+      "crossActRefs": 6,
       "docId": "celex:32019L1937",
       "externalExplicitRefs": 1,
       "externalOutOfCorpusRefs": 0,
@@ -28803,7 +28803,7 @@
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 120,
+      "crossActRefs": 119,
       "docId": "celex:32014L0059",
       "externalExplicitRefs": 21,
       "externalOutOfCorpusRefs": 0,
@@ -28913,7 +28913,7 @@
       "anaphoricRefs": 0,
       "crossActRefs": 9,
       "docId": "celex:32018L1972",
-      "externalExplicitRefs": 15,
+      "externalExplicitRefs": 14,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -28924,7 +28924,7 @@
       "stykker": 726,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 381
+      "validRefs": 382
     },
     {
       "amendments": 0,
@@ -29327,7 +29327,7 @@
       "anaphoricRefs": 0,
       "crossActRefs": 2,
       "docId": "celex:32017R1001",
-      "externalExplicitRefs": 11,
+      "externalExplicitRefs": 10,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -29338,7 +29338,7 @@
       "stykker": 813,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 457
+      "validRefs": 458
     },
     {
       "amendments": 0,
@@ -29435,7 +29435,7 @@
       "anaphoricRefs": 0,
       "crossActRefs": 8,
       "docId": "celex:32004L0109",
-      "externalExplicitRefs": 17,
+      "externalExplicitRefs": 16,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -29446,14 +29446,14 @@
       "stykker": 176,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 98
+      "validRefs": 99
     },
     {
       "amendments": 0,
       "anaphoricRefs": 0,
       "crossActRefs": 0,
       "docId": "celex:32006L0112",
-      "externalExplicitRefs": 10,
+      "externalExplicitRefs": 9,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -29464,7 +29464,7 @@
       "stykker": 718,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 506
+      "validRefs": 507
     },
     {
       "amendments": 0,
@@ -29487,14 +29487,14 @@
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 37,
+      "crossActRefs": 32,
       "docId": "celex:32014L0023",
-      "externalExplicitRefs": 14,
+      "externalExplicitRefs": 12,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
       "kapitler": 4,
-      "missingRefs": 24,
+      "missingRefs": 26,
       "paragraffer": 55,
       "popularTitle": "EUROPA-PARLAMENTETS OG RÅDETS DIREKTIV 2014/23/EU — af 26. februar 2014",
       "stykker": 306,
@@ -29541,9 +29541,9 @@
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 21,
+      "crossActRefs": 17,
       "docId": "celex:32014L0025",
-      "externalExplicitRefs": 12,
+      "externalExplicitRefs": 11,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -29554,7 +29554,7 @@
       "stykker": 615,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 271
+      "validRefs": 272
     },
     {
       "amendments": 0,
@@ -29649,7 +29649,7 @@
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 5,
+      "crossActRefs": 4,
       "docId": "celex:32014R1286",
       "externalExplicitRefs": 5,
       "externalOutOfCorpusRefs": 0,
@@ -29687,12 +29687,12 @@
       "anaphoricRefs": 0,
       "crossActRefs": 1,
       "docId": "celex:32004L0035",
-      "externalExplicitRefs": 4,
+      "externalExplicitRefs": 3,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
       "kapitler": 1,
-      "missingRefs": 1,
+      "missingRefs": 2,
       "paragraffer": 21,
       "popularTitle": "32004L0035",
       "stykker": 128,
@@ -29739,27 +29739,27 @@
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 4,
+      "crossActRefs": 3,
       "docId": "celex:32009R0428",
       "externalExplicitRefs": 4,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
       "kapitler": 8,
-      "missingRefs": 2,
+      "missingRefs": 3,
       "paragraffer": 28,
       "popularTitle": "RÅDETS FORORDNING (EF) nr. 428/2009 — af 5. maj 2009",
       "stykker": 113,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 34
+      "validRefs": 33
     },
     {
       "amendments": 0,
       "anaphoricRefs": 0,
       "crossActRefs": 5,
       "docId": "celex:32017R0745",
-      "externalExplicitRefs": 23,
+      "externalExplicitRefs": 22,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -29770,7 +29770,7 @@
       "stykker": 836,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 446
+      "validRefs": 447
     },
     {
       "amendments": 0,
@@ -29955,14 +29955,14 @@
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 14,
+      "crossActRefs": 12,
       "docId": "celex:32022L2555",
-      "externalExplicitRefs": 15,
+      "externalExplicitRefs": 14,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
       "kapitler": 9,
-      "missingRefs": 25,
+      "missingRefs": 26,
       "paragraffer": 46,
       "popularTitle": "NIS 2-direktivet om cybersikkerhed",
       "stykker": 278,
@@ -30119,7 +30119,7 @@
       "anaphoricRefs": 0,
       "crossActRefs": 14,
       "docId": "celex:32015R1589",
-      "externalExplicitRefs": 4,
+      "externalExplicitRefs": 3,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
@@ -30130,25 +30130,25 @@
       "stykker": 132,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 96
+      "validRefs": 97
     },
     {
       "amendments": 0,
       "anaphoricRefs": 0,
-      "crossActRefs": 46,
+      "crossActRefs": 38,
       "docId": "celex:12016E/TXT",
       "externalExplicitRefs": 0,
       "externalOutOfCorpusRefs": 0,
       "hasBody": true,
       "historicalOrTerritorialRefs": 0,
       "kapitler": 33,
-      "missingRefs": 12,
+      "missingRefs": 7,
       "paragraffer": 358,
       "popularTitle": "Traktaten om Den Europæiske Unions funktionsmåde (TEUF)",
       "stykker": 1137,
       "targetRepealedRefs": 0,
       "unresolvedAliasRefs": 0,
-      "validRefs": 271
+      "validRefs": 276
     },
     {
       "amendments": 0,
@@ -30208,20 +30208,20 @@
   "summary": {
     "actsWithBody": 1544,
     "anaphoricRefs": 32,
-    "crossActRefs": 19559,
-    "externalExplicitRefs": 1563,
+    "crossActRefs": 19470,
+    "externalExplicitRefs": 1530,
     "externalOutOfCorpusRefs": 54,
     "historicalOrTerritorialRefs": 276,
     "metaOnlyActs": 134,
-    "missingRefs": 5692,
+    "missingRefs": 5689,
     "targetRepealedRefs": 675,
     "totalActs": 1678,
     "totalAmendments": 1636,
-    "totalExtractedRefs": 159321,
+    "totalExtractedRefs": 159300,
     "totalKapitler": 9626,
     "totalParagraffer": 57482,
     "totalStykker": 180061,
     "unresolvedAliasRefs": 999,
-    "validRefs": 150030
+    "validRefs": 150045
   }
 }

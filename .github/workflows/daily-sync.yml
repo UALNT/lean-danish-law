@@ -21,9 +21,11 @@ jobs:
         run: lake build
 
       - name: Harvest fresh in-force Danish primary statutes (LOVH + LBKH)
-        run: python3 tools/fetch_statutes.py --workers 8 --force
+        run: |
+          python3 tools/fetch_statutes.py --workers 8 --force
+          python3 tools/fetch_pre2007_html.py --workers 8 --statutes-only
 
-      - name: Rebuild JSON corpus & Lean IO audit reports
+      - name: Rebuild JSONL corpus & Lean IO audit reports
         run: python3 tools/generate.py
 
       - name: Run Fail-Closed Live Grounding & SourceAnchor Drift Gate

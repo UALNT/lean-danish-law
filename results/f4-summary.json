@@ -1,0 +1,187 @@
+{
+  "totalRepealedTargetFaultsTraced": 1198,
+  "withSpecificAmendingActCount": 1040,
+  "specificAmendingActRate": 0.8681,
+  "withTimelineOrActCount": 1192,
+  "timelineOrActRate": 0.995,
+  "byClass": {
+    "stale_citing_instrument_after_target_lbk": 574,
+    "internal_repealed_with_pending_amendments": 368,
+    "target_has_pending_post_lbk_amendments": 158,
+    "internal_consolidation_oversight": 73,
+    "source_has_pending_post_lbk_amendments": 19,
+    "untraced_cross_act_repealed": 6
+  },
+  "topMinistries": [
+    {
+      "ministry": "Erhvervsministeriet",
+      "count": 261
+    },
+    {
+      "ministry": "Skatte- og Vækstministeriet",
+      "count": 160
+    },
+    {
+      "ministry": "Beskæftigelses- og Ligestillingsministeriet",
+      "count": 143
+    },
+    {
+      "ministry": "Justitsministeriet",
+      "count": 106
+    },
+    {
+      "ministry": "Social- og Boligministeriet",
+      "count": 100
+    },
+    {
+      "ministry": "Udlændinge- og Integrationsministeriet",
+      "count": 86
+    },
+    {
+      "ministry": "Økonomi- og Indenrigsministeriet",
+      "count": 54
+    },
+    {
+      "ministry": "Sundheds- og Kirkeministeriet",
+      "count": 53
+    },
+    {
+      "ministry": "Klima-, Energi- og Forsyningsministeriet",
+      "count": 48
+    },
+    {
+      "ministry": "Børne- og Undervisningsministeriet",
+      "count": 34
+    },
+    {
+      "ministry": "Forsknings-, Uddannelses- og Digitaliseringsministeriet",
+      "count": 21
+    },
+    {
+      "ministry": "Miljøministeriet",
+      "count": 19
+    }
+  ],
+  "topRepealedTargets": [
+    {
+      "docId": "lta:2026:953",
+      "title": "Udlændingeloven",
+      "paragraf": "43a",
+      "inboundCitations": 68
+    },
+    {
+      "docId": "lta:2026:793",
+      "title": "Aktivloven",
+      "paragraf": "23",
+      "inboundCitations": 24
+    },
+    {
+      "docId": "lta:2025:1254",
+      "title": "Friplejeboligloven",
+      "paragraf": "10",
+      "inboundCitations": 24
+    },
+    {
+      "docId": "lta:2026:793",
+      "title": "Aktivloven",
+      "paragraf": "25",
+      "inboundCitations": 21
+    },
+    {
+      "docId": "lta:2021:63",
+      "title": "Bekendtgørelse af lov om kommunal udligning og generelle tilskud til kommuner",
+      "paragraf": "23a",
+      "inboundCitations": 20
+    },
+    {
+      "docId": "lta:2026:793",
+      "title": "Aktivloven",
+      "paragraf": "22",
+      "inboundCitations": 19
+    },
+    {
+      "docId": "lta:2026:432",
+      "title": "Bekendtgørelse af lov om finansiel virksomhed",
+      "paragraf": "11",
+      "inboundCitations": 18
+    },
+    {
+      "docId": "lta:2026:641",
+      "title": "Serviceloven",
+      "paragraf": "192",
+      "inboundCitations": 18
+    },
+    {
+      "docId": "lta:2026:432",
+      "title": "Bekendtgørelse af lov om finansiel virksomhed",
+      "paragraf": "109",
+      "inboundCitations": 18
+    },
+    {
+      "docId": "lta:2021:1284",
+      "title": "Personskatteloven",
+      "paragraf": "6a",
+      "inboundCitations": 15
+    },
+    {
+      "docId": "lta:2026:366",
+      "title": "Bekendtgørelse af lov om institutioner for almengymnasiale uddannelser og almen voksenudda",
+      "paragraf": "12a",
+      "inboundCitations": 15
+    },
+    {
+      "docId": "lta:2025:1016",
+      "title": "Bekendtgørelse af kriminallov for Grønland",
+      "paragraf": "120",
+      "inboundCitations": 14
+    },
+    {
+      "docId": "lta:2024:1149",
+      "title": "Vandforsyningsloven",
+      "paragraf": "54",
+      "inboundCitations": 14
+    },
+    {
+      "docId": "lta:2026:896",
+      "title": "Sundhedsloven",
+      "paragraf": "157",
+      "inboundCitations": 12
+    },
+    {
+      "docId": "lta:2021:63",
+      "title": "Bekendtgørelse af lov om kommunal udligning og generelle tilskud til kommuner",
+      "paragraf": "6",
+      "inboundCitations": 12
+    },
+    {
+      "docId": "lta:2025:1294",
+      "title": "Straffeloven",
+      "paragraf": "221",
+      "inboundCitations": 11
+    },
+    {
+      "docId": "lta:2026:432",
+      "title": "Bekendtgørelse af lov om finansiel virksomhed",
+      "paragraf": "2",
+      "inboundCitations": 11
+    },
+    {
+      "docId": "lta:2020:116",
+      "title": "Landbrugsloven",
+      "paragraf": "13",
+      "inboundCitations": 10
+    },
+    {
+      "docId": "lta:2026:432",
+      "title": "Bekendtgørelse af lov om finansiel virksomhed",
+      "paragraf": "3",
+      "inboundCitations": 10
+    },
+    {
+      "docId": "lta:2026:432",
+      "title": "Bekendtgørelse af lov om finansiel virksomhed",
+      "paragraf": "96",
+      "inboundCitations": 8
+    }
+  ]
+}
