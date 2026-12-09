@@ -402,6 +402,126 @@ def build_database() -> None:
 
 # --- Clean Deterministic JSON Tool API (used by CLI & Fine-Tuned Local M5 LLM) ---
 
+# --- Bilingual Legal Bridge & Canonical Alias Resolution ---
+
+_STOPWORDS = frozenset({
+    "what", "does", "do", "can", "could", "would", "should", "will", "the", "a", "an",
+    "of", "in", "on", "to", "for", "with", "by", "from", "about", "under", "into",
+    "how", "why", "when", "where", "which", "who", "is", "are", "was", "were", "be",
+    "been", "being", "if", "we", "i", "you", "they", "it", "this", "that", "there",
+    "pass", "law", "laws", "act", "statute", "danish", "denmark", "say", "says",
+    "work", "works", "happen", "happens", "removing", "remove", "change", "lower",
+    "hvad", "hvis", "kan", "man", "vi", "jeg", "det", "den", "der", "som", "til",
+    "for", "med", "fra", "om", "ved", "på", "af", "er", "var", "bliver", "hvordan",
+    "hvilke", "lov", "love", "lovgivning", "dansk", "danske", "danmark", "siger",
+    "støder", "imod", "findes", "regler", "bestemmelser", "paragraf", "paragraffer",
+})
+
+_EN_TO_DA_PHRASES: List[Tuple[str, str]] = [
+    ("freedom of speech", "ytringsfrihed censur grundloven"),
+    ("free speech", "ytringsfrihed censur grundloven"),
+    ("freedom of expression", "ytringsfrihed grundloven"),
+    ("freedom of assembly", "forsamlingsfrihed grundloven"),
+    ("freedom of association", "foreningsfrihed grundloven"),
+    ("freedom of religion", "religionsfrihed trossamfund grundloven"),
+    ("municipal council", "kommunalbestyrelse vederlag"),
+    ("city council", "kommunalbestyrelse"),
+    ("statute of limitations", "forældelse forældelsesfrist"),
+    ("criminal responsibility", "kriminel lavalder straffeloven"),
+    ("age of criminal", "kriminel lavalder 15"),
+    ("public access", "aktindsigt offentlighedsloven"),
+    ("data protection", "databeskyttelse personoplysninger"),
+    ("personal data", "personoplysninger databeskyttelse"),
+    ("state aid", "statsstøtte gruppefritagelse"),
+    ("corporate tax", "selskabsskat selskabsskatteloven"),
+    ("income tax", "indkomstskat personskat"),
+    ("property tax", "ejendomsskat ejendomsvurdering"),
+    ("minimum tax", "minimumsbeskatning 15 procent"),
+    ("money laundering", "hvidvask kundekendskab"),
+    ("tax evasion", "skatteunddragelse skattesvig"),
+    ("artificial intelligence", "kunstig intelligens højrisiko"),
+]
+
+_EN_TO_DA_WORDS: Dict[str, str] = {
+    "expropriation": "ekspropriation ejendomsretten afstå erstatning",
+    "expropriate": "ekspropriation ejendomsretten afstå",
+    "constitution": "grundloven",
+    "constitutional": "grundloven",
+    "disqualification": "inhabilitet forvaltningsloven",
+    "recusal": "inhabilitet forvaltningsloven",
+    "conflict": "inhabilitet",
+    "municipal": "kommunalbestyrelse kommune",
+    "municipality": "kommune kommunalbestyrelse",
+    "council": "kommunalbestyrelse regionsråd",
+    "remuneration": "vederlag",
+    "murder": "manddrab straffeloven",
+    "homicide": "manddrab",
+    "privacy": "personoplysninger databeskyttelse",
+    "consent": "samtykke",
+    "vat": "moms merværdiafgift",
+    "groceries": "fødevarer moms",
+    "food": "fødevarer",
+    "tax": "skat skattelov",
+    "taxes": "skat skatter",
+    "taxation": "beskatning skat",
+    "referendum": "folkeafstemning grundloven",
+    "parliament": "folketinget",
+    "citizenship": "indfødsret statsborgerskab",
+    "immigration": "udlændingeloven opholdstilladelse",
+    "environment": "miljøbeskyttelse forurening",
+    "employment": "ansættelse arbejdsmiljø",
+    "rent": "husleje lejeloven",
+    "tenant": "lejer lejeloven",
+    "landlord": "udlejer lejeloven",
+    "confidentiality": "tavshedspligt",
+    "hearing": "partshøring forvaltningsloven",
+    "ombudsman": "ombudsmand forvaltningsloven",
+    "bank": "kreditinstitut kapitalkrav",
+    "banking": "kreditinstitut kapitalkrav",
+    "speech": "ytringsfrihed",
+    "censorship": "censur ytringsfrihed",
+    "religion": "trossamfund grundloven",
+    "property": "ejendomsret ekspropriation",
+    "subsidy": "statsstøtte tilskud",
+    "subsidies": "statsstøtte",
+    "startup": "iværksætter virksomhed",
+    "startups": "iværksætter virksomhed",
+}
+
+_EXTRA_DOC_ALIASES: Dict[str, str] = {
+    "gdpr": "celex:32016R0679",
+    "crr": "celex:32013R0575",
+    "crd": "celex:32013L0036",
+    "gber": "celex:32014R0651",
+    "pillar two": "celex:32022L2523",
+    "ai act": "celex:32024R1689",
+    "tfeu": "celex:12016E/TXT",
+    "teuf": "celex:12016E/TXT",
+    "teu": "celex:12016M/TXT",
+    "constitution": "lta:1953:169",
+    "danish constitution": "lta:1953:169",
+    "danmarks riges grundlov": "lta:1953:169",
+    "penal code": "lta:2025:1294",
+    "criminal code": "lta:2025:1294",
+    "administrative procedure act": "lta:2014:433",
+    "momsloven": "lta:2024:209",
+    "selskabsskatteloven": "lta:2026:984",
+    "minimumsbeskatningsloven": "lta:2025:1089",
+    "skatteforvaltningsloven": "lta:2025:1500",
+    "kildeskatteloven": "lta:2024:460",
+    "personskatteloven": "lta:2021:1284",
+    "retsplejeloven": "lta:2025:1298",
+    "statsskatteloven": "lta:1922:149",
+}
+
+_ANNEX_III_RE = re.compile(
+    r"\b(?:grocer(?:y|ies)|food(?:stuff)?s?|fødevarer|mad(?:varer)?|dagligvarer|"
+    r"books?|bøger|medicine|medicin|pharmaceuticals?|lægemidler|"
+    r"public\s+transport|kollektiv\s+trafik|water\s+supply|vandforsyning|newspaper|aviser)\b",
+    re.IGNORECASE,
+)
+
+
 class LawQueryEngine:
     def __init__(self, db_path: Path = DB_PATH) -> None:
         if not db_path.exists():
@@ -411,6 +531,36 @@ class LawQueryEngine:
 
     def close(self) -> None:
         self.conn.close()
+
+    def resolve_doc_id(self, raw_id: str) -> str:
+        """Resolve a canonical `doc_id` OR popular Danish/English statute/EU name to its exact DB `doc_id`."""
+        s = raw_id.strip().strip("`\"' ")
+        if not s:
+            return s
+        # Fast exact check
+        row = self.conn.execute("SELECT doc_id FROM documents WHERE doc_id = ?", (s,)).fetchone()
+        if row:
+            return row["doc_id"]
+        low = s.lower()
+        if low in DEFAULT_ACT_ALIASES:
+            return DEFAULT_ACT_ALIASES[low]
+        if low in _EXTRA_DOC_ALIASES:
+            return _EXTRA_DOC_ALIASES[low]
+        # Strip trailing Danish genitive -s (e.g. "straffelovens")
+        if low.endswith("s") and low[:-1] in DEFAULT_ACT_ALIASES:
+            return DEFAULT_ACT_ALIASES[low[:-1]]
+        if low.endswith("s") and low[:-1] in _EXTRA_DOC_ALIASES:
+            return _EXTRA_DOC_ALIASES[low[:-1]]
+        # Dynamic title lookup prioritizing primary statutes & EU acts
+        row = self.conn.execute(
+            "SELECT doc_id FROM documents "
+            "WHERE lower(popular_title) = ? OR lower(popular_title) LIKE ? OR lower(title) LIKE ? "
+            "ORDER BY (lower(popular_title) = ?) DESC, "
+            "CASE corpus WHEN 'statute' THEN 1 WHEN 'eu' THEN 2 WHEN 'bek' THEN 3 ELSE 4 END, "
+            "year DESC LIMIT 1",
+            (low, f"%{low}%", f"%{low}%", low),
+        ).fetchone()
+        return row["doc_id"] if row else s
 
     def corpus_stats(self) -> Dict[str, Any]:
         c = self.conn.cursor()
@@ -428,31 +578,136 @@ class LawQueryEngine:
             "totalPrecedentLinks": n_prec,
         }
 
+    def _expand_query_tokens(self, query: str) -> Tuple[List[str], List[str]]:
+        """Return `(primary_tokens, expanded_danish_tokens)` with stopwords removed."""
+        q_low = query.lower()
+        added: List[str] = []
+        for phrase, da_exp in _EN_TO_DA_PHRASES:
+            if phrase in q_low:
+                added.extend(da_exp.split())
+        raw_toks = [t.lower() for t in re.findall(r"[A-Za-zÆØÅæøå0-9]+", query) if len(t) >= 2]
+        content_toks: List[str] = []
+        for t in raw_toks:
+            if t in _STOPWORDS:
+                continue
+            if t in _EN_TO_DA_WORDS:
+                added.extend(_EN_TO_DA_WORDS[t].split())
+            else:
+                content_toks.append(t)
+        # Deduplicate while preserving order
+        seen: set[str] = set()
+        da_toks: List[str] = []
+        for t in added + content_toks:
+            if t not in seen and len(t) >= 2:
+                seen.add(t)
+                da_toks.append(t)
+        return (content_toks[:8], da_toks[:10])
+
     def search_law(self, query: str, corpus: Optional[str] = None, limit: int = 8) -> List[Dict[str, Any]]:
-        # Clean FTS5 query tokens safely
-        toks = [t for t in re.findall(r"[A-Za-zÆØÅæøå0-9]+", query) if len(t) >= 2][:10]
+        limit = min(max(1, limit), 20)
+        # Detect if user explicitly named an iconic statute (e.g. "grundloven", "forvaltningsloven", "straffeloven", "gdpr")
+        target_doc_filter: Optional[str] = None
+        q_low = query.lower()
+        for alias, did in (
+            ("grundloven", "lta:1953:169"),
+            ("forvaltningsloven", "lta:2014:433"),
+            ("straffeloven", "lta:2025:1294"),
+            ("offentlighedsloven", "lta:2020:145"),
+            ("databeskyttelsesloven", "lta:2024:289"),
+            ("momsloven", "lta:2024:209"),
+            ("gdpr", "celex:32016R0679"),
+        ):
+            if re.search(rf"\b{alias}s?\b", q_low):
+                target_doc_filter = did
+                break
+
+        content_toks, toks = self._expand_query_tokens(query)
+        # Drop the matched act name from text tokens when filtering by doc_id so we match the topic inside that act!
+        if target_doc_filter:
+            act_words = {"grundloven", "grundlovens", "forvaltningsloven", "straffeloven", "offentlighedsloven", "databeskyttelsesloven", "momsloven", "gdpr"}
+            toks = [t for t in toks if t not in act_words]
+            content_toks = [t for t in content_toks if t not in act_words]
+        if not toks:
+            toks = [t for t in re.findall(r"[A-Za-zÆØÅæøå0-9]+", query) if len(t) >= 2][:8]
         if not toks:
             return []
-        fts_q = " ".join(f'"{t}"' for t in toks)
-        sql = (
-            "SELECT f.doc_id, f.corpus, f.title, f.paragraf_id, "
-            "snippet(provisions_fts, 4, '[', ']', '…', 28) AS snippet, d.eli, d.year, d.status "
-            "FROM provisions_fts f JOIN documents d ON d.doc_id = f.doc_id "
-            "WHERE provisions_fts MATCH ? "
-        )
-        params: List[Any] = [fts_q]
-        if corpus:
-            sql += "AND f.corpus = ? "
-            params.append(corpus)
-        sql += "ORDER BY bm25(provisions_fts) LIMIT ?"
-        params.append(min(max(1, limit), 20))
-        return [dict(r) for r in self.conn.execute(sql, params).fetchall()]
+
+        def run_match(fts_expr: str, doc_filter: Optional[str] = None) -> List[Dict[str, Any]]:
+            # Rank by BM25 with authority boost for Grundloven, primary statutes, and EU acts
+            sql = (
+                "SELECT f.doc_id, f.corpus, f.title, f.paragraf_id, "
+                "snippet(provisions_fts, 4, '[', ']', '…', 28) AS snippet, d.eli, d.year, d.status, "
+                "(bm25(provisions_fts) "
+                "  - CASE WHEN f.doc_id = 'lta:1953:169' THEN 6.0 "
+                "         WHEN f.corpus = 'statute' THEN 3.5 "
+                "         WHEN f.corpus = 'eu' THEN 2.0 "
+                "         WHEN f.corpus IN ('fob', 'admin_ruling') THEN 1.0 "
+                "         ELSE 0.0 END) AS adj_score "
+                "FROM provisions_fts f JOIN documents d ON d.doc_id = f.doc_id "
+                "WHERE provisions_fts MATCH ? "
+            )
+            params: List[Any] = [fts_expr]
+            if doc_filter:
+                sql += "AND f.doc_id = ? "
+                params.append(doc_filter)
+            elif corpus:
+                sql += "AND f.corpus = ? "
+                params.append(corpus)
+            sql += "ORDER BY adj_score LIMIT ?"
+            params.append(limit)
+            rows = self.conn.execute(sql, params).fetchall()
+            out: List[Dict[str, Any]] = []
+            for r in rows:
+                d = dict(r)
+                d.pop("adj_score", None)
+                out.append(d)
+            return out
+
+        hits: List[Dict[str, Any]] = []
+        # 1. If a specific iconic act was named, search inside it first (AND then OR)
+        if target_doc_filter:
+            hits = run_match(" ".join(f'"{t}"' for t in toks[:3]), doc_filter=target_doc_filter)
+            if not hits:
+                hits = run_match(" OR ".join(f'"{t}"' for t in toks[:8]), doc_filter=target_doc_filter)
+
+        # 2. Global precision AND search
+        if len(hits) < min(3, limit):
+            tight = " ".join(f'"{t}"' for t in toks[:4])
+            seen_keys = {(h["doc_id"], h["paragraf_id"]) for h in hits}
+            for m in run_match(tight):
+                k = (m["doc_id"], m["paragraf_id"])
+                if k not in seen_keys:
+                    seen_keys.add(k)
+                    hits.append(m)
+
+        # 3. Anchored AND+OR fallback (e.g., `"inhabilitet" AND ("kommunalbestyrelse" OR "kommune")`)
+        if len(hits) < min(3, limit) and len(toks) > 1:
+            seen_keys = {(h["doc_id"], h["paragraf_id"]) for h in hits}
+            other = [t for t in toks[:8] if not content_toks or t != content_toks[0]]
+            if content_toks and other:
+                anchored = f'"{content_toks[0]}" AND (' + " OR ".join(f'"{t}"' for t in other) + ")"
+                for m in run_match(anchored):
+                    k = (m["doc_id"], m["paragraf_id"])
+                    if k not in seen_keys:
+                        seen_keys.add(k)
+                        hits.append(m)
+            if len(hits) < min(3, limit):
+                relaxed = " OR ".join(f'"{t}"' for t in toks[:8])
+                for m in run_match(relaxed):
+                    k = (m["doc_id"], m["paragraf_id"])
+                    if k not in seen_keys:
+                        seen_keys.add(k)
+                        hits.append(m)
+                        if len(hits) >= limit:
+                            break
+        return hits[:limit]
 
     def get_provision(self, doc_id: str, paragraf: str, stk: Optional[int] = None) -> Dict[str, Any]:
+        doc_id = self.resolve_doc_id(doc_id)
         doc = self.conn.execute("SELECT * FROM documents WHERE doc_id = ?", (doc_id,)).fetchone()
         if not doc:
             return {"error": f"Document {doc_id} not found"}
-        pid = re.sub(r"^§+\s*", "", paragraf.strip().lower()).rstrip(".").replace(" ", "")
+        pid = re.sub(r"^(?:§+|artikel|art\.?)\s*", "", paragraf.strip().lower()).rstrip(".").replace(" ", "")
         if stk is not None:
             rows = self.conn.execute(
                 "SELECT kapitel_id, paragraf_id, stk_num, repealed, text FROM provisions WHERE doc_id=? AND paragraf_id=? AND stk_num=?",
@@ -476,7 +731,8 @@ class LawQueryEngine:
         }
 
     def what_breaks_if_repealed(self, doc_id: str, paragraf: str, stk: Optional[int] = None, limit: int = 15) -> Dict[str, Any]:
-        pid = re.sub(r"^§+\s*", "", paragraf.strip().lower()).rstrip(".").replace(" ", "")
+        doc_id = self.resolve_doc_id(doc_id)
+        pid = re.sub(r"^(?:§+|artikel|art\.?)\s*", "", paragraf.strip().lower()).rstrip(".").replace(" ", "")
         sql = (
             "SELECT c.source_doc_id, d.popular_title, d.corpus, c.source_paragraf, c.source_stk, c.raw "
             "FROM citations c JOIN documents d ON d.doc_id = c.source_doc_id "
@@ -491,8 +747,10 @@ class LawQueryEngine:
         beks = self.conn.execute(
             "SELECT COUNT(*) FROM documents WHERE hjemmelslov_doc_id = ?", (doc_id,)
         ).fetchone()[0]
+        doc = self.conn.execute("SELECT popular_title, title FROM documents WHERE doc_id = ?", (doc_id,)).fetchone()
         return {
             "targetDocId": doc_id,
+            "targetTitle": (doc["popular_title"] or doc["title"]) if doc else doc_id,
             "targetParagraf": pid,
             "targetStk": stk,
             "brokenInboundCitations": len(all_rows),
@@ -502,13 +760,14 @@ class LawQueryEngine:
         }
 
     def get_precedent(self, doc_id: str, paragraf: Optional[str] = None, limit: int = 10) -> List[Dict[str, Any]]:
+        doc_id = self.resolve_doc_id(doc_id)
         sql = (
             "SELECT ruling_doc_id, ruling_corpus, ruling_title, ruling_year, ruling_eli, target_paragraf, snippet "
             "FROM precedent_links WHERE target_doc_id = ? "
         )
         params: List[Any] = [doc_id]
         if paragraf:
-            pid = re.sub(r"^§+\s*", "", paragraf.strip().lower()).rstrip(".").replace(" ", "")
+            pid = re.sub(r"^(?:§+|artikel|art\.?)\s*", "", paragraf.strip().lower()).rstrip(".").replace(" ", "")
             sql += "AND target_paragraf = ? "
             params.append(pid)
         sql += "ORDER BY ruling_year DESC LIMIT ?"
@@ -534,6 +793,7 @@ class LawQueryEngine:
                 tk = "corporateIncome"
             tg = str(thesis_json.get("targetGroup", "allTaxpayers"))
             rate_pct = int(thesis_json.get("proposedRatePct", 15))
+            desc = str(thesis_json.get("description") or "Tax policy thesis")
             recipient = "individuals" if tk == "personalIncome" else "undertakings"
             targeting_map: Dict[str, Any] = {
                 "allTaxpayers": ["universal"],
@@ -549,8 +809,12 @@ class LawQueryEngine:
                 recipient = "undertakings"
             elif tg == "religionOrDescent":
                 recipient = "individuals"
+            # Detect EU VAT Directive Annex III goods (groceries/food, books, medicine, etc.)
+            annex_iii = bool(thesis_json.get("vatAnnexIIICategory", False)) or (
+                tk == "vat" and bool(_ANNEX_III_RE.search(desc))
+            )
             payload = {
-                "title": str(thesis_json.get("description") or "Tax policy thesis"),
+                "title": desc,
                 "instrument": "actOfFolketing" if bool(thesis_json.get("enactedByStatute", True)) else "executiveOrder",
                 "taxKind": tk,
                 "targetRateBps": max(0, rate_pct) * 100,
@@ -560,7 +824,7 @@ class LawQueryEngine:
                 "coveredByGBER": bool(thesis_json.get("structuredUnderGBER", False)),
                 "notifiedToEUCommission": bool(thesis_json.get("notifiedToEUCommissionBeforeEntry", False)),
                 "appliesToLargeMNEsOver750mEur": bool(thesis_json.get("affectsLargeMultinationalsOver750mEur", False)),
-                "vatAnnexIIICategory": False,
+                "vatAnnexIIICategory": annex_iii,
                 "meetsEUEnergyMinima": not (tk == "energyExcise" and rate_pct < 5),
             }
         proc = subprocess.run(

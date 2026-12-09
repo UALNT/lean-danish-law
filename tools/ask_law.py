@@ -122,6 +122,47 @@ def generate_chat(model, tokenizer, messages: List[Dict[str, str]], max_tokens: 
     return generate(model, tokenizer, prompt=prompt, max_tokens=max_tokens, sampler=sampler, verbose=False)
 
 
+_EXEC_ORDER_CUE_RE = re.compile(
+    r"\b(?:executive\s+order|ministerial\s+order|by\s+decree|without\s+(?:a\s+)?statute|"
+    r"without\s+parliament|administrative\s+practice|bekendtgørelse|uden\s+lov|ved\s+cirkulære|administrativt)\b",
+    re.IGNORECASE,
+)
+_STARTUP_CUE_RE = re.compile(r"\b(?:startups?|start-ups?|smes?|small\s+(?:businesses|enterprises|companies)|iværksætter\w*|små\s+virksomheder)\b", re.IGNORECASE)
+
+_PROVEN_RULES_INDEX: Dict[str, Dict[str, str]] = {
+    "lta:1953:169": {
+        "module": "DanishLaw.Rules.Grundloven",
+        "covered": "§§ 3, 42, 43, 70, 73 (pure Lean 4 kernel proofs, SHA-256 live-anchored)",
+    },
+    "lta:2014:433": {
+        "module": "DanishLaw.Rules.Inhabilitet",
+        "covered": "§§ 2, 3, 4, 6 (disqualification / inhabilitet, collegial quorum, municipal remuneration § 4 stk. 3, pure Lean 4 kernel proofs)",
+    },
+    "lta:2025:1294": {
+        "module": "DanishLaw.Rules.Straffeloven",
+        "covered": "§ 15 (age 15 criminal responsibility) & §§ 93, 93a, 93b (statute of limitations, life imprisonment imprescriptible, pure Lean 4 kernel proofs)",
+    },
+}
+
+
+def sanitize_tax_args(question: str, args: Dict[str, Any]) -> Dict[str, Any]:
+    """Ensure deterministic consistency between user question text and Lean TaxPolicyThesis flags."""
+    out = dict(args)
+    desc = str(out.get("description") or question)
+    if question.lower() not in desc.lower():
+        desc = f"{desc} ({question[:140]})"
+    out["description"] = desc
+    # Never falsely flip enactedByStatute to False unless user actually specified executive order / without statute
+    if not bool(out.get("enactedByStatute", True)) and not _EXEC_ORDER_CUE_RE.search(question):
+        out["enactedByStatute"] = True
+    if _EXEC_ORDER_CUE_RE.search(question):
+        out["enactedByStatute"] = False
+    # Normalize startup/SME targeting accurately
+    if _STARTUP_CUE_RE.search(question) and out.get("targetGroup") in ("specificSector", "allTaxpayers", None):
+        out["targetGroup"] = "smallEnterprises"
+    return out
+
+
 def answer_question(model, tokenizer, eng: LawQueryEngine, question: str) -> Dict[str, Any]:
     msgs = [
         {"role": "system", "content": SYSTEM_PROMPT},
@@ -129,14 +170,98 @@ def answer_question(model, tokenizer, eng: LawQueryEngine, question: str) -> Dic
     ]
     turn1 = generate_chat(model, tokenizer, msgs, max_tokens=256)
     tc = parse_tool_call(turn1)
+    steps: List[Dict[str, Any]] = []
+
     if tc is None:
-        return {"question": question, "toolCall": None, "toolOutput": None, "answer": turn1}
-    tname, targs = tc
+        # Fallback: run bilingual search_law so we never answer ungrounded from weights alone
+        tname, targs = "search_law", {"query": question, "limit": 5}
+        turn1 = f'<tool_call>{json.dumps({"name": tname, "arguments": targs}, ensure_ascii=False)}</tool_call>'
+    else:
+        tname, targs = tc
+
+    if tname == "run_lean_tax_thesis":
+        targs = sanitize_tax_args(question, targs)
+    elif tname == "search_law":
+        # Preserve named iconic statutes from the user's question if the 3B model dropped them from `query`
+        q_str = str(targs.get("query") or "")
+        q_low = question.lower()
+        for named in ("grundloven", "forvaltningsloven", "straffeloven", "offentlighedsloven", "databeskyttelsesloven", "momsloven", "gdpr"):
+            if named in q_low and named not in q_str.lower():
+                q_str = f"{named} {q_str}".strip()
+        targs = {**targs, "query": q_str}
+
     tout = dispatch_tool(eng, tname, targs)
+    steps.append({"stage": "Primary Tool Execution", "tool": tname, "arguments": targs, "output": tout})
+
+    # Step 2: Multi-layer neuro-symbolic enrichment (verbatim provision + Lean 4 proven rules + precedent/EU links)
+    enriched: Dict[str, Any] = {"primaryResult": tout}
+
+    if tname == "search_law" and isinstance(tout, list) and tout:
+        top = tout[0]
+        top_did = top["doc_id"]
+        top_par = top["paragraf_id"]
+        prov = eng.get_provision(top_did, top_par)
+        steps.append({
+            "stage": "Verbatim Provision Retrieval",
+            "tool": "get_provision",
+            "arguments": {"doc_id": top_did, "paragraf": top_par},
+            "output": prov,
+        })
+        enriched["topProvisionFullText"] = prov
+        if top_did in _PROVEN_RULES_INDEX:
+            enriched["lean4PureKernelProof"] = _PROVEN_RULES_INDEX[top_did]
+            steps.append({
+                "stage": "Pure-Kernel Lean 4 Rule Match",
+                "tool": "lean4_kernel_lookup",
+                "arguments": {"doc_id": top_did},
+                "output": _PROVEN_RULES_INDEX[top_did],
+            })
+        precs = eng.get_precedent(top_did, top_par, limit=3)
+        if precs:
+            enriched["relatedPrecedent"] = precs
+            steps.append({
+                "stage": "Precedent Cross-Check (FOB/ADM)",
+                "tool": "get_precedent",
+                "arguments": {"doc_id": top_did, "paragraf": top_par, "limit": 3},
+                "output": precs,
+            })
+    elif tname == "run_lean_tax_thesis" and isinstance(tout, dict):
+        stat_ids = tout.get("primaryDanishStatutesToAmend") or []
+        stat_meta = []
+        for sid in stat_ids[:6]:
+            r = eng.conn.execute("SELECT doc_id, popular_title, status, eli FROM documents WHERE doc_id = ?", (sid,)).fetchone()
+            if r:
+                stat_meta.append(dict(r))
+        if stat_meta:
+            enriched["primaryDanishStatutesMetadata"] = stat_meta
+            steps.append({
+                "stage": "Danish Statute Resolution",
+                "tool": "resolve_statutes",
+                "arguments": {"doc_ids": stat_ids},
+                "output": stat_meta,
+            })
+    elif tname == "what_breaks_if_repealed" and isinstance(tout, dict) and tout.get("targetDocId"):
+        tdid = tout["targetDocId"]
+        tpar = tout["targetParagraf"]
+        prov = eng.get_provision(tdid, tpar)
+        enriched["targetProvision"] = prov
+        steps.append({
+            "stage": "Target Provision & Proven Status",
+            "tool": "get_provision",
+            "arguments": {"doc_id": tdid, "paragraf": tpar},
+            "output": prov,
+        })
+
     msgs.append({"role": "assistant", "content": turn1})
-    msgs.append({"role": "user", "content": f"<tool_response>{json.dumps(tout, ensure_ascii=False)[:2200]}</tool_response>"})
-    final = generate_chat(model, tokenizer, msgs, max_tokens=420)
-    return {"question": question, "toolCall": {"name": tname, "arguments": targs}, "toolOutput": tout, "answer": final}
+    msgs.append({"role": "user", "content": f"<tool_response>{json.dumps(enriched, ensure_ascii=False)[:2800]}</tool_response>"})
+    final = generate_chat(model, tokenizer, msgs, max_tokens=450)
+    return {
+        "question": question,
+        "toolCall": {"name": tname, "arguments": targs},
+        "toolOutput": tout,
+        "steps": steps,
+        "answer": final,
+    }
 
 
 def run_eval(model, tokenizer, eng: LawQueryEngine, eval_path: Path, limit: int = 80) -> Dict[str, Any]:

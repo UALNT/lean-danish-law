@@ -29,7 +29,7 @@ import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import parse_qs, urlparse
 
 TOOLS_DIR = Path(__file__).resolve().parent
@@ -229,8 +229,22 @@ def build_proven_blueprint() -> Dict[str, Any]:
     return _PROVEN_CACHE
 
 
-def build_doc_graph(eng: LawQueryEngine, doc_id: str, limit: int = 38) -> Dict[str, Any]:
-    """Build an EUR-Lex / ELI-inspired typed legal relationship graph centered on `doc_id`."""
+def classify_tier(corpus: str, doc_id: str) -> Tuple[int, str]:
+    """Assign each legal instrument to its 5-tier constitutional/EU hierarchy level (0=highest)."""
+    if doc_id == "lta:1953:169" or doc_id.startswith("celex:1"):
+        return (0, "Constitutional & EU Treaties")
+    if corpus == "eu" or doc_id.startswith("celex:"):
+        return (1, "EU Regulations & Directives")
+    if corpus == "statute":
+        return (2, "Primary Danish Statutes")
+    if corpus in ("bek", "extra_danish"):
+        return (3, "Executive Orders, Treaties & Circulars")
+    return (4, "Precedent & Legislative Intent")
+
+
+def build_doc_graph(eng: LawQueryEngine, doc_id: str, depth: int = 2, limit: int = 58) -> Dict[str, Any]:
+    """Build a multi-hop, 5-tier EUR-Lex & Danish Legal Hierarchy graph centered on `doc_id`."""
+    doc_id = eng.resolve_doc_id(doc_id)
     center = eng.conn.execute(
         "SELECT doc_id, corpus, doc_type, title, popular_title, year, ministry, status, eli, hjemmelslov_doc_id "
         "FROM documents WHERE doc_id = ?",
@@ -239,134 +253,174 @@ def build_doc_graph(eng: LawQueryEngine, doc_id: str, limit: int = 38) -> Dict[s
     if not center:
         return {"error": f"Document not found: {doc_id}", "nodes": [], "edges": []}
 
+    depth = min(max(1, depth), 3)
     nodes: Dict[str, Dict[str, Any]] = {}
-    edges: List[Dict[str, Any]] = []
+    edge_map: Dict[Tuple[str, str, str], Dict[str, Any]] = {}
 
-    def add_node(row: Any, role: str = "neighbor") -> None:
+    def add_node(row: Any, hop: int, role: str = "neighbor") -> bool:
         did = row["doc_id"]
         if did in nodes:
-            return
-        label = (row["popular_title"] or row["title"] or did)
-        if len(label) > 48:
-            label = label[:45] + "..."
+            if hop < nodes[did]["hop"]:
+                nodes[did]["hop"] = hop
+            return False
+        if len(nodes) >= limit:
+            return False
+        label = row["popular_title"] or row["title"] or did
+        tier, tier_name = classify_tier(row["corpus"], did)
         nodes[did] = {
             "id": did,
-            "label": label,
+            "label": label[:46] + ("…" if len(label) > 46 else ""),
             "fullTitle": row["title"] or label,
             "corpus": row["corpus"],
             "docType": row["doc_type"] or "",
             "year": row["year"] or 0,
             "status": row["status"] or "Valid",
             "eli": row["eli"] or "",
+            "tier": tier,
+            "tierName": tier_name,
+            "hop": hop,
             "role": role,
         }
+        return True
 
-    add_node(center, role="center")
+    def add_edge(src: str, tgt: str, etype: str, weight: int, label: str) -> None:
+        if src == tgt or src not in nodes or tgt not in nodes:
+            return
+        key = (src, tgt, etype)
+        if key not in edge_map:
+            edge_map[key] = {"source": src, "target": tgt, "type": etype, "weight": weight, "label": label}
 
-    # 1. Legal basis (hjemmelslov) if BEK
-    if center["hjemmelslov_doc_id"]:
-        h_row = eng.conn.execute("SELECT * FROM documents WHERE doc_id = ?", (center["hjemmelslov_doc_id"],)).fetchone()
-        if h_row:
-            add_node(h_row, role="hjemmelslov")
-            edges.append({"source": doc_id, "target": h_row["doc_id"], "type": "hjemmelslov", "weight": 3, "label": "hjemmelslov"})
+    add_node(center, hop=0, role="center")
+    frontier: List[str] = [doc_id]
+    expanded: set[str] = set()
 
-    # 2. Outbound cross-act citations (prioritize EU celex: links + top cited Danish acts)
-    out_rows = eng.conn.execute(
-        "SELECT c.target_doc_id, COUNT(*) AS cnt, "
-        "GROUP_CONCAT(DISTINCT c.target_paragraf) AS pars "
-        "FROM citations c "
-        "WHERE c.source_doc_id = ? AND c.target_doc_id IS NOT NULL AND c.target_doc_id != ? "
-        "GROUP BY c.target_doc_id "
-        "ORDER BY (c.target_doc_id LIKE 'celex:%') DESC, cnt DESC LIMIT ?",
-        (doc_id, doc_id, max(10, limit // 2)),
-    ).fetchall()
+    for current_hop in range(1, depth + 1):
+        next_frontier: List[str] = []
+        # Budget per node shrinks cleanly with hop depth so graph stays crisp and legible
+        per_out = 10 if current_hop == 1 else 3
+        per_in = 8 if current_hop == 1 else 2
+        per_bek = 6 if current_hop == 1 else 2
+        per_prec = 6 if current_hop == 1 else 2
 
-    for r in out_rows:
-        t_row = eng.conn.execute("SELECT * FROM documents WHERE doc_id = ?", (r["target_doc_id"],)).fetchone()
-        if not t_row:
-            continue
-        is_eu = t_row["corpus"] == "eu"
-        add_node(t_row, role="eu_target" if is_eu else "outbound")
-        edges.append({
-            "source": doc_id,
-            "target": t_row["doc_id"],
-            "type": "cites_eu" if is_eu else "cites_dk",
-            "weight": int(r["cnt"]),
-            "label": f"{r['cnt']}×" + (f" (§/Art {str(r['pars'])[:18]})" if r["pars"] else ""),
-        })
+        for cur_id in frontier:
+            if cur_id in expanded or len(nodes) >= limit:
+                continue
+            expanded.add(cur_id)
+            cur_row = eng.conn.execute("SELECT * FROM documents WHERE doc_id = ?", (cur_id,)).fetchone()
+            if not cur_row:
+                continue
 
-    # 3. Inbound citations (what depends on this Act / EU Regulation!)
-    in_rows = eng.conn.execute(
-        "SELECT c.source_doc_id, COUNT(*) AS cnt "
-        "FROM citations c "
-        "WHERE c.target_doc_id = ? AND c.source_doc_id != ? "
-        "GROUP BY c.source_doc_id "
-        "ORDER BY cnt DESC LIMIT ?",
-        (doc_id, doc_id, max(10, limit // 2)),
-    ).fetchall()
-    for r in in_rows:
-        s_row = eng.conn.execute("SELECT * FROM documents WHERE doc_id = ?", (r["source_doc_id"],)).fetchone()
-        if not s_row:
-            continue
-        add_node(s_row, role="inbound")
-        edges.append({
-            "source": s_row["doc_id"],
-            "target": doc_id,
-            "type": "cited_by",
-            "weight": int(r["cnt"]),
-            "label": f"{r['cnt']}× cites",
-        })
+            # 1. Legal basis (hjemmelslov)
+            if cur_row["hjemmelslov_doc_id"]:
+                h_row = eng.conn.execute("SELECT * FROM documents WHERE doc_id = ?", (cur_row["hjemmelslov_doc_id"],)).fetchone()
+                if h_row:
+                    if add_node(h_row, current_hop, "hjemmelslov"):
+                        next_frontier.append(h_row["doc_id"])
+                    add_edge(cur_id, h_row["doc_id"], "hjemmelslov", 3, "hjemmelslov")
 
-    # 4. Delegated executive orders (BEKs under this statute)
-    bek_rows = eng.conn.execute(
-        "SELECT * FROM documents WHERE hjemmelslov_doc_id = ? ORDER BY year DESC LIMIT 8",
-        (doc_id,),
-    ).fetchall()
-    for b in bek_rows:
-        add_node(b, role="delegated_bek")
-        edges.append({"source": b["doc_id"], "target": doc_id, "type": "hjemmelslov", "weight": 2, "label": "delegated BEK"})
+            # 2. Outbound cross-act citations (prioritize Constitutional + EU CELEX + top Danish acts)
+            out_rows = eng.conn.execute(
+                "SELECT c.target_doc_id, COUNT(*) AS cnt, GROUP_CONCAT(DISTINCT c.target_paragraf) AS pars "
+                "FROM citations c "
+                "WHERE c.source_doc_id = ? AND c.target_doc_id IS NOT NULL AND c.target_doc_id != ? "
+                "GROUP BY c.target_doc_id "
+                "ORDER BY (c.target_doc_id = 'lta:1953:169' OR c.target_doc_id LIKE 'celex:1%') DESC, "
+                "(c.target_doc_id LIKE 'celex:%') DESC, cnt DESC LIMIT ?",
+                (cur_id, cur_id, per_out),
+            ).fetchall()
+            for r in out_rows:
+                t_row = eng.conn.execute("SELECT * FROM documents WHERE doc_id = ?", (r["target_doc_id"],)).fetchone()
+                if not t_row:
+                    continue
+                is_eu = t_row["corpus"] == "eu"
+                if add_node(t_row, current_hop, "eu_target" if is_eu else "outbound"):
+                    if t_row["corpus"] in ("statute", "eu"):
+                        next_frontier.append(t_row["doc_id"])
+                add_edge(
+                    cur_id,
+                    t_row["doc_id"],
+                    "cites_eu" if is_eu else "cites_dk",
+                    int(r["cnt"]),
+                    f"{r['cnt']}×" + (f" ({str(r['pars'])[:14]})" if r["pars"] else ""),
+                )
 
-    # 5. FOB Ombudsman & Admin rulings interpreting this Act
-    prec_rows = eng.conn.execute(
-        "SELECT ruling_doc_id, ruling_corpus, ruling_title, ruling_year, ruling_eli, target_paragraf "
-        "FROM precedent_links WHERE target_doc_id = ? "
-        "ORDER BY (ruling_corpus = 'fob') DESC, ruling_year DESC LIMIT 8",
-        (doc_id,),
-    ).fetchall()
-    for pr in prec_rows:
-        rid = pr["ruling_doc_id"]
-        if rid not in nodes:
-            lbl = pr["ruling_title"] or rid
-            nodes[rid] = {
-                "id": rid,
-                "label": lbl[:42] + ("..." if len(lbl) > 42 else ""),
-                "fullTitle": lbl,
-                "corpus": pr["ruling_corpus"],
-                "docType": pr["ruling_corpus"].upper(),
-                "year": pr["ruling_year"] or 0,
-                "status": "Ruling",
-                "eli": pr["ruling_eli"] or "",
-                "role": "precedent",
-            }
-        edges.append({
-            "source": rid,
-            "target": doc_id,
-            "type": "precedent",
-            "weight": 1,
-            "label": f"§ {pr['target_paragraf']}" if pr["target_paragraf"] else "interprets",
-        })
+            # 3. Inbound citations (what relies on this Act / EU Regulation)
+            in_rows = eng.conn.execute(
+                "SELECT c.source_doc_id, COUNT(*) AS cnt "
+                "FROM citations c "
+                "WHERE c.target_doc_id = ? AND c.source_doc_id != ? "
+                "GROUP BY c.source_doc_id ORDER BY cnt DESC LIMIT ?",
+                (cur_id, cur_id, per_in),
+            ).fetchall()
+            for r in in_rows:
+                s_row = eng.conn.execute("SELECT * FROM documents WHERE doc_id = ?", (r["source_doc_id"],)).fetchone()
+                if not s_row:
+                    continue
+                if add_node(s_row, current_hop, "inbound"):
+                    if s_row["corpus"] in ("statute", "eu", "bek"):
+                        next_frontier.append(s_row["doc_id"])
+                add_edge(s_row["doc_id"], cur_id, "cited_by", int(r["cnt"]), f"{r['cnt']}×")
 
+            # 4. Delegated executive orders (BEKs under this statute)
+            bek_rows = eng.conn.execute(
+                "SELECT * FROM documents WHERE hjemmelslov_doc_id = ? ORDER BY year DESC LIMIT ?",
+                (cur_id, per_bek),
+            ).fetchall()
+            for b in bek_rows:
+                if add_node(b, current_hop, "delegated_bek"):
+                    next_frontier.append(b["doc_id"])
+                add_edge(b["doc_id"], cur_id, "hjemmelslov", 2, "delegated BEK")
+
+            # 5. FOB Ombudsman & Admin rulings interpreting this Act
+            prec_rows = eng.conn.execute(
+                "SELECT ruling_doc_id, ruling_corpus, ruling_title, ruling_year, ruling_eli, target_paragraf "
+                "FROM precedent_links WHERE target_doc_id = ? "
+                "ORDER BY (ruling_corpus = 'fob') DESC, ruling_year DESC LIMIT ?",
+                (cur_id, per_prec),
+            ).fetchall()
+            for pr in prec_rows:
+                rid = pr["ruling_doc_id"]
+                if rid not in nodes and len(nodes) < limit:
+                    lbl = pr["ruling_title"] or rid
+                    tier, tier_name = classify_tier(pr["ruling_corpus"], rid)
+                    nodes[rid] = {
+                        "id": rid,
+                        "label": lbl[:42] + ("…" if len(lbl) > 42 else ""),
+                        "fullTitle": lbl,
+                        "corpus": pr["ruling_corpus"],
+                        "docType": pr["ruling_corpus"].upper(),
+                        "year": pr["ruling_year"] or 0,
+                        "status": "Ruling",
+                        "eli": pr["ruling_eli"] or "",
+                        "tier": tier,
+                        "tierName": tier_name,
+                        "hop": current_hop,
+                        "role": "precedent",
+                    }
+                add_edge(rid, cur_id, "precedent", 1, f"§ {pr['target_paragraf']}" if pr["target_paragraf"] else "interprets")
+
+        # Prioritize expanding high-authority nodes on next hop (EU + Statutes first)
+        next_frontier.sort(key=lambda nid: (nodes[nid]["tier"], nid))
+        frontier = next_frontier[:10]
+
+    # Compute tier distribution for UI legend/summary
+    tiers_present = sorted({n["tier"] for n in nodes.values()})
+    max_hop = max((n["hop"] for n in nodes.values()), default=0)
     return {
         "center": doc_id,
         "centerMeta": dict(center),
+        "depth": depth,
+        "maxHop": max_hop,
+        "tiersPresent": tiers_present,
         "nodeCount": len(nodes),
-        "edgeCount": len(edges),
+        "edgeCount": len(edge_map),
         "nodes": list(nodes.values()),
-        "edges": edges,
+        "edges": list(edge_map.values()),
     }
 
 
 def get_full_doc(eng: LawQueryEngine, doc_id: str, limit_provs: int = 80) -> Dict[str, Any]:
+    doc_id = eng.resolve_doc_id(doc_id)
     row = eng.conn.execute("SELECT * FROM documents WHERE doc_id = ?", (doc_id,)).fetchone()
     if not row:
         return {"error": f"Document not found: {doc_id}"}
@@ -441,6 +495,10 @@ def make_handler(mlx_state: MLXState):
             path = parsed.path
             qs = parse_qs(parsed.query)
 
+            if path == "/favicon.ico":
+                self.send_response(204)
+                self.end_headers()
+                return
             if path == "/" or path == "/index.html":
                 self._send_file(WEB_DIR / "index.html")
                 return
@@ -516,10 +574,11 @@ def make_handler(mlx_state: MLXState):
 
                 if path == "/api/graph":
                     did = (qs.get("doc_id") or ["lta:2024:289"])[0].strip()
-                    limit = int((qs.get("limit") or ["36"])[0])
+                    depth = int((qs.get("depth") or ["2"])[0])
+                    limit = int((qs.get("limit") or ["64"])[0])
                     eng = LawQueryEngine()
                     try:
-                        self._send_json(build_doc_graph(eng, did, limit=min(max(8, limit), 60)))
+                        self._send_json(build_doc_graph(eng, did, depth=depth, limit=min(max(12, limit), 110)))
                     finally:
                         eng.close()
                     return
