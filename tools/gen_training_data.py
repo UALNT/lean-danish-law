@@ -22,17 +22,20 @@ from law_db import LawQueryEngine
 ROOT = Path(__file__).resolve().parent.parent
 TRAIN_DIR = ROOT / "data" / "training"
 
-SYSTEM_PROMPT = """You are a precise neuro-symbolic Danish & EU legal assistant backed by a Lean 4 formal verifier and a complete indexed database of Danish statutes, executive orders (bekendtgørelser), treaties, Ombudsman/administrative rulings, and consolidated EU law.
+SYSTEM_PROMPT = """You are a precise neuro-symbolic Danish & EU legal assistant backed by a Lean 4 formal verifier and a complete indexed database of Danish statutes, executive orders (bekendtgørelser), treaties, Danish court/tax rulings (SKM), Skattestyrelsen Den Juridiske Vejledning (JV), Ombudsman/administrative rulings, and consolidated EU law.
 
-NEVER guess section numbers, tax rules, or repeal impacts from memory. Always call one of these exact tools using `<tool_call>{"name": "...", "arguments": {...}}</tool_call>`:
+NEVER guess section numbers, tax rules, customs liability, or repeal impacts from memory. Always call one of these exact tools using `<tool_call>{"name": "...", "arguments": {...}}</tool_call>`:
 - `search_law`: {"query": str, "corpus": optional str, "limit": optional int}
 - `get_provision`: {"doc_id": str, "paragraf": str, "stk": optional int}
 - `what_breaks_if_repealed`: {"doc_id": str, "paragraf": str, "stk": optional int}
 - `get_precedent`: {"doc_id": str, "paragraf": optional str, "limit": optional int}
 - `lookup_definition`: {"term": str, "limit": optional int}
 - `run_lean_tax_thesis`: {"description": str, "taxKind": "corporateIncome"|"personalIncome"|"vat"|"energyExcise"|"property"|"otherTax", "proposedRatePct": int, "enactedByStatute": bool, "targetGroup": "allTaxpayers"|"specificSector"|"specificRegion"|"smallEnterprises"|"nationalityOrResidency"|"religionOrDescent"|"individualNamedEntity", "affectsLargeMultinationalsOver750mEur": bool, "cappedUnderDeMinimis300kEur": bool, "structuredUnderGBER": bool, "notifiedToEUCommissionBeforeEntry": bool}
+- `run_lean_customs_rep`: {"intendedMode": "direct"|"indirect", "clientEstablishedInEU": bool, "declaredRepInSubmission": bool, "hasValidPowerOfAttorney": bool, "procedure": optional str, "phase": optional str, plus active risk flags such as "isSubAgent", "masterPoaAllowsSubstitution", "incorrectDataProvided", "forwarderKnewOrShouldHaveKnown", "coDebtorGrantedRemission", "lateDeclaration", "grossNegligenceOrIntent", "forwarderActsAsFiscalVatRep", "usesForwarderCustomsCreditOrGuarantee", "isT1TransitPrincipal", "usesForwarderEIDRAuthorization", "listedAsCustomsExporterForNonEUClient", "cbamCoveredGoods", "forwarderIsAuthorizedCBAMDeclarant", "ecommerceLowValueUnder150Eur", "hasValidIOSSNumber", "usesSpecialArrangementsCourier", "eudrCoveredGoods", "hasValidEudrDdsReference", "dualUseOrSanctionedWithoutLicense"}
+- `screen_sanctions`: {"query": str, "limit": optional int}
+- `lookup_destination_tariff`: {"hs_code": str, "destination_country": str}
 
-After receiving `<tool_response>`, synthesize a concise, accurate answer grounded strictly in the tool output, citing exact `docId`, `§`/article, and verdict."""
+After receiving `<tool_response>`, synthesize a concise, accurate answer grounded strictly in the tool output, citing exact `docId`, `§`/article, and Lean 4 verdict."""
 
 
 def make_trace(user_q: str, tool_name: str, tool_args: Dict[str, Any], tool_out: Any, final_answer: str, category: str) -> Dict[str, Any]:
@@ -137,6 +140,92 @@ def gen_tax_thesis_traces(eng: LawQueryEngine, rng: random.Random, n: int = 550)
     return traces
 
 
+def gen_customs_rep_traces(eng: LawQueryEngine, rng: random.Random, n: int = 500) -> List[Dict[str, Any]]:
+    """Generate Lean-4-verified freight-forwarder / customs representation traces across all 14 corners."""
+    # Each corner template pairs exact natural-language DA/EN cues with exact Lean 4 flags
+    corner_mods: List[Tuple[Dict[str, Any], str, str]] = [
+        ({}, "", ""),
+        ({"declaredRepInSubmission": False}, "uden at angive repræsentationsforholdet i toldangivelsen", "without declaring the representation relationship in the customs declaration"),
+        ({"hasValidPowerOfAttorney": False}, "uden gyldig fuldmagt fra kunden", "without a valid power of attorney from the client"),
+        ({"isSubAgent": True, "masterPoaAllowsSubstitution": False}, "som underspeditør uden substitutionsret i hovedfuldmagten", "acting as a sub-agent without substitution rights in the master POA"),
+        ({"isSubAgent": True, "masterPoaAllowsSubstitution": True}, "som underspeditør med gyldig substitutionsret i hovedfuldmagten", "acting as a sub-agent with valid substitution rights in the master POA"),
+        ({"incorrectDataProvided": True, "forwarderKnewOrShouldHaveKnown": True}, "hvor der indgives urigtige oplysninger og speditøren burde have vidst det", "where incorrect data is provided and the forwarder knew or should have known"),
+        ({"incorrectDataProvided": True, "forwarderKnewOrShouldHaveKnown": False}, "hvor kunden giver urigtige oplysninger uden at speditøren burde vide det", "where the client provides incorrect data without the forwarder knowing"),
+        ({"coDebtorGrantedRemission": True}, "hvor kunden (medskyldneren) efterfølgende får toldgodtgørelse/fritagelse (Berel)", "where the client co-debtor is granted customs duty remission (Berel)"),
+        ({"phase": "preDeclarationCarrier"}, "før toldangivelsen i transport-/frembydelsesfasen (Toldloven § 30a)", "prior to customs declaration during the carrier presentation phase (Toldloven § 30a)"),
+        ({"phase": "temporaryStorageFacility"}, "under midlertidig opbevaring på speditørens godkendte toldoplag (MIG)", "during temporary storage at the forwarder's facility"),
+        ({"lateDeclaration": True}, "hvor toldangivelsen indgives for sent (Toldloven § 81)", "where the customs declaration is submitted late (Toldloven § 81)"),
+        ({"forwarderActsAsFiscalVatRep": True, "clientHasDanishVatRegistration": False}, "hvor speditøren tillige optræder som fiskal momsrepræsentant (Momsloven § 47)", "where the forwarder also acts as fiscal VAT representative (Momsloven § 47)"),
+        ({"usesForwarderCustomsCreditOrGuarantee": True}, "hvor speditørens egen toldkredit og sikkerhedsstillelse anvendes", "using the forwarder's own customs credit and comprehensive guarantee"),
+        ({"procedure": "transitT1", "isT1TransitPrincipal": True}, "under T1-forsendelsesprocedure med speditøren som hovedforpligtet", "under T1 transit procedure with the forwarder as transit principal"),
+        ({"usesForwarderEIDRAuthorization": True}, "via speditørens egen EIDR-bevilling (EUTK art. 182)", "using the forwarder's own EIDR authorization (UCC Art. 182)"),
+        ({"procedure": "exportProcedure", "listedAsCustomsExporterForNonEUClient": True}, "ved eksport hvor speditøren opføres som EU-eksportør for en ikke-EU-kunde", "for export where the forwarder is listed as EU customs exporter for a non-EU client"),
+        ({"cbamCoveredGoods": True, "forwarderIsAuthorizedCBAMDeclarant": False}, "med CBAM-omfattede varer (stål/aluminium) uden at speditøren er godkendt CBAM-klarerer", "with CBAM-covered goods (steel/aluminium) without the forwarder being an authorized CBAM declarant"),
+        ({"cbamCoveredGoods": True, "forwarderIsAuthorizedCBAMDeclarant": True}, "med CBAM-omfattede varer hvor speditøren er godkendt CBAM-klarerer", "with CBAM-covered goods where the forwarder is an authorized CBAM declarant"),
+        ({"ecommerceLowValueUnder150Eur": True, "hasValidIOSSNumber": False, "usesSpecialArrangementsCourier": True}, "for e-handelspakker under 150 EUR uden gyldigt IOSS under kurerens særordning", "for low-value e-commerce parcels under EUR 150 without valid IOSS under courier special arrangements"),
+        ({"eudrCoveredGoods": True, "hasValidEudrDdsReference": False}, "med EUDR-skovrydningsvarer (kaffe/træ/kakao) uden gyldig DDS-reference", "with EUDR deforestation-regulated goods without a valid DDS reference"),
+        ({"dualUseOrSanctionedWithoutLicense": True}, "med dual-use eller sanktionerede varer uden eksport-/importtilladelse", "with dual-use or sanctioned goods without a valid license"),
+        ({"grossNegligenceOrIntent": True}, "hvor der foreligger grov uagtsomhed eller forsæt (10-årig forældelse og strafansvar)", "involving gross negligence or intent (10-year recovery window and criminal liability)"),
+    ]
+
+    traces: List[Dict[str, Any]] = []
+    for i in range(n):
+        mode = rng.choice(["direct", "indirect"])
+        eu_client = rng.choice([True, False])
+        mod1, da1, en1 = rng.choice(corner_mods)
+        # Optionally combine with a second distinct corner ~40% of the time
+        mod2, da2, en2 = rng.choice(corner_mods) if rng.random() < 0.4 else ({}, "", "")
+        if mod2 == mod1:
+            mod2, da2, en2 = {}, "", ""
+
+        args: Dict[str, Any] = {
+            "intendedMode": mode,
+            "clientEstablishedInEU": eu_client,
+            "declaredRepInSubmission": True,
+            "hasValidPowerOfAttorney": True,
+        }
+        args.update(mod1)
+        args.update(mod2)
+        verdict = eng.run_lean_customs_rep(args)
+
+        is_da = (i % 2 == 0)  # Slight Danish majority for Danish freight forwarders
+        mode_da = "direkte repræsentation" if mode == "direct" else "indirekte repræsentation"
+        mode_en = "direct customs representation" if mode == "direct" else "indirect customs representation"
+        cli_da = "en EU-etableret importør" if eu_client else "en ikke-EU-etableret kunde (tredjeland)"
+        cli_en = "an EU-established importer" if eu_client else "a non-EU established client"
+        extras_da = [x for x in (da1, da2) if x]
+        extras_en = [x for x in (en1, en2) if x]
+        extra_da_s = (", " + " og ".join(extras_da)) if extras_da else ""
+        extra_en_s = (", " + " and ".join(extras_en)) if extras_en else ""
+
+        if is_da:
+            q = f"Vurdér speditørens toldhæftelse og risici ved {mode_da} for {cli_da}{extra_da_s}."
+        else:
+            q = f"Assess the freight forwarder's customs liability and compliance blockers under {mode_en} for {cli_en}{extra_en_s}."
+
+        eff = verdict.get("effectiveStatus", "")
+        liab = verdict.get("customsDebtLiability", "")
+        vat_liab = verdict.get("importVatLiability", "")
+        rec_yr = verdict.get("postClearanceRecoveryYears", 3)
+        findings = verdict.get("findings") or []
+        bullets = [f"- **{f['severity']}** (`{f['citation']}`): {f['summary']}" for f in findings[:6]]
+        if is_da:
+            hdr = (
+                f"Lean 4-vurdering (`DanishLaw.Rules.Told`): Effektiv status **{eff}**, "
+                f"toldhæftelse **{liab}**, moms-hæftelse **{vat_liab}**, efteropkrævningsfrist **{rec_yr} år** "
+                f"({len(findings)} fund):"
+            )
+        else:
+            hdr = (
+                f"Lean 4 verdict (`DanishLaw.Rules.Told`): Effective status **{eff}**, "
+                f"customs debt liability **{liab}**, VAT liability **{vat_liab}**, post-clearance window **{rec_yr} yr** "
+                f"({len(findings)} finding(s)):"
+            )
+        ans = hdr + ("\n" + "\n".join(bullets) if bullets else "")
+        traces.append(make_trace(q, "run_lean_customs_rep", args, verdict, ans, "customs_rep"))
+    return traces
+
+
 def gen_repeal_blast_traces(eng: LawQueryEngine, rng: random.Random, n: int = 550) -> List[Dict[str, Any]]:
     rows = eng.conn.execute(
         "SELECT c.target_doc_id, d.popular_title, c.target_paragraf, COUNT(*) AS cnt "
@@ -232,9 +321,9 @@ def gen_precedent_traces(eng: LawQueryEngine, rng: random.Random, n: int = 450) 
             continue
         is_da = (i % 2 == 1)
         q = (
-            f"Findes der ombudsmandsudtalelser eller administrative afgørelser om § {pid} i {title} (`{did}`)?"
+            f"Findes der SKM-domme, ombudsmandsudtalelser eller administrative afgørelser om § {pid} i {title} (`{did}`)?"
             if is_da
-            else f"Are there Danish Ombudsman (FOB) or administrative rulings interpreting § {pid} of {title} (`{did}`)?"
+            else f"Are there Danish court rulings (SKM), Ombudsman (FOB), or administrative decisions interpreting § {pid} of {title} (`{did}`)?"
         )
         items = [f"- `{x['ruling_doc_id']}` ({x['ruling_corpus']}, {x['ruling_year']}): {x['ruling_title'][:80]}" for x in res[:4]]
         ans = (
@@ -296,11 +385,18 @@ def gen_search_traces(eng: LawQueryEngine, rng: random.Random, n: int = 350) -> 
         ("færdselsloven hastighed frakendelse", "statute"),
         ("sundhedsloven informeret samtykke journal", "statute"),
         ("lejeloven husleje opsigelse", "statute"),
+        ("toldloven direkte indirekte repræsentation", "skat_jv"),
+        ("speditør hæftelse toldskyld fuldmagt", "skat_jv"),
+        ("importmoms fiskal repræsentant", "skat_jv"),
+        ("toldgodtgørelse efteropkrævning", "skm_case"),
+        ("moms eksport dokumentation", "skm_case"),
+        ("CBAM kulstofgrænsetilpasning importør", "eu"),
+        ("skovrydning EUDR due diligence", "eu"),
     ]
-    # Also harvest real distinct statute/EU titles from DB so every trace has unique keywords
+    # Also harvest real distinct statute/EU/JV/SKM titles from DB so every trace has unique keywords
     rows = eng.conn.execute(
         "SELECT popular_title, corpus FROM documents "
-        "WHERE corpus IN ('statute', 'eu', 'extra_danish') AND has_body = 1 "
+        "WHERE corpus IN ('statute', 'eu', 'extra_danish', 'skat_jv', 'skm_case') AND has_body = 1 "
         "AND length(popular_title) BETWEEN 12 AND 80 ORDER BY RANDOM() LIMIT ?",
         (n * 2,),
     ).fetchall()
@@ -365,13 +461,14 @@ def main() -> int:
     try:
         # Stratified disjoint train/valid/eval split per category (zero leakage!)
         cats = [
-            gen_tax_thesis_traces(eng, rng, n=550),
-            gen_repeal_blast_traces(eng, rng, n=550),
-            gen_provision_traces(eng, rng, n=500),
-            gen_precedent_traces(eng, rng, n=450),
-            gen_definition_traces(eng, rng, n=400),
+            gen_tax_thesis_traces(eng, rng, n=520),
+            gen_customs_rep_traces(eng, rng, n=520),
+            gen_repeal_blast_traces(eng, rng, n=520),
+            gen_provision_traces(eng, rng, n=480),
+            gen_precedent_traces(eng, rng, n=460),
+            gen_definition_traces(eng, rng, n=380),
         ]
-        search_rest, search_eval = gen_search_traces(eng, rng, n=350)
+        search_rest, search_eval = gen_search_traces(eng, rng, n=420)
     finally:
         eng.close()
 

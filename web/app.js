@@ -39,7 +39,7 @@ function renderFormattedAnswer(text) {
   const inlineFmt = (line) => {
     let h = esc(line);
     h = h.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-    h = h.replace(/`?((?:lta|bek|celex|retsinfo|fob|mt|ft|skat):[A-Za-z0-9_/:.-]+)`?/g, (_, id) => {
+    h = h.replace(/`?((?:lta|bek|celex|retsinfo|fob|mt|ft|skat|skm):[A-Za-z0-9_/:.-]+)`?/g, (_, id) => {
       const cls = id.startsWith("celex:") ? " eu" : id === "lta:1953:169" ? " gold" : "";
       return `<span class="doc-pill${cls}" data-open-doc="${id}">${id}</span>`;
     });

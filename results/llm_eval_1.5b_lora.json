@@ -1,0 +1,46 @@
+{
+  "evaluated": 100,
+  "validToolCallRate": 1.0,
+  "exactToolAccuracy": 1.0,
+  "exactArgAccuracy": 0.94,
+  "byCategory": {
+    "precedent": {
+      "n": 8,
+      "tool_ok": 8,
+      "arg_ok": 8
+    },
+    "repeal_blast": {
+      "n": 16,
+      "tool_ok": 16,
+      "arg_ok": 16
+    },
+    "get_provision": {
+      "n": 21,
+      "tool_ok": 21,
+      "arg_ok": 21
+    },
+    "tax_thesis": {
+      "n": 15,
+      "tool_ok": 15,
+      "arg_ok": 15
+    },
+    "search": {
+      "n": 17,
+      "tool_ok": 17,
+      "arg_ok": 17
+    },
+    "definition": {
+      "n": 12,
+      "tool_ok": 12,
+      "arg_ok": 12
+    },
+    "customs_rep": {
+      "n": 11,
+      "tool_ok": 11,
+      "arg_ok": 5
+    }
+  },
+  "elapsedSec": 100.4,
+  "model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+  "adapter": "adapters/danish-law-1.5b-lora"
+}

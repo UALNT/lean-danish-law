@@ -1,0 +1,46 @@
+{
+  "evaluated": 100,
+  "validToolCallRate": 0.0,
+  "exactToolAccuracy": 0.0,
+  "exactArgAccuracy": 0.0,
+  "byCategory": {
+    "precedent": {
+      "n": 8,
+      "tool_ok": 0,
+      "arg_ok": 0
+    },
+    "repeal_blast": {
+      "n": 16,
+      "tool_ok": 0,
+      "arg_ok": 0
+    },
+    "get_provision": {
+      "n": 21,
+      "tool_ok": 0,
+      "arg_ok": 0
+    },
+    "tax_thesis": {
+      "n": 15,
+      "tool_ok": 0,
+      "arg_ok": 0
+    },
+    "search": {
+      "n": 17,
+      "tool_ok": 0,
+      "arg_ok": 0
+    },
+    "definition": {
+      "n": 12,
+      "tool_ok": 0,
+      "arg_ok": 0
+    },
+    "customs_rep": {
+      "n": 11,
+      "tool_ok": 0,
+      "arg_ok": 0
+    }
+  },
+  "elapsedSec": 207.8,
+  "model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
+  "adapter": null
+}

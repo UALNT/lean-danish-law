@@ -79,6 +79,17 @@ def dispatch_tool(eng: LawQueryEngine, name: str, args: Dict[str, Any]) -> Any:
             "notifiedToEUCommissionBeforeEntry": bool(args.get("notifiedToEUCommissionBeforeEntry", False)),
         }
         return eng.run_lean_tax_thesis(payload)
+    if name == "run_lean_customs_rep":
+        return eng.run_lean_customs_rep(args)
+    if name == "screen_sanctions":
+        from trade_intel import screen_sanctions
+        return screen_sanctions(query=str(args.get("query", "")), limit=int(args.get("limit", 10)))
+    if name == "lookup_destination_tariff":
+        from trade_intel import lookup_destination_tariff
+        return lookup_destination_tariff(
+            hs_code=str(args.get("hs_code", "")),
+            destination_country=str(args.get("destination_country", "GB")),
+        )
     return {"error": f"Unknown tool: {name}"}
 
 
@@ -113,13 +124,20 @@ def parse_tool_call(text: str) -> Optional[Tuple[str, Dict[str, Any]]]:
     return None
 
 
-def generate_chat(model, tokenizer, messages: List[Dict[str, str]], max_tokens: int = 384) -> str:
+def generate_chat(
+    model,
+    tokenizer,
+    messages: List[Dict[str, str]],
+    max_tokens: int = 384,
+    repetition_penalty: Optional[float] = None,
+) -> str:
     from mlx_lm import generate
-    from mlx_lm.sample_utils import make_sampler
+    from mlx_lm.sample_utils import make_logits_processors, make_sampler
 
     prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
     sampler = make_sampler(temp=0.0)
-    return generate(model, tokenizer, prompt=prompt, max_tokens=max_tokens, sampler=sampler, verbose=False)
+    procs = make_logits_processors(repetition_penalty=repetition_penalty) if repetition_penalty else None
+    return generate(model, tokenizer, prompt=prompt, max_tokens=max_tokens, sampler=sampler, logits_processors=procs, verbose=False)
 
 
 _EXEC_ORDER_CUE_RE = re.compile(
@@ -259,10 +277,20 @@ def answer_question(model, tokenizer, eng: LawQueryEngine, question: str) -> Dic
             "arguments": {"doc_id": tdid, "paragraf": tpar},
             "output": prov,
         })
+    elif tname == "run_lean_customs_rep" and isinstance(tout, dict):
+        enriched["lean4PureKernelProof"] = _PROVEN_RULES_INDEX.get("lta:2022:29")
+        steps.append({
+            "stage": "Pure-Kernel Lean 4 Customs Rules (14 Corners)",
+            "tool": "lean4_kernel_lookup",
+            "arguments": {"doc_id": "lta:2022:29"},
+            "output": _PROVEN_RULES_INDEX.get("lta:2022:29"),
+        })
 
     msgs.append({"role": "assistant", "content": turn1})
-    msgs.append({"role": "user", "content": f"<tool_response>{json.dumps(enriched, ensure_ascii=False)[:2800]}</tool_response>"})
-    final = generate_chat(model, tokenizer, msgs, max_tokens=450)
+    # Pass native tool output shape (matching training traces) plus enrichment when helpful
+    resp_payload: Any = tout if tname in ("run_lean_customs_rep", "run_lean_tax_thesis") else enriched
+    msgs.append({"role": "user", "content": f"<tool_response>{json.dumps(resp_payload, ensure_ascii=False)[:2600]}</tool_response>"})
+    final = generate_chat(model, tokenizer, msgs, max_tokens=450, repetition_penalty=1.12)
     return {
         "question": question,
         "toolCall": {"name": tname, "arguments": targs},
@@ -320,6 +348,40 @@ def run_eval(model, tokenizer, eng: LawQueryEngine, eval_path: Path, limit: int 
                             and bool(targs.get("notifiedToEUCommissionBeforeEntry", False))
                             == bool(exp_args.get("notifiedToEUCommissionBeforeEntry", False))
                         )
+                    elif exp_tool == "run_lean_customs_rep":
+                        # Compare all semantic customs flags with safe default normalization
+                        _cdef = {
+                            "intendedMode": "direct",
+                            "declaredRepInSubmission": True,
+                            "hasValidPowerOfAttorney": True,
+                            "isSubAgent": False,
+                            "masterPoaAllowsSubstitution": False,
+                            "clientEstablishedInEU": True,
+                            "procedure": "importFreeCirculation",
+                            "phase": "declared",
+                            "incorrectDataProvided": False,
+                            "forwarderKnewOrShouldHaveKnown": False,
+                            "coDebtorGrantedRemission": False,
+                            "lateDeclaration": False,
+                            "grossNegligenceOrIntent": False,
+                            "clientHasDanishVatRegistration": True,
+                            "forwarderActsAsFiscalVatRep": False,
+                            "usesForwarderCustomsCreditOrGuarantee": False,
+                            "isT1TransitPrincipal": False,
+                            "usesForwarderEIDRAuthorization": False,
+                            "listedAsCustomsExporterForNonEUClient": False,
+                            "cbamCoveredGoods": False,
+                            "forwarderIsAuthorizedCBAMDeclarant": False,
+                            "ecommerceLowValueUnder150Eur": False,
+                            "hasValidIOSSNumber": False,
+                            "usesSpecialArrangementsCourier": False,
+                            "eudrCoveredGoods": False,
+                            "hasValidEudrDdsReference": False,
+                            "dualUseOrSanctionedWithoutLicense": False,
+                        }
+                        p_norm = {k: targs.get(k, v) for k, v in _cdef.items()}
+                        e_norm = {k: exp_args.get(k, v) for k, v in _cdef.items()}
+                        arg_ok = p_norm == e_norm
                     elif exp_tool in ("what_breaks_if_repealed", "get_provision", "get_precedent"):
                         arg_ok = (
                             str(targs.get("doc_id", "")).lower() == str(exp_args.get("doc_id", "")).lower()

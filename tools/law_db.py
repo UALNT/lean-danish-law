@@ -468,6 +468,59 @@ def build_database() -> None:
                 print(f"  [db] skat_jv {i:,}/{len(skat_entries):,} ({time.time() - t0:.1f}s)", flush=True)
         flush_batch(doc_b, prov_b, fts_b, [], prec_b)
 
+    # 3d. Danish SKM Court Judgments & Customs/VAT Tribunal Rulings (Docling Markdown + ELI cross-links)
+    skm_idx_p = ROOT / "data" / "skm_cases_index.json"
+    skm_dir = ROOT / "data" / "skm_cases"
+    if skm_idx_p.exists() and skm_dir.exists():
+        skm_entries = json.loads(skm_idx_p.read_text(encoding="utf-8"))
+        print(f"[db] indexing {len(skm_entries):,} Danish SKM court & tribunal rulings ...", flush=True)
+        eli_link_re = re.compile(r"retsinformation\.dk/eli/(lta|ltc|mt|retsinfo)/(\d{4})/(\d+)", re.I)
+        doc_b, prov_b, fts_b, prec_b = [], [], [], []
+        for i, e in enumerate(skm_entries, 1):
+            md_p = skm_dir / e["md_file"]
+            if not md_p.exists():
+                continue
+            md_txt = md_p.read_text(encoding="utf-8", errors="replace").strip()
+            if not md_txt:
+                continue
+            did = e["doc_id"]
+            title = e.get("title") or e.get("skm_code") or did
+            url = e.get("url") or ""
+            court = e.get("court") or "SKM"
+            yr = int(e.get("year") or 0)
+            doc_b.append((did, "skm_case", f"Dom/Afgørelse ({court})", title[:240], title[:160], yr, f"Domstol/Skat ({court})", "Valid", url, None, 1, 0))
+            chunk_sz = 2500
+            for c_idx in range(0, min(len(md_txt), 25000), chunk_sz):
+                seg = md_txt[c_idx : c_idx + chunk_sz]
+                s_idx = (c_idx // chunk_sz) + 1
+                pid = f"sec{s_idx}"
+                prov_b.append((did, court, pid, s_idx, 0, seg))
+                fts_b.append((did, "skm_case", title[:160], pid, seg))
+            # Extract statute citations & direct ELI hyperlinks -> precedent_links!
+            seen_targets: set[Tuple[str, str]] = set()
+            for m in eli_link_re.finditer(md_txt):
+                tdid = f"{m.group(1).lower()}:{m.group(2)}:{m.group(3)}"
+                key = (tdid, "")
+                if key not in seen_targets:
+                    seen_targets.add(key)
+                    pos = m.start()
+                    snip = clean_ws(md_txt[max(0, pos - 90) : pos + 160])
+                    prec_b.append((did, "skm_case", title[:160], yr, url, tdid, "", snip))
+            refs = extract_references(md_txt[:12000], did, "1", aliases, is_bek=False)
+            for r in refs:
+                if r.scope == "crossAct" and r.target_doc_id:
+                    key = (r.target_doc_id, r.paragraf or "")
+                    if key not in seen_targets:
+                        seen_targets.add(key)
+                        pos = md_txt.lower().find(r.raw.lower())
+                        snip = clean_ws(md_txt[max(0, pos - 90) : pos + 170]) if pos >= 0 else clean_ws(md_txt[:200])
+                        prec_b.append((did, "skm_case", title[:160], yr, url, r.target_doc_id, r.paragraf or "", snip))
+            if i % 800 == 0:
+                flush_batch(doc_b, prov_b, fts_b, [], prec_b)
+                doc_b, prov_b, fts_b, prec_b = [], [], [], []
+                print(f"  [db] skm_case {i:,}/{len(skm_entries):,} ({time.time() - t0:.1f}s)", flush=True)
+        flush_batch(doc_b, prov_b, fts_b, [], prec_b)
+
     # 4. Formal F2 definitions
     f2_csv = ROOT / "results" / "f2-definitions.csv"
     if f2_csv.exists():
