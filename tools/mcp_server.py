@@ -29,6 +29,7 @@ if str(TOOLS_DIR) not in sys.path:
 
 from a2a_specialist import assess_customs_case  # noqa: E402
 from law_db import LawQueryEngine  # noqa: E402
+from legal_researcher import research_danish_law, triage_customs_document  # noqa: E402
 from trade_intel import lookup_destination_tariff, screen_sanctions  # noqa: E402
 from web_server import build_doc_graph, build_proven_blueprint  # noqa: E402
 
@@ -98,6 +99,35 @@ TOOLS: List[Dict[str, Any]] = [
                 "dualUseOrSanctionedWithoutLicense": {"type": "boolean"},
                 "hasWrittenNSABAndIndemnity": {"type": "boolean"},
             },
+        },
+    },
+    {
+        "name": "research_danish_law",
+        "description": "Behind-the-MCP 4-hop legal researcher & Context Firewall across all 54,706 official Danish & EU documents (statutes, BEKs, EU CELEX, 5,485 SKM court rulings, 9,250 Den Juridiske Vejledning 2026-2 sections). Expands Danish legal unknown-unknowns, traverses the citation graph (statute -> delegated BEKs -> linked EU acts -> SKM precedent), reads the large raw binder locally (with optional compact 1.5B MLX distillation), and returns a tightly compressed, 100% SQLite-verified brief to the calling frontier agent.",
+        "annotations": READONLY_LOCAL_ANNOTATIONS,
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "question": {"type": "string", "description": "Legal research question in Danish or English"},
+                "focus_corpus": {"type": "string", "description": "Optional corpus filter (statute, bek, eu, skm_case, skat_jv, fob, bill)"},
+                "max_sources": {"type": "integer", "minimum": 2, "maximum": 8, "default": 5},
+                "use_local_llm": {"type": "boolean", "default": False, "description": "Enable local 1.5B MLX LoRA query expansion & brief distillation (requires Apple Silicon MLX runtime)"},
+            },
+            "required": ["question"],
+        },
+    },
+    {
+        "name": "triage_customs_document",
+        "description": "On-prem bulk shipment/POA/invoice document triage -> pure-kernel Lean 4 (`DanishLaw.Rules.Told`) + EU FSF/OFAC SDN screening. Extracts structured customs facts locally (deterministic + optional 1.5B MLX refinement) and returns `AUTO_CLEAR`, `ESCALATE_BLOCKED`, or `ESCALATE_NEEDS_CLARIFICATION` so routine shipments clear locally at ~$0 and only edge cases escalate to frontier agents.",
+        "annotations": READONLY_LOCAL_ANNOTATIONS,
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "document_text": {"type": "string", "description": "Raw unstructured shipment email, POA excerpt, commercial invoice, or broker note"},
+                "use_local_llm": {"type": "boolean", "default": False, "description": "Enable local 1.5B MLX extraction fallback for ambiguous fields"},
+                "live_tariff_lookup": {"type": "boolean", "default": False},
+            },
+            "required": ["document_text"],
         },
     },
     {
@@ -303,6 +333,23 @@ def execute_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             allow_live = bool(args.get("liveTariffLookup", True))
             data = assess_customs_case(eng, args, allow_live_tariff=allow_live)
             return {"tool": name, **data}
+        if name == "research_danish_law":
+            data = research_danish_law(
+                eng,
+                question=str(args.get("question", "")),
+                focus_corpus=args.get("focus_corpus"),
+                max_sources=int(args.get("max_sources", 5)),
+                use_local_llm=bool(args.get("use_local_llm", False)),
+            )
+            return {"tool": name, **data}
+        if name == "triage_customs_document":
+            data = triage_customs_document(
+                eng,
+                document_text=str(args.get("document_text", "")),
+                use_local_llm=bool(args.get("use_local_llm", False)),
+                allow_live_tariff=bool(args.get("live_tariff_lookup", False)),
+            )
+            return {"tool": name, **data}
         if name == "search_law":
             corpus = args.get("corpus")
             jur = str(args.get("jurisdiction", "ALL")).upper()
@@ -388,10 +435,9 @@ def handle_jsonrpc(req: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             "capabilities": {"tools": {"listChanged": False}, "resources": {"listChanged": False}},
             "instructions": (
                 "Verifiable EU & Danish Legal Logic Specialist MCP (Agent-to-Agent contract). "
-                "For customs representation, freight forwarding, CBAM/EUDR, or export/sanctions questions, "
-                "call `assess_customs_case` FIRST — it returns pure-kernel Lean 4 verdicts, counterfactual "
-                "`missingCriticalFacts` (what to ask the user next), EU FSF/OFAC SDN screening, DB-verified "
-                "SKM court rulings & Den Juridiske Vejledning 2026-2, and cleanly abstains outside DK/EU."
+                "1) For structured customs/speditør/CBAM/EUDR/sanctions cases, call `assess_customs_case` (Lean 4 + counterfactual missing-facts + SKM/JV). "
+                "2) For broad legal questions across the 54,706-doc Danish/EU archive, call `research_danish_law` (4-hop graph researcher & Context Firewall). "
+                "3) For raw unstructured shipment/POA texts, call `triage_customs_document` (on-prem AUTO_CLEAR vs ESCALATE_* triage)."
             ),
         })
 

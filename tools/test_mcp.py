@@ -28,7 +28,7 @@ class TestMCPServerProtocol(unittest.TestCase):
         )
         return [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
 
-    def test_initialize_and_list_all_11_tools_with_readonly_annotations(self) -> None:
+    def test_initialize_and_list_all_13_tools_with_readonly_annotations(self) -> None:
         resps = self._send_stdio([
             {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}}},
             {"jsonrpc": "2.0", "method": "notifications/initialized"},
@@ -39,9 +39,10 @@ class TestMCPServerProtocol(unittest.TestCase):
         self.assertEqual(resps[0]["result"]["serverInfo"]["name"], "lean-danish-law-mcp")
         tools = resps[1]["result"]["tools"]
         names = {t["name"] for t in tools}
-        self.assertEqual(len(tools), 11)
+        self.assertEqual(len(tools), 13)
         for req_tool in (
-            "assess_customs_case", "search_law", "get_provision", "what_breaks_if_repealed", "get_precedent",
+            "assess_customs_case", "research_danish_law", "triage_customs_document",
+            "search_law", "get_provision", "what_breaks_if_repealed", "get_precedent",
             "lookup_definition", "get_legal_graph", "run_lean_customs_rep",
             "run_lean_tax_thesis", "screen_sanctions", "lookup_destination_tariff",
         ):
@@ -84,12 +85,36 @@ class TestMCPServerProtocol(unittest.TestCase):
                 "id": 12,
                 "method": "tools/call",
                 "params": {
+                    "name": "research_danish_law",
+                    "arguments": {
+                        "question": "Can a Danish freight forwarder be held liable for import VAT if the importer defaults?",
+                        "use_local_llm": False,
+                    },
+                },
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 13,
+                "method": "tools/call",
+                "params": {
+                    "name": "triage_customs_document",
+                    "arguments": {
+                        "document_text": "Shipper: Gazprom Export. Client: Copenhagen Valves ApS (Denmark). Direct representation, signed POA, declared in submission, HS 84818000.",
+                        "use_local_llm": False,
+                    },
+                },
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 14,
+                "method": "tools/call",
+                "params": {
                     "name": "get_provision",
                     "arguments": {"doc_id": "toldloven", "paragraf": "39"},
                 },
             },
         ])
-        self.assertEqual(len(resps), 3)
+        self.assertEqual(len(resps), 5)
         a2a_res = resps[0]["result"]["structuredContent"]
         self.assertEqual(a2a_res["status"], "blocked")
         self.assertFalse(a2a_res["lean4Verdict"]["overallPermitted"])
@@ -102,7 +127,16 @@ class TestMCPServerProtocol(unittest.TestCase):
         self.assertEqual(abstain_res["status"], "out_of_scope")
         self.assertTrue(abstain_res["abstained"])
 
-        p_res = resps[2]["result"]["structuredContent"]["result"]
+        res_res = resps[2]["result"]["structuredContent"]
+        self.assertEqual(res_res["hopsExecuted"], 4)
+        self.assertTrue(len(res_res["primaryProvisions"]) >= 2)
+        self.assertTrue(len(res_res["verifiedCitationDocIds"]) >= 4)
+
+        tri_res = resps[3]["result"]["structuredContent"]
+        self.assertEqual(tri_res["triageDecision"], "ESCALATE_BLOCKED")
+        self.assertTrue(tri_res["assessment"]["sanctionsAlert"])
+
+        p_res = resps[4]["result"]["structuredContent"]["result"]
         self.assertEqual(p_res["docId"], "lta:2022:29")
         self.assertTrue(len(p_res["stykker"]) >= 1)
 

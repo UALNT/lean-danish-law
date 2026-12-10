@@ -1,0 +1,38 @@
+{
+  "localLlmEnabled": true,
+  "researchFirewall": {
+    "passed": 8,
+    "total": 8,
+    "discoveryRecall": 1.0,
+    "totalRawBinderCharsReadLocally": 263187,
+    "totalDistilledCharsReturned": 68201,
+    "aggregateContextCompressionPct": 74.1,
+    "p50LatencyMs": 3794.3
+  },
+  "onPremTriage": {
+    "passed": 8,
+    "total": 8,
+    "routingAccuracy": 1.0,
+    "p50LatencyMs": 826.2
+  },
+  "citationIntegrity": {
+    "verifiedInSqlite": 140,
+    "totalReturned": 140,
+    "rate": 1.0
+  },
+  "sampleLocalLlmBriefs": [
+    {
+      "id": "RES-01",
+      "question": "Can a Danish freight forwarder be held liable for import VAT if the foreign importer defaults?",
+      "brief": "- **Lta:2024:209** (Momsloven, § 61): Betaling af afgift påhviler den afgiftspligtige person, som foretager en afgiftspligtig levering af varer og ydelser her i landet.\n- **Lta:2024:209** (Momsloven, § 61): For virksomheder, der kun skal drives i kort tid, kan told- og skatteforvaltningen fastsætte, at afgiftsperioden er det tidsrum, i hvilket virksomheden drives.\n- **Lta:2024:209** (Momsloven, § 61): Ved anvendelsen af den forenklede ordning, jf. § 66 v, gælder følgende",
+      "contextSavingsPct": 78.8
+    },
+    {
+      "id": "RES-02",
+      "question": "What are the CBAM obligations for an indirect customs representative importing steel for a non-EU company in 2026?",
+      "brief": "Here are the verified answers grounded strictly in the text:\n\n- **CBAM obligations for an indirect customs representative importing steel for a non-EU company in 2026**:\n- CBAM-forordningen: Europa-Parlamentets og Rådets forordning om indførelse af en kulstofgrænsetilpasningsmekanisme. CBAM: [CBAM-forordningen, EU-retsakter om forhold]",
+      "contextSavingsPct": 83.4
+    }
+  ],
+  "failures": []
+}

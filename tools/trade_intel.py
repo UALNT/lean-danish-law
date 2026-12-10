@@ -141,6 +141,13 @@ def _load_sanctions_index() -> List[Dict[str, str]]:
     return rows
 
 
+_CORP_SUFFIXES = frozenset({
+    "aps", "as", "ab", "ag", "gmbh", "inc", "ltd", "llc", "co", "corp", "company",
+    "export", "import", "trading", "holding", "holdings", "group", "international",
+    "europe", "pao", "ooo", "jsc", "pjsc", "sa", "bv", "nv", "oy", "sp", "plc",
+})
+
+
 def screen_sanctions(query: str, country: Optional[str] = None, limit: int = 15) -> Dict[str, Any]:
     """Deterministic sub-25ms screening against official EU FSF + US OFAC SDN lists."""
     q = query.strip()
@@ -149,6 +156,8 @@ def screen_sanctions(query: str, country: Optional[str] = None, limit: int = 15)
     toks = [t.lower() for t in re.findall(r"[A-Za-zÆØÅæøå0-9]{2,}", q)]
     if not toks:
         return {"error": "Query too short"}
+    core_toks = [t for t in toks if t not in _CORP_SUFFIXES]
+    core_pats = [re.compile(rf"\b{re.escape(t)}\b") for t in core_toks] if core_toks else []
     rows = _load_sanctions_index()
     q_low = q.lower()
     ctry = (country or "").strip().upper()
@@ -164,6 +173,8 @@ def screen_sanctions(query: str, country: Optional[str] = None, limit: int = 15)
             scored.append((85, r))
         elif all(t in nl for t in toks):
             scored.append((75, r))
+        elif core_pats and (len(core_toks) >= 2 or len(core_toks[0]) >= 6) and all(p.search(nl) for p in core_pats):
+            scored.append((70, r))
         elif len(toks) >= 2 and sum(1 for t in toks if t in nl) >= max(2, len(toks) - 1):
             scored.append((55, r))
 
