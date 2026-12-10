@@ -222,7 +222,7 @@ kbd {
 .workspace.has-inspector .primary-col {
   width: 55%;
   max-width: 780px;
-  padding: 28px 40px 80px;
+  padding: 28px 40px 48px;
   overflow-y: auto;
   height: calc(100vh - 52px);
 }
@@ -366,14 +366,13 @@ kbd {
 
 /* --- Active Editorial Answer View --- */
 .answer-article {
-  padding-bottom: 44px;
+  padding-bottom: 16px;
 }
 
 .followup-dock {
-  position: sticky;
-  bottom: 0;
-  padding: 22px 0 18px;
-  background: linear-gradient(to top, var(--bg-paper) 72%, rgba(250, 249, 246, 0));
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
 }
 
 .followup-bar {

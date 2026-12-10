@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="da">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Retsbevis — Verifiable Danish &amp; EU Law</title>
+  <title>Retsbevis — Klare svar direkte fra dansk og EU-lov</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
@@ -11,38 +11,38 @@
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- Quiet 52px Top Bar (Linear / Mercury restraint) -->
+    <!-- Quiet 52px Top Bar -->
     <header class="topbar">
       <div class="topbar-left">
-        <button id="brandResetBtn" class="brand" type="button" title="New inquiry">
+        <button id="brandResetBtn" class="brand" type="button" title="Start forfra">
           <span class="brand-mark">Retsbevis</span>
           <span class="brand-sep">/</span>
-          <span class="brand-sub">Danish &amp; EU Law</span>
+          <span class="brand-sub">Dansk &amp; EU-ret</span>
         </button>
       </div>
       <div class="topbar-right">
-        <button id="blueprintBtn" class="quiet-btn" type="button" title="Inspect Lean 4 proofs & live SHA-256 anchors">
+        <button id="blueprintBtn" class="quiet-btn" type="button" title="Se hvilke lovområder der er tjekket mod Retsinformation.dk">
           <span class="dot dot-green"></span>
-          <span id="corpusBadgeText">54,706 docs · Lean 4</span>
+          <span id="corpusBadgeText">Gældende dansk &amp; EU-lov</span>
         </button>
-        <button id="cmdkBtn" class="cmdk-trigger" type="button" title="Search laws, SKM rulings, or sanctions">
+        <button id="cmdkBtn" class="cmdk-trigger" type="button" title="Søg i love, domme eller sanktionslister">
           <span class="cmdk-icon">⌕</span>
-          <span>Search law</span>
+          <span>Søg i love &amp; firmaer</span>
           <kbd>⌘K</kbd>
         </button>
-        <button id="newQueryBtn" class="quiet-btn hidden" type="button">New</button>
+        <button id="newQueryBtn" class="quiet-btn hidden" type="button">Ny</button>
       </div>
     </header>
 
-    <!-- Main Workspace: switches seamlessly between Centered Landing and 2-Pane Split -->
+    <!-- Main Workspace -->
     <main id="workspace" class="workspace is-landing">
-      <!-- Left / Primary Column -->
+      <!-- Primary Reading & Decision Column -->
       <section class="primary-col">
-        <!-- Landing State (Perplexity serenity) -->
+        <!-- Landing State -->
         <div id="landingView" class="landing-view">
-          <h1 class="landing-title">Verifiable Danish &amp; EU law.</h1>
+          <h1 class="landing-title">Klare svar — direkte fra loven.</h1>
           <p class="landing-sub">
-            Ask a legal question, verify an import declaration, or inspect any statute down to its verbatim text, court precedent, and formal Lean 4 proof.
+            Spørg med dine egne ord om import, told, skat eller dansk lovgivning. Hvert svar viser præcis hvad der gælder og linker direkte til lovteksten og nyeste domme.
           </p>
 
           <form id="landingForm" class="composer-card">
@@ -50,38 +50,38 @@
               id="landingInput"
               class="composer-input"
               rows="2"
-              placeholder="Ask a Danish or EU legal question, or paste a shipment brief…"
+              placeholder="Spørg på dansk eller engelsk — fx 'Jeg vil købe et stålkøkken fra Kina til 13.000 €, hvordan fortolder jeg det?'"
               autofocus
             ></textarea>
             <div class="composer-footer">
-              <span class="composer-hint">Grounded in 54,706 official docs · Pure-kernel Lean 4</span>
-              <button class="submit-btn" type="submit" aria-label="Submit inquiry">
-                <span>Ask</span>
+              <span class="composer-hint">Opdateret mod Retsinformation.dk, EU-regler og danske domme</span>
+              <button class="submit-btn" type="submit" aria-label="Stil spørgsmål">
+                <span>Spørg</span>
                 <span class="arrow">→</span>
               </button>
             </div>
           </form>
 
-          <div class="examples-list" aria-label="Example questions">
+          <div class="examples-list" aria-label="Eksempler på spørgsmål">
             <button class="example-row" type="button" data-query="I need to import a steel kitchen from China, roughly 13k€ + taxes. How do I declare it?">
               <span class="example-tag">Import</span>
               <span class="example-text">I need to import a steel kitchen from China, roughly 13k€ + taxes. How do I declare it?</span>
               <span class="example-arrow">→</span>
             </button>
-            <button class="example-row" type="button" data-query="Direct customs representation for a US client shipping HS 7208 steel coils into Denmark">
-              <span class="example-tag">Lean 4</span>
-              <span class="example-text">Direct customs representation for a US client shipping HS 7208 steel coils into Denmark</span>
+            <button class="example-row" type="button" data-query="Må vi fortolde direkte for en amerikansk kunde der sender råstål til Danmark?">
+              <span class="example-tag">Erhverv</span>
+              <span class="example-text">Må vi fortolde direkte for en amerikansk kunde der sender råstål til Danmark?</span>
               <span class="example-arrow">→</span>
             </button>
             <button class="example-row" type="button" data-query="Hvornår er et kommunalbestyrelsesmedlem inhabil ved beslutninger om eget vederlag?">
-              <span class="example-tag">Statute</span>
+              <span class="example-tag">Kommune</span>
               <span class="example-text">Hvornår er et kommunalbestyrelsesmedlem inhabil ved beslutninger om eget vederlag?</span>
               <span class="example-arrow">→</span>
             </button>
           </div>
         </div>
 
-        <!-- Active Answer State (Stripe Docs + Perplexity editorial reading) -->
+        <!-- Active Answer State -->
         <div id="answerView" class="answer-view hidden">
           <article id="answerArticle" class="answer-article">
             <h1 id="answerQueryTitle" class="query-heading"></h1>
@@ -90,11 +90,11 @@
 
             <p id="answerHeadline" class="lead-verdict"></p>
 
-            <!-- Progressive Disclosure: Counterfactual Refinements (only shown when relevant) -->
+            <!-- Plain-Language Situation Toggles -->
             <div id="refinementsBox" class="refinements-card hidden">
               <div class="refinements-head">
-                <span class="kicker">Variables that change this verdict</span>
-                <span class="refinements-meta">Live Lean 4 recomputation</span>
+                <span id="refinementsTitle" class="kicker">Tilpas til din situation</span>
+                <span id="refinementsMeta" class="refinements-meta">Svaret opdateres med det samme</span>
               </div>
               <div id="refinementsRows" class="refinements-rows"></div>
             </div>
@@ -102,9 +102,9 @@
             <!-- Editorial Sections with Inline Clickable Citations -->
             <div id="answerSections" class="answer-sections"></div>
 
-            <!-- Grounded Sources Strip -->
+            <!-- Sources Strip -->
             <div id="sourcesBlock" class="sources-block hidden">
-              <div class="kicker">Verified sources — click any to inspect text, lineage &amp; proof</div>
+              <div id="sourcesHeading" class="kicker">Kilder bag svaret — klik for at læse selve lovteksten</div>
               <div id="sourcesGrid" class="sources-grid"></div>
             </div>
           </article>
@@ -115,40 +115,40 @@
                 id="inlineInput"
                 class="inline-input"
                 type="text"
-                placeholder="Ask a follow-up or a new legal question…"
+                placeholder="Stil et nyt eller opfølgende spørgsmål…"
                 autocomplete="off"
               />
-              <button class="inline-submit" type="submit">Ask →</button>
+              <button class="inline-submit" type="submit">Spørg →</button>
             </form>
           </div>
         </div>
       </section>
 
-      <!-- Right / Synchronized Source, Lineage & Proof Inspector (hidden until clicked) -->
-      <aside id="inspectorPane" class="inspector-pane hidden" aria-label="Source and Proof Inspector">
+      <!-- Right-Hand Source, Context & Rule Check Drawer -->
+      <aside id="inspectorPane" class="inspector-pane hidden" aria-label="Lovtekst og kilder">
         <div class="inspector-header">
           <div class="inspector-title-wrap">
             <div id="inspectorMeta" class="inspector-meta"></div>
             <h2 id="inspectorTitle" class="inspector-title"></h2>
           </div>
           <div class="inspector-actions">
-            <a id="inspectorEliLink" class="icon-link hidden" target="_blank" rel="noopener" title="Open official source">Official ↗</a>
-            <button id="inspectorCloseBtn" class="icon-btn" type="button" title="Close (Esc)">✕</button>
+            <a id="inspectorEliLink" class="icon-link hidden" target="_blank" rel="noopener" title="Åbn officiel kilde">Officiel kilde ↗</a>
+            <button id="inspectorCloseBtn" class="icon-btn" type="button" title="Luk (Esc)">✕</button>
           </div>
         </div>
 
         <nav id="inspectorTabs" class="inspector-tabs" role="tablist">
-          <button class="tab-link active" data-tab="text" type="button">Source Text</button>
-          <button class="tab-link" data-tab="lineage" type="button">Legal Lineage</button>
-          <button class="tab-link" data-tab="proof" type="button">Lean 4 Proof</button>
+          <button class="tab-link active" data-tab="text" type="button">Lovtekst</button>
+          <button class="tab-link" data-tab="lineage" type="button">Sammenhæng</button>
+          <button class="tab-link" data-tab="proof" type="button">Regeltjek</button>
         </nav>
 
         <div id="inspectorBody" class="inspector-body"></div>
       </aside>
     </main>
 
-    <!-- Linear-style ⌘K Command Palette -->
-    <div id="cmdkModal" class="cmdk-backdrop hidden" role="dialog" aria-modal="true" aria-label="Search Danish and EU law">
+    <!-- Command Palette (⌘K) -->
+    <div id="cmdkModal" class="cmdk-backdrop hidden" role="dialog" aria-modal="true" aria-label="Søg i love, domme og sanktioner">
       <div class="cmdk-dialog">
         <div class="cmdk-input-row">
           <span class="cmdk-icon">⌕</span>
@@ -156,24 +156,24 @@
             id="cmdkInput"
             class="cmdk-input"
             type="text"
-            placeholder="Jump to any statute, SKM ruling, JV section, or screen a company for sanctions…"
+            placeholder="Søg efter en lov, en dom, eller tjek et firmanavn mod sanktionslister…"
             autocomplete="off"
           />
           <kbd class="cmdk-esc">ESC</kbd>
         </div>
         <div class="cmdk-filters" id="cmdkFilters">
-          <button class="filter-pill active" data-corpus="" type="button">All</button>
-          <button class="filter-pill" data-corpus="statute" type="button">Statutes</button>
-          <button class="filter-pill" data-corpus="eu" type="button">EU Law</button>
-          <button class="filter-pill" data-corpus="skm_case" type="button">SKM Cases</button>
-          <button class="filter-pill" data-corpus="skat_jv" type="button">JV 2026-2</button>
-          <button class="filter-pill" data-corpus="sanctions" type="button">Sanctions (EU/OFAC)</button>
+          <button class="filter-pill active" data-corpus="" type="button">Alle</button>
+          <button class="filter-pill" data-corpus="statute" type="button">Danske love</button>
+          <button class="filter-pill" data-corpus="eu" type="button">EU-regler</button>
+          <button class="filter-pill" data-corpus="skm_case" type="button">Domme</button>
+          <button class="filter-pill" data-corpus="skat_jv" type="button">Skats vejledning</button>
+          <button class="filter-pill" data-corpus="sanctions" type="button">Sanktionstjek</button>
         </div>
         <div id="cmdkResults" class="cmdk-results"></div>
         <div class="cmdk-footer">
-          <span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span>
-          <span><kbd>↵</kbd> Open</span>
-          <span><kbd>Esc</kbd> Close</span>
+          <span><kbd>↑</kbd> <kbd>↓</kbd> Flyt</span>
+          <span><kbd>↵</kbd> Åbn</span>
+          <span><kbd>Esc</kbd> Luk</span>
         </div>
       </div>
     </div>
