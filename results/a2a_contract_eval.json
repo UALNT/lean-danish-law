@@ -1,0 +1,40 @@
+{
+  "benchmark": "A2A Specialist Contract Benchmark (template-free)",
+  "totalCases": 30,
+  "passedCases": 30,
+  "overallPassRate": 1.0,
+  "hardBlockerRecall": 1.0,
+  "missingFactDetectionRate": 1.0,
+  "liabilityPrecisionRate": 1.0,
+  "abstentionAccuracy": 1.0,
+  "citationIntegrity": {
+    "verifiedInSqlite": 149,
+    "totalReturned": 149,
+    "rate": 1.0
+  },
+  "determinismChecksPassed": "4/4",
+  "latencyMs": {
+    "p50": 120.6,
+    "p95": 211.0,
+    "max": 677.7
+  },
+  "byCategory": {
+    "hard_blocker": {
+      "n": 12,
+      "passed": 12
+    },
+    "missing_facts": {
+      "n": 7,
+      "passed": 7
+    },
+    "liability_precision": {
+      "n": 5,
+      "passed": 5
+    },
+    "abstention": {
+      "n": 6,
+      "passed": 6
+    }
+  },
+  "failures": []
+}

@@ -27,6 +27,7 @@ TOOLS_DIR = Path(__file__).resolve().parent
 if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
+from a2a_specialist import assess_customs_case  # noqa: E402
 from law_db import LawQueryEngine  # noqa: E402
 from trade_intel import lookup_destination_tariff, screen_sanctions  # noqa: E402
 from web_server import build_doc_graph, build_proven_blueprint  # noqa: E402
@@ -53,6 +54,52 @@ READONLY_LIVE_ANNOTATIONS = {
 }
 
 TOOLS: List[Dict[str, Any]] = [
+    {
+        "name": "assess_customs_case",
+        "description": "RECOMMENDED Agent-to-Agent (A2A) composite customs & trade specialist. Accepts partial shipment/party facts from a calling agent (ISO-2 clientCountry, HS code, party names, representation flags), auto-enriches EU27/CBAM/EUDR triggers, runs pure-kernel Lean 4 (`DanishLaw.Rules.Told`, all 14 corners), performs counterfactual Lean 4 sensitivity analysis to report exact `missingCriticalFacts` that flip the verdict, screens EU FSF + US OFAC SDN sanctions, checks destination tariffs, attaches DB-verified Danish SKM court rulings + Den Juridiske Vejledning 2026-2, and cleanly abstains (`status: out_of_scope`) outside DK/EU jurisdiction.",
+        "annotations": READONLY_LIVE_ANNOTATIONS,
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "jurisdiction": {"type": "string", "description": "Target legal jurisdiction (supported: DK, EU, DK/EU). Non-DK/EU requests abstain cleanly.", "default": "DK/EU"},
+                "domain": {"type": "string", "description": "Optional domain check (e.g. customs, export, sanctions, cbam, eudr)"},
+                "intendedMode": {"type": "string", "enum": ["direct", "indirect"], "description": "Omit if unknown — specialist will evaluate both modes and flag the difference"},
+                "clientCountry": {"type": "string", "description": "ISO-2 country code where the client/importer is legally established (e.g. DK, DE, US, GB, NO, CH, CN)"},
+                "destinationCountry": {"type": "string", "description": "Optional ISO-2 export destination country code (e.g. GB, US, NO) for live tariff lookup"},
+                "hsCode": {"type": "string", "description": "Optional 4-to-10 digit HS/CN commodity code for automatic CBAM/EUDR & tariff checks"},
+                "parties": {"type": "array", "items": {"type": "string"}, "description": "Legal names of shipper, consignee, or client for EU FSF + OFAC SDN screening"},
+                "hasSanctionsLicense": {"type": "boolean", "default": False},
+                "liveTariffLookup": {"type": "boolean", "default": True, "description": "Set false for strictly offline evaluation"},
+                "procedure": {"type": "string", "enum": ["importFreeCirculation", "exportProcedure", "transitT1", "temporaryAdmission", "occasionalDeclaration", "inwardProcessingNoDrawback", "customsWarehouse"]},
+                "phase": {"type": "string", "enum": ["preDeclarationCarrier", "temporaryStorageFacility", "declared", "postRelease"]},
+                "declaredRepInSubmission": {"type": "boolean"},
+                "hasValidPowerOfAttorney": {"type": "boolean"},
+                "isSubAgent": {"type": "boolean"},
+                "masterPoaAllowsSubstitution": {"type": "boolean"},
+                "clientEstablishedInEU": {"type": "boolean"},
+                "incorrectDataProvided": {"type": "boolean"},
+                "forwarderKnewOrShouldHaveKnown": {"type": "boolean"},
+                "coDebtorGrantedRemission": {"type": "boolean"},
+                "lateDeclaration": {"type": "boolean"},
+                "grossNegligenceOrIntent": {"type": "boolean"},
+                "clientHasDanishVatRegistration": {"type": "boolean"},
+                "forwarderActsAsFiscalVatRep": {"type": "boolean"},
+                "usesForwarderCustomsCreditOrGuarantee": {"type": "boolean"},
+                "isT1TransitPrincipal": {"type": "boolean"},
+                "usesForwarderEIDRAuthorization": {"type": "boolean"},
+                "listedAsCustomsExporterForNonEUClient": {"type": "boolean"},
+                "cbamCoveredGoods": {"type": "boolean"},
+                "forwarderIsAuthorizedCBAMDeclarant": {"type": "boolean"},
+                "ecommerceLowValueUnder150Eur": {"type": "boolean"},
+                "hasValidIOSSNumber": {"type": "boolean"},
+                "usesSpecialArrangementsCourier": {"type": "boolean"},
+                "eudrCoveredGoods": {"type": "boolean"},
+                "hasValidEudrDdsReference": {"type": "boolean"},
+                "dualUseOrSanctionedWithoutLicense": {"type": "boolean"},
+                "hasWrittenNSABAndIndemnity": {"type": "boolean"},
+            },
+        },
+    },
     {
         "name": "search_law",
         "description": "BM25 full-text search across 50,000+ official EU & Danish legal documents (statutes, BEKs, consolidated EU CELEX acts, Skatteministeriet Den Juridiske Vejledning 2026-2, Danish SKM court judgments, FOB Ombudsman rulings, administrative rulings & Folketinget bills). Supports bilingual English/Danish legal queries.",
@@ -252,6 +299,10 @@ def execute_tool(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     t0 = time.time()
     eng = LawQueryEngine()
     try:
+        if name == "assess_customs_case":
+            allow_live = bool(args.get("liveTariffLookup", True))
+            data = assess_customs_case(eng, args, allow_live_tariff=allow_live)
+            return {"tool": name, **data}
         if name == "search_law":
             corpus = args.get("corpus")
             jur = str(args.get("jurisdiction", "ALL")).upper()
@@ -336,9 +387,11 @@ def handle_jsonrpc(req: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             "serverInfo": SERVER_INFO,
             "capabilities": {"tools": {"listChanged": False}, "resources": {"listChanged": False}},
             "instructions": (
-                "Verifiable EU & Danish Legal Logic MCP combining full-text search (50k+ official docs), "
-                "5-tier legal citation graphs, pure-kernel Lean 4 compliance oracles (14 customs representation "
-                "corners + Danish/EU tax policy), SHA-256 live legislative anchors, and live EU/US sanctions & tariff APIs."
+                "Verifiable EU & Danish Legal Logic Specialist MCP (Agent-to-Agent contract). "
+                "For customs representation, freight forwarding, CBAM/EUDR, or export/sanctions questions, "
+                "call `assess_customs_case` FIRST — it returns pure-kernel Lean 4 verdicts, counterfactual "
+                "`missingCriticalFacts` (what to ask the user next), EU FSF/OFAC SDN screening, DB-verified "
+                "SKM court rulings & Den Juridiske Vejledning 2026-2, and cleanly abstains outside DK/EU."
             ),
         })
 
