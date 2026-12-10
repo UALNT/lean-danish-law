@@ -632,6 +632,25 @@ def make_handler(mlx_state: MLXState):
                         eng.close()
                     return
 
+                if path == "/api/lineage":
+                    from ui_query import build_vertical_lineage
+
+                    did = (qs.get("doc_id") or [""])[0].strip()
+                    par = (qs.get("paragraf") or [""])[0].strip() or None
+                    eng = LawQueryEngine()
+                    try:
+                        self._send_json(build_vertical_lineage(eng, did, focus_paragraf=par))
+                    finally:
+                        eng.close()
+                    return
+
+                if path == "/api/sanctions":
+                    from trade_intel import screen_sanctions
+
+                    q = (qs.get("q") or [""])[0].strip()
+                    self._send_json(screen_sanctions(q, limit=12) if q else {"matches": [], "matchCount": 0})
+                    return
+
                 self.send_error(HTTPStatus.NOT_FOUND, "Unknown endpoint")
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=500)
@@ -667,6 +686,21 @@ def make_handler(mlx_state: MLXState):
                     finally:
                         eng.close()
                     self._send_json(res)
+                    return
+
+                if parsed.path == "/api/query":
+                    from ui_query import handle_unified_query
+
+                    q = str(body.get("query", "")).strip()
+                    if not q:
+                        self._send_json({"error": "Missing query"}, status=400)
+                        return
+                    overrides = body.get("overrides") if isinstance(body.get("overrides"), dict) else {}
+                    eng = LawQueryEngine()
+                    try:
+                        self._send_json(handle_unified_query(eng, q, overrides=overrides))
+                    finally:
+                        eng.close()
                     return
 
                 if parsed.path == "/api/ask":

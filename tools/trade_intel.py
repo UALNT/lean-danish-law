@@ -179,6 +179,29 @@ def screen_sanctions(query: str, country: Optional[str] = None, limit: int = 15)
             scored.append((55, r))
 
     scored.sort(key=lambda x: (-x[0], x[1]["list"], x[1]["name"]))
+    # Deduplicate multilingual alias rows by (list, id) and interleave EU_FSF + US_OFAC_SDN
+    dedup_eu: List[tuple[int, Dict[str, str]]] = []
+    dedup_us: List[tuple[int, Dict[str, str]]] = []
+    seen_ids: set[tuple[str, str]] = set()
+    for sc, r in scored:
+        key = (r["list"], r["id"])
+        if key in seen_ids:
+            continue
+        seen_ids.add(key)
+        if r["list"] == "US_OFAC_SDN":
+            dedup_us.append((sc, r))
+        else:
+            dedup_eu.append((sc, r))
+
+    interleaved: List[tuple[int, Dict[str, str]]] = []
+    max_len = max(len(dedup_eu), len(dedup_us))
+    for i in range(max_len):
+        if i < len(dedup_eu):
+            interleaved.append(dedup_eu[i])
+        if i < len(dedup_us):
+            interleaved.append(dedup_us[i])
+
+    lim = min(max(1, limit), 30)
     hits = [
         {
             "score": sc,
@@ -191,14 +214,17 @@ def screen_sanctions(query: str, country: Optional[str] = None, limit: int = 15)
             "country": r["country"],
             "remark": r["remark"],
         }
-        for sc, r in scored[: min(max(1, limit), 30)]
+        for sc, r in interleaved[:lim]
     ]
     meta = json.loads(META_PATH.read_text(encoding="utf-8")) if META_PATH.exists() else {}
     return {
         "query": q,
         "countryFilter": ctry or None,
         "indexedRecords": len(rows),
-        "matchCount": len(scored),
+        "matchCount": len(interleaved),
+        "rawAliasMatches": len(scored),
+        "euFsfMatches": len(dedup_eu),
+        "ofacSdnMatches": len(dedup_us),
         "riskAlert": len(scored) > 0,
         "matches": hits,
         "sources": {
