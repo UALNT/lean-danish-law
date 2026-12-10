@@ -688,6 +688,39 @@ def make_handler(mlx_state: MLXState):
                     self._send_json(res)
                     return
 
+                if parsed.path == "/api/v1/shipment/check":
+                    from datetime import datetime, timezone
+                    from a2a_specialist import assess_customs_case
+                    from legal_researcher import triage_customs_document
+
+                    eng = LawQueryEngine()
+                    try:
+                        if body.get("document_text"):
+                            res = triage_customs_document(
+                                eng,
+                                str(body["document_text"]),
+                                use_local_llm=bool(body.get("use_local_llm", False)),
+                                allow_live_tariff=bool(body.get("live_tariff_lookup", False)),
+                            )
+                            res["auditTimestampUtc"] = datetime.now(timezone.utc).isoformat()
+                            self._send_json(res)
+                            return
+                        a2a = assess_customs_case(eng, body, allow_live_tariff=bool(body.get("liveTariffLookup", True)))
+                        st = a2a.get("status")
+                        dec = (
+                            "BLOCKED" if st == "blocked"
+                            else ("NEEDS_CLARIFICATION" if st == "needs_clarification"
+                                  else ("OUT_OF_SCOPE" if st == "out_of_scope" else "AUTO_CLEAR"))
+                        )
+                        self._send_json({
+                            "decision": dec,
+                            "auditTimestampUtc": datetime.now(timezone.utc).isoformat(),
+                            **a2a,
+                        })
+                    finally:
+                        eng.close()
+                    return
+
                 if parsed.path == "/api/query":
                     from ui_query import handle_unified_query
 

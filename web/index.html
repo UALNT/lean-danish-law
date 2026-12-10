@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Retsbevis — Klare svar direkte fra dansk og EU-lov</title>
+  <title>Retsbevis — EU &amp; Danish Shipping &amp; Customs Compliance</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
@@ -17,7 +17,7 @@
         <button id="brandResetBtn" class="brand" type="button" title="Start forfra">
           <span class="brand-mark">Retsbevis</span>
           <span class="brand-sep">/</span>
-          <span class="brand-sub">Dansk &amp; EU-ret</span>
+          <span class="brand-sub">Told, Fragthandel &amp; EU-ret</span>
         </button>
       </div>
       <div class="topbar-right">
@@ -38,11 +38,11 @@
     <main id="workspace" class="workspace is-landing">
       <!-- Primary Reading & Decision Column -->
       <section class="primary-col">
-        <!-- Landing State -->
+        <!-- Landing State (Shipping & Customs First) -->
         <div id="landingView" class="landing-view">
-          <h1 class="landing-title">Klare svar — direkte fra loven.</h1>
+          <h1 class="landing-title">Klar told og eksport — uden gæt.</h1>
           <p class="landing-sub">
-            Spørg med dine egne ord om import, told, skat eller dansk lovgivning. Hvert svar viser præcis hvad der gælder og linker direkte til lovteksten og nyeste domme.
+            Tjek told, importmoms, fuldmagtsansvar, CO₂- og træregler samt EU/USA-sanktioner før varen sendes. Stil et spørgsmål eller indsæt en fragtmail direkte.
           </p>
 
           <form id="landingForm" class="composer-card">
@@ -50,32 +50,32 @@
               id="landingInput"
               class="composer-input"
               rows="2"
-              placeholder="Spørg på dansk eller engelsk — fx 'Jeg vil købe et stålkøkken fra Kina til 13.000 €, hvordan fortolder jeg det?'"
+              placeholder="Spørg om import/eksport eller indsæt en fragtmail / fakturatekst…"
               autofocus
             ></textarea>
             <div class="composer-footer">
-              <span class="composer-hint">Opdateret mod Retsinformation.dk, EU-regler og danske domme</span>
-              <button class="submit-btn" type="submit" aria-label="Stil spørgsmål">
-                <span>Spørg</span>
+              <span class="composer-hint">Opdateret mod Retsinformation.dk, EU's toldregler og officielle sanktionslister</span>
+              <button class="submit-btn" type="submit" aria-label="Tjek forsendelse">
+                <span>Tjek</span>
                 <span class="arrow">→</span>
               </button>
             </div>
           </form>
 
-          <div class="examples-list" aria-label="Eksempler på spørgsmål">
+          <div class="examples-list" aria-label="Eksempler på forsendelser">
             <button class="example-row" type="button" data-query="I need to import a steel kitchen from China, roughly 13k€ + taxes. How do I declare it?">
               <span class="example-tag">Import</span>
               <span class="example-text">I need to import a steel kitchen from China, roughly 13k€ + taxes. How do I declare it?</span>
               <span class="example-arrow">→</span>
             </button>
-            <button class="example-row" type="button" data-query="Må vi fortolde direkte for en amerikansk kunde der sender råstål til Danmark?">
-              <span class="example-tag">Erhverv</span>
-              <span class="example-text">Må vi fortolde direkte for en amerikansk kunde der sender råstål til Danmark?</span>
+            <button class="example-row" type="button" data-query="Shipper: Gazprom Export. Importer: Aarhus Valves ApS (Denmark). Direct representation, signed POA, HS 84818000.">
+              <span class="example-tag">Fragtmail</span>
+              <span class="example-text">Shipper: Gazprom Export. Importer: Aarhus Valves ApS (Denmark). Direct representation, signed POA, HS 84818000.</span>
               <span class="example-arrow">→</span>
             </button>
-            <button class="example-row" type="button" data-query="Hvornår er et kommunalbestyrelsesmedlem inhabil ved beslutninger om eget vederlag?">
-              <span class="example-tag">Kommune</span>
-              <span class="example-text">Hvornår er et kommunalbestyrelsesmedlem inhabil ved beslutninger om eget vederlag?</span>
+            <button class="example-row" type="button" data-query="We are exporting HS 7208100000 steel coils from Denmark to the UK (GB) — what duties and rules apply?">
+              <span class="example-tag">Eksport</span>
+              <span class="example-text">We are exporting HS 7208100000 steel coils from Denmark to the UK (GB) — what duties and rules apply?</span>
               <span class="example-arrow">→</span>
             </button>
           </div>

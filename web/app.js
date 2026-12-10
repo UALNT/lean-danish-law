@@ -122,12 +122,28 @@ function renderAnswer(data) {
   };
   const st = statusMap[data.status] || statusMap.verified;
 
+  const auditBtnHtml = data.auditRecordText
+    ? `<button type="button" id="copyAuditBtn" class="copy-audit-btn">${isDa ? "Kopiér kontrolnotat" : "Copy audit record"}</button>`
+    : "";
+
   $("statusStrip").innerHTML = `
     <span class="status-pill ${st.cls}"><span class="dot ${st.dot}"></span>${st.label}</span>
     <span>${esc(data.statusNote || "")}</span>
+    ${auditBtnHtml}
   `;
-  $("inlineInput").placeholder = isDa ? "Stil et nyt eller opfølgende spørgsmål…" : "Ask a follow-up or a new legal question…";
-  document.querySelector(".inline-submit").textContent = isDa ? "Spørg →" : "Ask →";
+  $("copyAuditBtn")?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(data.auditRecordText || "");
+      $("copyAuditBtn").textContent = isDa ? "Kopieret ✓" : "Copied ✓";
+      setTimeout(() => {
+        if ($("copyAuditBtn")) $("copyAuditBtn").textContent = isDa ? "Kopiér kontrolnotat" : "Copy audit record";
+      }, 1800);
+    } catch {
+      $("copyAuditBtn").textContent = isDa ? "Klar" : "Ready";
+    }
+  });
+  $("inlineInput").placeholder = isDa ? "Stil et nyt eller opfølgende spørgsmål…" : "Ask a follow-up or paste another shipment…";
+  document.querySelector(".inline-submit").textContent = isDa ? "Tjek →" : "Check →";
 
   const headlineEl = $("answerHeadline");
   headlineEl.className = `lead-verdict ${st.cls}`;
@@ -140,9 +156,38 @@ function renderAnswer(data) {
     refBox.classList.remove("hidden");
     $("refinementsTitle").textContent = isDa ? "Tilpas til din situation" : "Adjust to your situation";
     $("refinementsMeta").textContent = isDa ? "Svaret opdateres med det samme" : "Updates immediately";
-    $("refinementsRows").innerHTML = refs
-      .map(
-        (r, rIdx) => `
+    // Inline Supplier / Party Sanctions Screening right inside the situation card!
+    const sanc = data.sanctionsSummary;
+    let partyHtml = "";
+    if (sanc) {
+      const prefill = (sanc.parties && sanc.parties[0]) || "";
+      const badgeHtml =
+        sanc.state === "hit"
+          ? `<span class="party-badge is-hit"><span class="dot dot-red"></span>${isDa ? `${sanc.matchCount} sanktionstræf` : `${sanc.matchCount} sanctions matches`}</span>`
+          : sanc.state === "clear"
+          ? `<span class="party-badge is-clear"><span class="dot dot-green"></span>${isDa ? "Ingen sanktioner fundet" : "No sanctions hits"}</span>`
+          : "";
+      partyHtml = `
+        <div class="party-check-row">
+          <span class="ref-label">${isDa ? "Leverandør" : "Supplier"}</span>
+          <form id="inlinePartyForm" class="party-check-form">
+            <input
+              id="inlinePartyInput"
+              class="party-input"
+              type="text"
+              value="${esc(prefill)}"
+              placeholder="${isDa ? "Tjek firmanavn mod EU & USA sanktionslister…" : "Check supplier name against EU & US sanctions…"}"
+            />
+            <button type="submit" class="party-btn">${isDa ? "Tjek" : "Screen"}</button>
+          </form>
+          ${badgeHtml}
+        </div>`;
+    }
+
+    $("refinementsRows").innerHTML =
+      refs
+        .map(
+          (r, rIdx) => `
       <div class="ref-row">
         <span class="ref-label">${esc(r.label)}</span>
         <div class="seg-group">
@@ -160,8 +205,8 @@ function renderAnswer(data) {
             .join("")}
         </div>
       </div>`
-      )
-      .join("");
+        )
+        .join("") + partyHtml;
 
     $("refinementsRows").querySelectorAll(".seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -170,6 +215,16 @@ function renderAnswer(data) {
         const patch = refs[rIdx]?.options[oIdx]?.patch || {};
         runQuery(state.query, patch, true);
       });
+    });
+
+    $("inlinePartyForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = ($("inlinePartyInput")?.value || "").trim();
+      if (name) {
+        runQuery(state.query, { partyName: name }, true);
+      } else {
+        runQuery(state.query, { partyName: "", parties: [] }, true);
+      }
     });
   } else {
     refBox.classList.add("hidden");
