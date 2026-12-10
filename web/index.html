@@ -11,23 +11,17 @@
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- Quiet 52px Top Bar -->
+    <!-- Minimal Top Bar -->
     <header class="topbar">
       <div class="topbar-left">
         <button id="brandResetBtn" class="brand" type="button" title="Start forfra">
           <span class="brand-mark">Retsbevis</span>
-          <span class="brand-sep">/</span>
-          <span class="brand-sub">Told, Fragthandel &amp; EU-ret</span>
         </button>
       </div>
       <div class="topbar-right">
-        <button id="blueprintBtn" class="quiet-btn" type="button" title="Se hvilke lovområder der er tjekket mod Retsinformation.dk">
-          <span class="dot dot-green"></span>
-          <span id="corpusBadgeText">Gældende dansk &amp; EU-lov</span>
-        </button>
         <button id="cmdkBtn" class="cmdk-trigger" type="button" title="Søg i love, domme eller sanktionslister">
           <span class="cmdk-icon">⌕</span>
-          <span>Søg i love &amp; firmaer</span>
+          <span>Søg</span>
           <kbd>⌘K</kbd>
         </button>
         <button id="newQueryBtn" class="quiet-btn hidden" type="button">Ny</button>
@@ -38,23 +32,19 @@
     <main id="workspace" class="workspace is-landing">
       <!-- Primary Reading & Decision Column -->
       <section class="primary-col">
-        <!-- Landing State (Shipping & Customs First) -->
+        <!-- Landing State -->
         <div id="landingView" class="landing-view">
-          <h1 class="landing-title">Klar told og eksport — uden gæt.</h1>
-          <p class="landing-sub">
-            Tjek told, importmoms, fuldmagtsansvar, CO₂- og træregler samt EU/USA-sanktioner før varen sendes. Stil et spørgsmål eller indsæt en fragtmail direkte.
-          </p>
+          <h1 class="landing-title">Told og eksport</h1>
 
           <form id="landingForm" class="composer-card">
             <textarea
               id="landingInput"
               class="composer-input"
               rows="2"
-              placeholder="Spørg om import/eksport eller indsæt en fragtmail / fakturatekst…"
+              placeholder="Spørg om import/eksport eller indsæt en fragtmail…"
               autofocus
             ></textarea>
             <div class="composer-footer">
-              <span class="composer-hint">Opdateret mod Retsinformation.dk, EU's toldregler og officielle sanktionslister</span>
               <button class="submit-btn" type="submit" aria-label="Tjek forsendelse">
                 <span>Tjek</span>
                 <span class="arrow">→</span>
@@ -93,8 +83,7 @@
             <!-- Plain-Language Situation Toggles -->
             <div id="refinementsBox" class="refinements-card hidden">
               <div class="refinements-head">
-                <span id="refinementsTitle" class="kicker">Tilpas til din situation</span>
-                <span id="refinementsMeta" class="refinements-meta">Svaret opdateres med det samme</span>
+                <span id="refinementsTitle" class="kicker">Tilpas</span>
               </div>
               <div id="refinementsRows" class="refinements-rows"></div>
             </div>
@@ -104,7 +93,7 @@
 
             <!-- Sources Strip -->
             <div id="sourcesBlock" class="sources-block hidden">
-              <div id="sourcesHeading" class="kicker">Kilder bag svaret — klik for at læse selve lovteksten</div>
+              <div id="sourcesHeading" class="kicker">Kilder</div>
               <div id="sourcesGrid" class="sources-grid"></div>
             </div>
           </article>

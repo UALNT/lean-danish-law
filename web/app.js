@@ -128,7 +128,6 @@ function renderAnswer(data) {
 
   $("statusStrip").innerHTML = `
     <span class="status-pill ${st.cls}"><span class="dot ${st.dot}"></span>${st.label}</span>
-    <span>${esc(data.statusNote || "")}</span>
     ${auditBtnHtml}
   `;
   $("copyAuditBtn")?.addEventListener("click", async () => {
@@ -154,8 +153,7 @@ function renderAnswer(data) {
   const refBox = $("refinementsBox");
   if (refs.length > 0) {
     refBox.classList.remove("hidden");
-    $("refinementsTitle").textContent = isDa ? "Tilpas til din situation" : "Adjust to your situation";
-    $("refinementsMeta").textContent = isDa ? "Svaret opdateres med det samme" : "Updates immediately";
+    $("refinementsTitle").textContent = isDa ? "Tilpas" : "Parameters";
     // Inline Supplier / Party Sanctions Screening right inside the situation card!
     const sanc = data.sanctionsSummary;
     let partyHtml = "";
@@ -270,9 +268,7 @@ function renderAnswer(data) {
   const srcBlock = $("sourcesBlock");
   if (sources.length > 0) {
     srcBlock.classList.remove("hidden");
-    $("sourcesHeading").textContent = isDa
-      ? "Kilder bag svaret — klik på en kilde for at læse lovteksten"
-      : "Sources behind this answer — click any to read the exact law";
+    $("sourcesHeading").textContent = isDa ? "Kilder" : "Sources";
     $("sourcesGrid").innerHTML = sources
       .map(
         (s) => `
@@ -515,15 +511,10 @@ function renderInspectorTab() {
 
     body.innerHTML = `
       <div class="proof-card">
-        <div class="status-strip" style="margin-bottom:10px">
-          <span class="status-pill is-verified"><span class="dot dot-green"></span>Kontrolleret mod gældende lovtekst</span>
-        </div>
         <div class="proof-title" style="font-family:var(--font-sans);font-size:15px">${esc(summary.title)}</div>
-        <p class="ans-item-text" style="margin-top:6px">${esc(summary.desc)}</p>
         ${
           summary.checks.length > 0
-            ? `<div class="kicker" style="margin-top:16px">Hvad der tjekkes automatisk</div>
-               <ul style="margin:8px 0 0;padding-left:18px;color:var(--ink-secondary);font-size:13.5px;line-height:1.65">
+            ? `<ul style="margin:10px 0 0;padding-left:18px;color:var(--ink-secondary);font-size:13.5px;line-height:1.65">
                  ${summary.checks.map((c) => `<li style="margin-bottom:4px">${esc(c)}</li>`).join("")}
                </ul>`
             : ""
@@ -532,8 +523,8 @@ function renderInspectorTab() {
 
       <details class="proof-card" style="cursor:pointer">
         <summary style="font-size:12.5px;font-weight:500;color:var(--ink-secondary);list-style:none;display:flex;justify-content:space-between;align-items:center">
-          <span>Vis teknisk dokumentation (for revisorer &amp; udviklere)</span>
-          <span class="mono-meta">${(lp.theorems || []).length} regler · ${(lp.anchors || []).length} kildetjek ▾</span>
+          <span>Teknisk dokumentation</span>
+          <span class="mono-meta">${(lp.theorems || []).length} regler ▾</span>
         </summary>
         <div style="margin-top:14px">
           <div class="kicker">Formelle regelbeviser (${esc(lp.module)})</div>
@@ -758,7 +749,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $("brandResetBtn").addEventListener("click", resetToLanding);
   $("newQueryBtn").addEventListener("click", resetToLanding);
-  $("blueprintBtn").addEventListener("click", openCoverageInspector);
+  $("blueprintBtn")?.addEventListener("click", openCoverageInspector);
   $("inspectorCloseBtn").addEventListener("click", closeInspector);
   $("cmdkBtn").addEventListener("click", openCmdk);
 
