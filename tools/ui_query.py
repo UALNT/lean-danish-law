@@ -618,6 +618,242 @@ def _build_customs_response(eng: LawQueryEngine, query: str, overrides: Dict[str
             if len(sources) >= 6:
                 break
 
+    # 5. Prefilled Action Pack: Interactive Checklist, Transparent Calculation Specs, Rule Logic Trace & Ready-to-Send Drafts
+    checklist: List[Dict[str, Any]] = []
+    if is_export_flow:
+        checklist.extend([
+            {
+                "id": "commercial_invoice",
+                "title": ("Handelsfaktura med varekode & oprindelse" if is_da else "Commercial invoice with HS code & origin"),
+                "prefilled": (f"Varekode {hs or 'angives'} · 0% dansk moms (eksport ud af EU)" if is_da else f"HS {hs or 'to confirm'} · 0% Danish VAT (non-EU export)"),
+                "priority": "required",
+                "cite": {"docId": "lta:2024:209", "paragraf": "34", "label": ("Momsloven § 34" if is_da else "Danish VAT Act § 34")},
+            },
+            {
+                "id": "export_decl",
+                "title": ("EU-udførselsangivelse & udgangsattestering" if is_da else "EU export declaration & proof of exit"),
+                "prefilled": (f"Destination: {dest_ctry or 'Uden for EU'} · Gem udgangsbevis til momsregnskab" if is_da else f"Destination: {dest_ctry or 'Non-EU'} · Keep exit confirmation for 0% VAT audit"),
+                "priority": "required",
+                "cite": {"docId": "celex:32013R0952", "paragraf": "269", "label": ("EU's toldregler, art. 269" if is_da else "EU Customs Code, Art. 269")},
+            },
+            {
+                "id": "origin_statement",
+                "title": ("Oprindelseserklæring på fakturaen" if is_da else "Statement on Origin on invoice"),
+                "prefilled": ("Anbefalet ved EU-oprindelse (kan give 0% præferencetold i UK/EFTA)" if is_da else "Recommended for EU-origin goods (can qualify for 0% preferential UK/EFTA duty)"),
+                "priority": "recommended",
+                "cite": {"docId": "celex:32013R0952", "paragraf": "64", "label": ("EU's toldregler, art. 64" if is_da else "EU Customs Code, Art. 64")},
+            },
+        ])
+    else:
+        invoice_hint = (
+            f"Opdel linjer: skabe (9403.20), evt. vask (7324.10), hvidevarer & træbordplade separat · Værdi: €{eur_val:,.0f}"
+            if (hs.startswith("940320") and eur_val)
+            else (f"Varekode {hs or 'angives af sælger'} · Pris, valuta og leveringsbetingelser" + (f" · €{eur_val:,.0f}" if eur_val else ""))
+        ) if is_da else (
+            f"Split lines: cabinets (9403.20), sink (7324.10), appliances & wood separately · Value: €{eur_val:,.0f}"
+            if (hs.startswith("940320") and eur_val)
+            else (f"HS {hs or 'from supplier'} · Price, currency, and Incoterms" + (f" · €{eur_val:,.0f}" if eur_val else ""))
+        )
+        checklist.append({
+            "id": "commercial_invoice",
+            "title": ("Handelsfaktura opdelt pr. varelinje" if is_da else "Itemized commercial invoice"),
+            "prefilled": invoice_hint,
+            "priority": "required",
+            "cite": {"docId": "celex:32013R0952", "paragraf": "70", "label": ("EU's toldregler, art. 70" if is_da else "EU Customs Code, Art. 70")},
+        })
+        checklist.append({
+            "id": "packing_bol",
+            "title": ("Pakkeliste & fragtbrev inkl. fragtpris" if is_da else "Packing list, shipping document & freight invoice"),
+            "prefilled": ("Brutto-/nettovægt pr. varelinje + fragt og forsikring til EU's grænse" if is_da else "Gross/net weight per line + international freight & insurance to EU border"),
+            "priority": "required",
+            "cite": {"docId": "celex:32013R0952", "paragraf": "71", "label": ("EU's toldregler, art. 71" if is_da else "EU Customs Code, Art. 71")},
+        })
+        if buyer == "business" and client_ctry == "DK":
+            checklist.append({
+                "id": "eori_reg",
+                "title": ("Importørregistrering (CVR / EORI)" if is_da else "Danish importer registration (CVR / EORI)"),
+                "prefilled": ("Skal være aktiv hos Erhvervsstyrelsen før ankomst (DK + CVR-nr.)" if is_da else "Must be active before arrival (your DK + CVR number)"),
+                "priority": "required",
+                "cite": {"docId": "skat:jv:a.b.2.6", "paragraf": "", "label": ("Skats vejledning" if is_da else "Tax Agency Guide")},
+            })
+
+    # Dynamic compliance items driven by exact Lean 4 state
+    checklist.append({
+        "id": "poa",
+        "title": ("Underskrevet skriftlig fuldmagt til speditør" if is_da else "Signed written authorization (Power of Attorney)"),
+        "prefilled": (
+            ("MANGLER — uden fuldmagt hæfter speditøren personligt!" if not meta["hasValidPowerOfAttorney"] else f"Angiv: {'Direkte repræsentation' if meta['intendedMode'] == 'direct' else 'Indirekte repræsentation'}")
+            if is_da
+            else ("MISSING — without written authorization the broker becomes personally liable!" if not meta["hasValidPowerOfAttorney"] else f"Mode: {'Direct representation' if meta['intendedMode'] == 'direct' else 'Indirect representation'}")
+        ),
+        "priority": "blocker" if not meta["hasValidPowerOfAttorney"] else "required",
+        "doneByDefault": bool(meta["hasValidPowerOfAttorney"] and meta["intendedMode"] in ("direct", "indirect")),
+        "cite": {"docId": "celex:32013R0952", "paragraf": "19", "label": ("EU's toldregler, art. 19" if is_da else "EU Customs Code, Art. 19")},
+    })
+
+    if hs.startswith("940340") or hs.startswith("44") or "EU_EUDR_MISSING_DDS_REFERENCE" in blocker_codes:
+        checklist.append({
+            "id": "eudr_dds",
+            "title": ("EU skovrydnings-erklæring (DDS-referencenummer)" if is_da else "EU deforestation Due Diligence Statement (DDS reference)"),
+            "prefilled": ("PÅKRÆVET FØR FRIGIVELSE — indhent DDS-nummer fra leverandør/operatør" if is_da else "REQUIRED BEFORE RELEASE — obtain valid DDS reference from supplier/operator"),
+            "priority": "blocker",
+            "cite": {"docId": "celex:32023R1115", "paragraf": "6", "label": ("EU's skovrydningsregler, art. 6" if is_da else "EU Deforestation Rules, Art. 6")},
+        })
+
+    if not is_export_flow and hs.startswith(("72", "73", "76")):
+        is_cbam_block = "EU_CBAM_INDIRECT_REP_DECLARANT_REQUIRED" in blocker_codes
+        checklist.append({
+            "id": "cbam_check",
+            "title": ("EU CO₂-told (CBAM) status / 50-tons fritagelse" if is_da else "EU carbon border (CBAM) status / 50-tonne exemption"),
+            "prefilled": (
+                ("PÅKRÆVET: Godkendt CBAM-klarerer for ikke-EU importør" if is_cbam_block else "Bekræft at samlet årlig import af CBAM-varer er under 50 tons (fritaget efter art. 2a)")
+                if is_da
+                else ("REQUIRED: Authorized CBAM Declarant for non-EU importer" if is_cbam_block else "Confirm cumulative annual CBAM steel imports stay under 50 tonnes (exempt under Art. 2a)")
+            ),
+            "priority": "blocker" if is_cbam_block else "required",
+            "cite": {"docId": "celex:32023R0956", "paragraf": ("17" if is_cbam_block else "2a"), "label": ("EU's CO₂-toldregler" if is_da else "EU Carbon Rules")},
+        })
+
+    checklist.append({
+        "id": "sanctions_screen",
+        "title": ("Sanktionstjek af sælger/modpart (EU & USA)" if is_da else "Counterparty sanctions check (EU & US lists)"),
+        "prefilled": (
+            (f"STOP — {total_sanc_matches} match fundet for {', '.join(parties)}" if sanctions_summary["state"] == "hit" else (f"Godkendt — 0 træf for {', '.join(parties)}" if sanctions_summary["state"] == "clear" else "Indtast leverandørnavn under 'Tilpas' for straks-tjek"))
+            if is_da
+            else (f"HOLD — {total_sanc_matches} matches found for {', '.join(parties)}" if sanctions_summary["state"] == "hit" else (f"Cleared — 0 hits for {', '.join(parties)}" if sanctions_summary["state"] == "clear" else "Enter supplier name under Parameters to screen immediately"))
+        ),
+        "priority": "blocker" if sanctions_summary["state"] == "hit" else "required",
+        "doneByDefault": sanctions_summary["state"] == "clear",
+        "cite": {"docId": "celex:32021R0821", "paragraf": "", "label": ("EU's sanktionsregler" if is_da else "EU Sanctions Rules")},
+    })
+
+    # Transparent, editable tax & duty calculation specification (live-editable in browser!)
+    default_goods_eur = float(eur_val) if eur_val else 10000.0
+    default_freight_eur = 1500.0 if (eur_val and eur_val >= 5000) else 500.0
+    default_duty_pct = 0.0 if (hs.startswith("940320") or is_export_flow) else (2.7 if hs.startswith("73") else 0.0)
+    calculation = {
+        "isExport": is_export_flow,
+        "currency": "EUR",
+        "goodsValue": default_goods_eur,
+        "freightValue": default_freight_eur,
+        "dutyRatePct": default_duty_pct,
+        "vatRatePct": 0.0 if is_export_flow else 25.0,
+        "hsCode": hs or ("94032080" if not is_export_flow else "7208100000"),
+        "steps": [
+            {
+                "key": "customsValue",
+                "label": ("Toldværdi" if is_da else "Customs value"),
+                "formula": ("Varepris + fragt & forsikring til EU's grænse" if is_da else "Invoice price + shipping & insurance to EU border"),
+                "cite": {"docId": "celex:32013R0952", "paragraf": "70", "label": ("EU's toldregler, art. 70–71" if is_da else "EU Customs Code, Art. 70–71")},
+            },
+            {
+                "key": "duty",
+                "label": ("Told" if is_da else "Customs duty"),
+                "formula": ("Toldværdi × toldsats for varekoden" if is_da else "Customs value × TARIC duty rate for HS code"),
+                "cite": {"docId": "lta:2022:29", "paragraf": "10", "label": ("Toldloven § 10" if is_da else "Danish Customs Act § 10")},
+            },
+            {
+                "key": "vatBase",
+                "label": ("Momsgrundlag" if is_da else "VAT taxable base"),
+                "formula": ("Toldværdi + told (+ evt. viderefragt til første bestemmelsessted i DK)" if is_da else "Customs value + duty (+ onward transport to first destination in DK)"),
+                "cite": {"docId": "lta:2024:209", "paragraf": ("34" if is_export_flow else "32"), "label": (("Momsloven § 34" if is_da else "Danish VAT Act § 34") if is_export_flow else ("Momsloven § 32" if is_da else "Danish VAT Act § 32"))},
+            },
+            {
+                "key": "vat",
+                "label": ("Dansk moms (0% eksport)" if is_da else "Danish VAT (0% export)") if is_export_flow else ("Dansk importmoms (25%)" if is_da else "Danish import VAT (25%)"),
+                "formula": ("0% ved dokumenteret udførsel ud af EU" if is_da else "0% with official proof of exit from EU") if is_export_flow else ("Momsgrundlag × 25%" if is_da else "VAT base × 25%"),
+                "cite": {"docId": "lta:2024:209", "paragraf": ("34" if is_export_flow else "12"), "label": (("Momsloven § 34" if is_da else "Danish VAT Act § 34") if is_export_flow else ("Momsloven § 12" if is_da else "Danish VAT Act § 12"))},
+            },
+        ],
+    }
+
+    # Complete, transparent Rule Logic & Legal Reference Table (every evaluated rule visible on demand!)
+    rec_years = lv.get("recoveryWindowYears", 3)
+    liab_raw = lv.get("customsDebtLiability", "clientSoleCustomsDebtor")
+    liab_human = (
+        ("Køber hæfter alene" if liab_raw == "clientSoleCustomsDebtor" else ("Speditør hæfter alene" if liab_raw == "forwarderSoleCustomsDebtor" else "Fælles hæftelse (køber + speditør)"))
+        if is_da
+        else ("Buyer solely liable" if liab_raw == "clientSoleCustomsDebtor" else ("Broker solely liable" if liab_raw == "forwarderSoleCustomsDebtor" else "Joint & several liability (buyer + broker)"))
+    )
+    rule_logic: List[Dict[str, Any]] = [
+        {
+            "rule": ("Etablering & adgang til direkte repræsentation" if is_da else "EU establishment & direct representation"),
+            "inputUsed": (f"Køberland: {client_ctry} · Form: {meta['intendedMode']}" if is_da else f"Party country: {client_ctry} · Mode: {meta['intendedMode']}"),
+            "outcome": (("Blokeret — kræver indirekte repræsentation" if "EUTK_170_NON_EU_DIRECT_REP_BARRED" in blocker_codes else "Tilladt") if is_da else ("Blocked — indirect representation required" if "EUTK_170_NON_EU_DIRECT_REP_BARRED" in blocker_codes else "Permitted")),
+            "level": "blocked" if "EUTK_170_NON_EU_DIRECT_REP_BARRED" in blocker_codes else "ok",
+            "cite": {"docId": "celex:32013R0952", "paragraf": "170", "label": ("EU's toldregler, art. 170" if is_da else "EU Customs Code, Art. 170")},
+        },
+        {
+            "rule": ("Fuldmagt & hæftelse for toldskyld" if is_da else "Authorization & customs debt liability"),
+            "inputUsed": (f"Fuldmagt: {'Ja' if meta['hasValidPowerOfAttorney'] else 'Nej'} · Egen kredit: {'Ja' if meta['usesForwarderCustomsCreditOrGuarantee'] else 'Nej'}" if is_da else f"Written POA: {'Yes' if meta['hasValidPowerOfAttorney'] else 'No'} · Broker credit: {'Yes' if meta['usesForwarderCustomsCreditOrGuarantee'] else 'No'}"),
+            "outcome": liab_human,
+            "level": "blocked" if not meta["hasValidPowerOfAttorney"] else ("warn" if liab_raw != "clientSoleCustomsDebtor" else "ok"),
+            "cite": {"docId": "lta:2022:29", "paragraf": "39", "label": ("Toldloven § 39" if is_da else "Danish Customs Act § 39")},
+        },
+        {
+            "rule": ("CO₂-told & 50-tons bagatelgrænse" if is_da else "EU carbon border rules & 50-tonne threshold"),
+            "inputUsed": (f"Varekode: {hs or 'ikke angivet'}" if is_da else f"HS code: {hs or 'not specified'}"),
+            "outcome": (
+                ("Blokeret — kræver godkendt CBAM-klarerer" if "EU_CBAM_INDIRECT_REP_DECLARANT_REQUIRED" in blocker_codes else ("Omfattet, men fritaget under 50 tons/år" if (not is_export_flow and hs.startswith(("72", "73", "76"))) else "Ikke omfattet"))
+                if is_da
+                else ("Blocked — Authorized CBAM Declarant required" if "EU_CBAM_INDIRECT_REP_DECLARANT_REQUIRED" in blocker_codes else ("Listed, exempt under 50 tonnes/year (Art. 2a)" if (not is_export_flow and hs.startswith(("72", "73", "76"))) else "Not applicable"))
+            ),
+            "level": "blocked" if "EU_CBAM_INDIRECT_REP_DECLARANT_REQUIRED" in blocker_codes else "ok",
+            "cite": {"docId": "celex:32023R0956", "paragraf": "2a", "label": ("EU's CO₂-toldregler, art. 2a" if is_da else "EU Carbon Rules, Art. 2a")},
+        },
+        {
+            "rule": ("Skovrydningsregler (trævarer)" if is_da else "EU deforestation rules (wood / timber)"),
+            "inputUsed": (f"Varekode: {hs or 'ikke angivet'}" if is_da else f"HS code: {hs or 'not specified'}"),
+            "outcome": (
+                ("Blokeret — mangler DDS-reference" if "EU_EUDR_MISSING_DDS_REFERENCE" in blocker_codes else "Ikke omfattet")
+                if is_da
+                else ("Blocked — DDS reference required before release" if "EU_EUDR_MISSING_DDS_REFERENCE" in blocker_codes else "Not applicable")
+            ),
+            "level": "blocked" if "EU_EUDR_MISSING_DDS_REFERENCE" in blocker_codes else "ok",
+            "cite": {"docId": "celex:32023R1115", "paragraf": "6", "label": ("EU's skovrydningsregler, art. 6" if is_da else "EU Deforestation Rules, Art. 6")},
+        },
+        {
+            "rule": ("Sanktionslister (EU & USA)" if is_da else "Official sanctions lists (EU & US)"),
+            "inputUsed": (", ".join(parties) if parties else ("Ingen part indtastet" if is_da else "No party screened yet")),
+            "outcome": (
+                (f"Blokeret — {total_sanc_matches} træf" if sanctions_summary["state"] == "hit" else ("Godkendt (0 træf)" if sanctions_summary["state"] == "clear" else "Afventer firmanavn"))
+                if is_da
+                else (f"Blocked — {total_sanc_matches} matches" if sanctions_summary["state"] == "hit" else ("Cleared (0 hits)" if sanctions_summary["state"] == "clear" else "Pending supplier name"))
+            ),
+            "level": "blocked" if sanctions_summary["state"] == "hit" else ("warn" if sanctions_summary["state"] == "unchecked" else "ok"),
+            "cite": {"docId": "celex:32021R0821", "paragraf": "", "label": ("EU's sanktionsregler" if is_da else "EU Sanctions Rules")},
+        },
+        {
+            "rule": ("Efterkontrol & opbevaringspligt" if is_da else "Post-clearance audit & document retention"),
+            "inputUsed": ("Almindelig fortoldning" if rec_years == 3 else "Skærpet / grov uagtsomhed") if is_da else ("Standard filing" if rec_years == 3 else "Aggravated / gross negligence"),
+            "outcome": (f"{rec_years} år fra toldskyldens opståen" if is_da else f"{rec_years} years from customs debt date"),
+            "level": "ok",
+            "cite": {"docId": "celex:32013R0952", "paragraf": "103", "label": ("EU's toldregler, art. 103 & 51" if is_da else "EU Customs Code, Art. 103 & 51")},
+        },
+    ]
+
+    # Ready-to-send Supplier Email & Customs Broker Brief
+    doc_bullets_en = "\n".join(f"- {c['title']}: {c['prefilled']}" for c in checklist)
+    supplier_email = (
+        f"Subject: Required customs documents before shipping (Denmark / EU)\n\n"
+        f"Hi,\n\n"
+        f"Before dispatching our shipment to Denmark (EU), please send the following documents so our customs broker can clear the goods smoothly:\n\n"
+        f"{doc_bullets_en}\n\n"
+        f"Please also confirm your full legal company name, registered address, Incoterms, and separate invoice lines for each product type (e.g. metal cabinets, sink, appliances, or any wooden parts).\n\n"
+        f"Best regards,"
+    )
+    broker_brief = (
+        f"CUSTOMS CLEARANCE INSTRUCTION — {'EXPORT TO ' + (dest_ctry or 'NON-EU') if is_export_flow else 'IMPORT TO DENMARK (EU)'}\n"
+        f"Status: {status.upper()}\n"
+        f"Importer/Party: {client_ctry} ({'Private individual — no EORI' if buyer == 'private' else 'Business — CVR/EORI'})\n"
+        f"Representation: {meta['intendedMode']} (Written POA: {'Yes' if meta['hasValidPowerOfAttorney'] else 'No'})\n"
+        f"Duty payment: {'Forwarder credit' if meta['usesForwarderCustomsCreditOrGuarantee'] else 'Client direct / cash'}\n"
+        f"Primary HS code: {hs or 'Confirm on invoice'}\n"
+        f"Estimated goods value: €{default_goods_eur:,.0f} + freight €{default_freight_eur:,.0f}\n"
+        f"Sanctions screening (EU FSF + US OFAC SDN): {sanctions_summary['state'].upper()} ({', '.join(parties) if parties else 'Please screen shipper'})\n\n"
+        f"Checklist:\n{doc_bullets_en}"
+    )
+
     # Clean, copyable compliance audit record for CargoWise / ERP / shipment folder
     utc_now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     audit_lines = [
@@ -643,6 +879,11 @@ def _build_customs_response(eng: LawQueryEngine, query: str, overrides: Dict[str
         "headline": headline,
         "sections": sections,
         "refinements": refinements,
+        "checklist": checklist,
+        "calculation": calculation,
+        "ruleLogic": rule_logic,
+        "supplierEmailText": supplier_email,
+        "brokerBriefText": broker_brief,
         "sanctionsSummary": sanctions_summary,
         "auditRecordText": "\n".join(audit_lines),
         "sources": sources,

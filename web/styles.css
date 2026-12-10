@@ -640,6 +640,279 @@ kbd {
   color: var(--ink-primary);
 }
 
+/* --- Prefilled Checklist, Live Editable Calculation & Rule Logic Trace --- */
+.action-card {
+  margin-top: 26px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.action-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.action-btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mini-btn {
+  height: 27px;
+  padding: 0 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-paper);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
+}
+
+.mini-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--ink-primary);
+  border-color: var(--ink-primary);
+}
+
+.checklist-items {
+  display: flex;
+  flex-direction: column;
+}
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.check-row:first-child {
+  border-top: none;
+  padding-top: 4px;
+}
+
+.check-box {
+  margin-top: 3px;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--ink-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.check-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.check-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.check-title {
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--ink-primary);
+}
+
+.check-row.is-done .check-title {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+}
+
+.check-prefill {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+
+.check-row.is-blocker .check-prefill {
+  color: var(--red);
+  font-weight: 500;
+}
+
+.calc-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.calc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.calc-field label {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.calc-field input {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-paper);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-primary);
+  outline: none;
+}
+
+.calc-field input:focus {
+  border-color: var(--ink-primary);
+  background: var(--bg-surface);
+}
+
+.calc-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.calc-table tr {
+  border-top: 1px solid var(--border);
+}
+
+.calc-table td {
+  padding: 9px 4px;
+  vertical-align: top;
+  font-size: 13px;
+}
+
+.calc-step-name {
+  font-weight: 550;
+  color: var(--ink-primary);
+}
+
+.calc-step-formula {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.calc-amount {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--ink-primary);
+}
+
+.calc-total-row td {
+  border-top: 1.5px solid var(--ink-primary);
+  padding-top: 11px;
+  font-weight: 600;
+}
+
+.logic-details {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.logic-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--ink-secondary);
+}
+
+.logic-summary::-webkit-details-marker {
+  display: none;
+}
+
+.logic-summary:hover {
+  color: var(--ink-primary);
+}
+
+.logic-caret {
+  display: inline-block;
+  transition: transform 140ms ease;
+}
+
+.logic-details[open] .logic-caret {
+  transform: rotate(180deg);
+}
+
+.logic-list {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.logic-row {
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-paper);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.logic-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.logic-rule {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--ink-primary);
+}
+
+.logic-meta {
+  font-size: 12px;
+  color: var(--ink-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.logic-outcome {
+  font-weight: 550;
+}
+.logic-outcome.is-ok { color: var(--green); }
+.logic-outcome.is-warn { color: var(--amber); }
+.logic-outcome.is-blocked { color: var(--red); }
+
+@media (max-width: 680px) {
+  .calc-inputs {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* --- Editorial Answer Sections --- */
 .answer-sections {
   display: flex;
@@ -704,6 +977,8 @@ kbd {
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
 }
 

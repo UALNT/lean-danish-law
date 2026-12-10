@@ -4,6 +4,8 @@ const state = {
   query: "",
   overrides: {},
   lastResult: null,
+  checkedIds: {},
+  calcDraft: null,
   inspectorDocId: null,
   inspectorParagraf: "",
   inspectorData: null,
@@ -83,6 +85,10 @@ async function runQuery(query, overrides = {}, keepOverrides = false) {
 
   state.query = q;
   state.overrides = keepOverrides ? { ...state.overrides, ...overrides } : { ...overrides };
+  if (!keepOverrides) {
+    state.checkedIds = {};
+    state.calcDraft = null;
+  }
 
   $("landingView").classList.add("hidden");
   $("answerView").classList.remove("hidden");
@@ -263,6 +269,12 @@ function renderAnswer(data) {
     });
   });
 
+  // Prefilled Interactive Checklist + 1-Click Supplier Email / Broker Brief / CSV
+  renderChecklist(data, isDa);
+
+  // Live Editable Tax & Duty Calculation + Expandable Rule Logic & Legal References
+  renderCalculationAndLogic(data, isDa);
+
   // Sources strip (human labels, no raw internal codes!)
   const sources = data.sources || [];
   const srcBlock = $("sourcesBlock");
@@ -290,6 +302,271 @@ function renderAnswer(data) {
   } else {
     srcBlock.classList.add("hidden");
   }
+}
+
+/* --- Prefilled Checklist, Ready-to-Send Drafts & CSV Export --- */
+function renderChecklist(data, isDa) {
+  const items = data.checklist || [];
+  const box = $("checklistBlock");
+  if (items.length === 0) {
+    box.classList.add("hidden");
+    return;
+  }
+  box.classList.remove("hidden");
+
+  // Initialize default checked states once per item id
+  items.forEach((it) => {
+    if (state.checkedIds[it.id] === undefined) {
+      state.checkedIds[it.id] = Boolean(it.doneByDefault);
+    }
+  });
+  const doneCnt = items.filter((it) => state.checkedIds[it.id]).length;
+
+  box.innerHTML = `
+    <div class="action-card-head">
+      <span class="kicker">${isDa ? `Forudfyldt tjekliste (${doneCnt}/${items.length})` : `Prefilled checklist (${doneCnt}/${items.length})`}</span>
+      <div class="action-btn-group">
+        ${data.supplierEmailText ? `<button type="button" id="copySupplierBtn" class="mini-btn">${isDa ? "Kopiér leverandørmail" : "Copy supplier email"}</button>` : ""}
+        ${data.brokerBriefText ? `<button type="button" id="copyBrokerBtn" class="mini-btn">${isDa ? "Kopiér speditørinstruks" : "Copy broker brief"}</button>` : ""}
+        <button type="button" id="downloadCsvBtn" class="mini-btn">${isDa ? "Download CSV" : "Download CSV"}</button>
+      </div>
+    </div>
+    <div class="checklist-items">
+      ${items
+        .map((it) => {
+          const checked = Boolean(state.checkedIds[it.id]);
+          const isBlocker = it.priority === "blocker";
+          return `
+        <div class="check-row ${checked ? "is-done" : ""} ${isBlocker ? "is-blocker" : ""}">
+          <input type="checkbox" class="check-box" data-cid="${esc(it.id)}" ${checked ? "checked" : ""} />
+          <div class="check-body">
+            <div class="check-top">
+              <span class="check-title">${esc(it.title)}</span>
+              ${
+                it.cite
+                  ? `<button type="button" class="cite-pill" data-doc="${esc(it.cite.docId)}" data-par="${esc(it.cite.paragraf || "")}">${esc(it.cite.label)}</button>`
+                  : ""
+              }
+            </div>
+            <div class="check-prefill">${esc(it.prefilled)}</div>
+          </div>
+        </div>`;
+        })
+        .join("")}
+    </div>
+  `;
+
+  box.querySelectorAll(".check-box").forEach((cb) => {
+    cb.addEventListener("change", () => {
+      state.checkedIds[cb.dataset.cid] = cb.checked;
+      renderChecklist(data, isDa);
+    });
+  });
+
+  box.querySelectorAll(".cite-pill").forEach((btn) => {
+    btn.addEventListener("click", () => openDocumentInspector(btn.dataset.doc, btn.dataset.par || "", "text"));
+  });
+
+  const flashCopy = (btnId, text, defaultLbl) => {
+    const el = $(btnId);
+    if (!el) return;
+    el.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        el.textContent = isDa ? "Kopieret ✓" : "Copied ✓";
+        setTimeout(() => {
+          if ($(btnId)) $(btnId).textContent = defaultLbl;
+        }, 1800);
+      } catch {
+        el.textContent = "OK";
+      }
+    });
+  };
+  flashCopy("copySupplierBtn", data.supplierEmailText || "", isDa ? "Kopiér leverandørmail" : "Copy supplier email");
+  flashCopy("copyBrokerBtn", data.brokerBriefText || "", isDa ? "Kopiér speditørinstruks" : "Copy broker brief");
+
+  $("downloadCsvBtn")?.addEventListener("click", () => {
+    const csvEsc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = [["Status", "Item", "Prefilled Detail", "Priority", "Legal Reference"]];
+    items.forEach((it) => {
+      rows.push([
+        state.checkedIds[it.id] ? "DONE" : "OPEN",
+        it.title,
+        it.prefilled,
+        it.priority,
+        it.cite ? `${it.cite.label} (${it.cite.docId})` : "",
+      ]);
+    });
+    const logic = data.ruleLogic || [];
+    if (logic.length > 0) {
+      rows.push([]);
+      rows.push(["Rule", "Input Used", "Outcome", "Level", "Legal Reference"]);
+      logic.forEach((r) => rows.push([r.rule, r.inputUsed, r.outcome, r.level, `${r.cite.label} (${r.cite.docId})`]));
+    }
+    const csv = rows.map((r) => r.map(csvEsc).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "retsbevis-shipment-checklist.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+}
+
+/* --- Live Editable Calculation & Full Rule Logic / Legal References Trace --- */
+function renderCalculationAndLogic(data, isDa) {
+  const calc = data.calculation;
+  const logic = data.ruleLogic || [];
+  const box = $("calcBlock");
+  if (!calc && logic.length === 0) {
+    box.classList.add("hidden");
+    return;
+  }
+  box.classList.remove("hidden");
+
+  if (calc && !state.calcDraft) {
+    state.calcDraft = {
+      goodsValue: Number(calc.goodsValue || 0),
+      freightValue: Number(calc.freightValue || 0),
+      dutyRatePct: Number(calc.dutyRatePct || 0),
+    };
+  }
+  // Keep duty/VAT rate aligned if user switched between Import/Export or HS
+  const vatPct = calc ? Number(calc.vatRatePct ?? 25) : 25;
+  const gVal = state.calcDraft ? state.calcDraft.goodsValue : 0;
+  const fVal = state.calcDraft ? state.calcDraft.freightValue : 0;
+  const dPct = state.calcDraft ? state.calcDraft.dutyRatePct : 0;
+
+  const fmtEur = (n) => `€${Math.round(n).toLocaleString("en-US")}`;
+  const customsVal = Math.max(0, gVal) + Math.max(0, fVal);
+  const dutyAmt = customsVal * (Math.max(0, dPct) / 100);
+  const vatBase = customsVal + dutyAmt;
+  const vatAmt = vatBase * (vatPct / 100);
+  const totalTaxes = dutyAmt + vatAmt;
+
+  const amountByKey = {
+    customsValue: fmtEur(customsVal),
+    duty: `${fmtEur(dutyAmt)} (${dPct}%)`,
+    vatBase: fmtEur(vatBase),
+    vat: `${fmtEur(vatAmt)} (${vatPct}%)`,
+  };
+
+  const calcHtml = calc
+    ? `
+      <div class="action-card-head">
+        <span class="kicker">${isDa ? "Beregningsgrundlag & satser" : "Tax & duty calculation"}</span>
+        <span class="mono-meta">${calc.hsCode ? `HS ${esc(calc.hsCode)}` : ""}</span>
+      </div>
+      <div class="calc-inputs">
+        <div class="calc-field">
+          <label for="calcGoods">${isDa ? "Varepris (€)" : "Invoice value (€)"}</label>
+          <input id="calcGoods" type="number" min="0" step="100" value="${esc(gVal)}" />
+        </div>
+        <div class="calc-field">
+          <label for="calcFreight">${isDa ? "Fragt & forsikring (€)" : "Shipping & insurance (€)"}</label>
+          <input id="calcFreight" type="number" min="0" step="50" value="${esc(fVal)}" />
+        </div>
+        <div class="calc-field">
+          <label for="calcDuty">${isDa ? "Toldsats (%)" : "Duty rate (%)"}</label>
+          <input id="calcDuty" type="number" min="0" max="100" step="0.1" value="${esc(dPct)}" />
+        </div>
+      </div>
+      <table class="calc-table">
+        <tbody>
+          ${(calc.steps || [])
+            .map(
+              (s) => `
+            <tr>
+              <td>
+                <div class="calc-step-name">${esc(s.label)}</div>
+                <div class="calc-step-formula">${esc(s.formula)}</div>
+              </td>
+              <td style="text-align:right;padding-right:10px">
+                ${
+                  s.cite
+                    ? `<button type="button" class="cite-pill" data-doc="${esc(s.cite.docId)}" data-par="${esc(s.cite.paragraf || "")}">${esc(s.cite.label)}</button>`
+                    : ""
+                }
+              </td>
+              <td class="calc-amount">${esc(amountByKey[s.key] || "")}</td>
+            </tr>`
+            )
+            .join("")}
+          <tr class="calc-total-row">
+            <td colspan="2">${isDa ? "Skønnet samlet told & dansk moms (ekskl. speditørgebyr)" : "Estimated total duty & Danish VAT (excl. broker fee)"}</td>
+            <td class="calc-amount">${esc(fmtEur(totalTaxes))}</td>
+          </tr>
+        </tbody>
+      </table>`
+    : "";
+
+  const logicHtml =
+    logic.length > 0
+      ? `
+      <details class="logic-details">
+        <summary class="logic-summary">
+          <span>${isDa ? `Vis alle regellogikker & lovreferencer (${logic.length} regler)` : `Show all calculation logic & legal references (${logic.length} rules)`}</span>
+          <span class="mono-meta logic-caret">▾</span>
+        </summary>
+        <div class="logic-list">
+          ${logic
+            .map(
+              (r) => `
+            <div class="logic-row">
+              <div class="logic-row-top">
+                <span class="logic-rule">${esc(r.rule)}</span>
+                ${
+                  r.cite
+                    ? `<button type="button" class="cite-pill" data-doc="${esc(r.cite.docId)}" data-par="${esc(r.cite.paragraf || "")}">${esc(r.cite.label)}</button>`
+                    : ""
+                }
+              </div>
+              <div class="logic-meta">
+                <span>${esc(r.inputUsed)}</span>
+                <span class="logic-outcome is-${esc(r.level || "ok")}">${esc(r.outcome)}</span>
+              </div>
+            </div>`
+            )
+            .join("")}
+        </div>
+      </details>`
+      : "";
+
+  box.innerHTML = calcHtml + logicHtml;
+
+  const bindNum = (id, field) => {
+    const inp = $(id);
+    if (!inp) return;
+    inp.addEventListener("input", () => {
+      const n = parseFloat(inp.value);
+      if (!Number.isNaN(n) && state.calcDraft) {
+        state.calcDraft[field] = n;
+        // Update amounts smoothly without losing input focus!
+        const cVal = Math.max(0, state.calcDraft.goodsValue) + Math.max(0, state.calcDraft.freightValue);
+        const dAmt = cVal * (Math.max(0, state.calcDraft.dutyRatePct) / 100);
+        const vBase = cVal + dAmt;
+        const vAmt = vBase * (vatPct / 100);
+        const cells = box.querySelectorAll(".calc-amount");
+        if (cells.length >= 5) {
+          cells[0].textContent = fmtEur(cVal);
+          cells[1].textContent = `${fmtEur(dAmt)} (${state.calcDraft.dutyRatePct}%)`;
+          cells[2].textContent = fmtEur(vBase);
+          cells[3].textContent = `${fmtEur(vAmt)} (${vatPct}%)`;
+          cells[4].textContent = fmtEur(dAmt + vAmt);
+        }
+      }
+    });
+  };
+  bindNum("calcGoods", "goodsValue");
+  bindNum("calcFreight", "freightValue");
+  bindNum("calcDuty", "dutyRatePct");
+
+  box.querySelectorAll(".cite-pill").forEach((btn) => {
+    btn.addEventListener("click", () => openDocumentInspector(btn.dataset.doc, btn.dataset.par || "", "text"));
+  });
 }
 
 /* --- Right-Hand Reader, Context & Rule Check Drawer --- */
