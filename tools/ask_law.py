@@ -142,6 +142,14 @@ _PROVEN_RULES_INDEX: Dict[str, Dict[str, str]] = {
         "module": "DanishLaw.Rules.Straffeloven",
         "covered": "§ 15 (age 15 criminal responsibility) & §§ 93, 93a, 93b (statute of limitations, life imprisonment imprescriptible, pure Lean 4 kernel proofs)",
     },
+    "lta:2022:29": {
+        "module": "DanishLaw.Rules.Told",
+        "covered": "Toldloven §§ 30a, 39, 81 + EUTK art. 15, 18, 19, 51, 77–84, 103, 170, 182 + CBAM + EUDR + Momsloven § 46/47 (14 corners of speditør-repræsentation, 12 pure Lean 4 kernel theorems)",
+    },
+    "celex:32013R0952": {
+        "module": "DanishLaw.Rules.Told",
+        "covered": "EU-toldkodeksen (UCC) art. 15, 18, 19, 51, 77–84, 103, 170, 182 — speditør-repræsentation & solidary customs debt (12 pure Lean 4 kernel theorems)",
+    },
 }
 
 

@@ -87,6 +87,17 @@ def main (args : List String) : IO UInt32 := do
         let res := DanishLaw.Policy.evaluateThesis thesis
         IO.println (toJson res).pretty
         return 0
+  | ["--test-customs", path] =>
+    let raw ← if path == "-" then (← IO.getStdin).readToEnd else IO.FS.readFile path
+    match Json.parse raw with
+    | .error err => throw <| IO.userError s!"Customs JSON parse error in {path}: {err}"
+    | .ok j =>
+      match (fromJson? j : Except String DanishLaw.Rules.Told.CustomsRepScenario) with
+      | .error err => throw <| IO.userError s!"Customs schema error in {path}: {err}"
+      | .ok scenario =>
+        let res := DanishLaw.Rules.Told.evaluateScenario scenario
+        IO.println (toJson res).pretty
+        return 0
   | "--audit-json" :: paths =>
     if paths.isEmpty then
       IO.eprintln "Usage: danish-law --audit-json <corpus1.jsonl> [corpus2.jsonl ...]"

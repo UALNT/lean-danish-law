@@ -5,18 +5,20 @@
 import DanishLaw.Rules.Inhabilitet
 import DanishLaw.Rules.Straffeloven
 import DanishLaw.Rules.Grundloven
+import DanishLaw.Rules.Told
 
 namespace DanishLaw.Rules
 
 open DanishLaw
 
 def allRuleAnchors : List SourceAnchor :=
-  Inhabilitet.sourceAnchors ++ Straffeloven.sourceAnchors ++ Grundloven.sourceAnchors
+  Inhabilitet.sourceAnchors ++ Straffeloven.sourceAnchors ++ Grundloven.sourceAnchors ++ Told.sourceAnchors
 
 theorem all_rule_modules_have_anchors :
     !Inhabilitet.sourceAnchors.isEmpty ∧
     !Straffeloven.sourceAnchors.isEmpty ∧
-    !Grundloven.sourceAnchors.isEmpty := by
+    !Grundloven.sourceAnchors.isEmpty ∧
+    !Told.sourceAnchors.isEmpty := by
   decide
 
 end DanishLaw.Rules

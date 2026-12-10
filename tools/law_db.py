@@ -919,6 +919,54 @@ class LawQueryEngine:
         )
         return json.loads(proc.stdout)
 
+    def run_lean_customs_rep(self, scenario_json: Dict[str, Any]) -> Dict[str, Any]:
+        """Run compiled Lean 4 pure-kernel Speditør-repræsentation verifier (`--test-customs -`)."""
+        defaults: Dict[str, Any] = {
+            "description": "Speditør-repræsentation (14 hjørner)",
+            "intendedMode": "direct",
+            "declaredRepInSubmission": True,
+            "hasValidPowerOfAttorney": True,
+            "isSubAgent": False,
+            "masterPoaAllowsSubstitution": False,
+            "clientEstablishedInEU": True,
+            "forwarderEstablishedInEU": True,
+            "forwarderHasAEOC": False,
+            "operatingInOtherMemberState": False,
+            "procedure": "importFreeCirculation",
+            "phase": "declared",
+            "incorrectDataProvided": False,
+            "forwarderKnewOrShouldHaveKnown": False,
+            "nonComplianceEvent": False,
+            "coDebtorGrantedRemission": False,
+            "lateDeclaration": False,
+            "grossNegligenceOrIntent": False,
+            "nonEUCountryHasMutualAssistance": False,
+            "clientHasDanishVatRegistration": True,
+            "forwarderActsAsFiscalVatRep": False,
+            "usesForwarderCustomsCreditOrGuarantee": False,
+            "isT1TransitPrincipal": False,
+            "usesForwarderEIDRAuthorization": False,
+            "listedAsCustomsExporterForNonEUClient": False,
+            "cbamCoveredGoods": False,
+            "forwarderIsAuthorizedCBAMDeclarant": False,
+            "ecommerceLowValueUnder150Eur": False,
+            "hasValidIOSSNumber": False,
+            "usesSpecialArrangementsCourier": False,
+            "eudrCoveredGoods": False,
+            "hasValidEudrDdsReference": False,
+            "dualUseOrSanctionedWithoutLicense": False,
+            "hasWrittenNSABAndIndemnity": True,
+        }
+        payload = {**defaults, **{k: v for k, v in scenario_json.items() if k in defaults}}
+        proc = subprocess.run(
+            [str(LEAN_EXE), "--test-customs", "-"],
+            input=json.dumps(payload, ensure_ascii=False),
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        return json.loads(proc.stdout)
+
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Build or query the unified Danish + EU SQLite/Lean legal database.")

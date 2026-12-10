@@ -117,6 +117,7 @@ def build_proven_blueprint() -> Dict[str, Any]:
         ("DanishLaw.Rules.Grundloven", ROOT / "DanishLaw" / "Rules" / "Grundloven.lean", "Constitutional Law", "Danmarks Riges Grundlov (1953) §§ 3, 42, 43, 70, 73"),
         ("DanishLaw.Rules.Inhabilitet", ROOT / "DanishLaw" / "Rules" / "Inhabilitet.lean", "Administrative Law", "Forvaltningsloven §§ 2–4 & § 6 (Disqualification / Inhabilitet)"),
         ("DanishLaw.Rules.Straffeloven", ROOT / "DanishLaw" / "Rules" / "Straffeloven.lean", "Criminal Law", "Straffeloven § 15 & §§ 93–93 b (Age of Responsibility & Limitation)"),
+        ("DanishLaw.Rules.Told", ROOT / "DanishLaw" / "Rules" / "Told.lean", "Customs & Trade Law", "Speditør-repræsentation (14 corners: EUTK 18–19/77–84/170, Toldloven §§ 30a/39/81, CBAM, EUDR, IOSS)"),
         ("DanishLaw.Policy.ThesisTester", ROOT / "DanishLaw" / "Policy" / "ThesisTester.lean", "Tax & EU Policy Oracle", "Constitutional + EU State Aid + Pillar Two + VAT + Energy Tax Checker"),
         ("DanishLaw.VerifyProofs", ROOT / "DanishLaw" / "VerifyProofs.lean", "Meta-Verification", "Universal Target-Existence & Soundness Theorems for the Verifier"),
     ]
@@ -133,8 +134,10 @@ def build_proven_blueprint() -> Dict[str, Any]:
             continue
         raw = path.read_text(encoding="utf-8")
         lines = raw.splitlines()
-        has_sorry = bool(re.search(r"\bsorry\b", raw))
-        has_native_decide = bool(re.search(r"\bnative_decide\b", raw))
+        code_only = re.sub(r"/-.*?-/", "", raw, flags=re.S)
+        code_only = re.sub(r"--[^\n]*", "", code_only)
+        has_sorry = bool(re.search(r"\bsorry\b", code_only))
+        has_native_decide = bool(re.search(r"\bnative_decide\b", code_only))
 
         decls: List[Dict[str, Any]] = []
         for idx, line in enumerate(lines, 1):
@@ -626,6 +629,17 @@ def make_handler(mlx_state: MLXState):
                     finally:
                         eng.close()
                     self._send_json(verdict)
+                    return
+
+                if parsed.path == "/api/customs":
+                    eng = LawQueryEngine()
+                    try:
+                        t0 = time.time()
+                        res = eng.run_lean_customs_rep(body)
+                        res["leanElapsedMs"] = int((time.time() - t0) * 1000)
+                    finally:
+                        eng.close()
+                    self._send_json(res)
                     return
 
                 if parsed.path == "/api/ask":

@@ -965,7 +965,124 @@ async function runThesisLab() {
 
 thesisForm.addEventListener("submit", (e) => { e.preventDefault(); runThesisLab(); });
 
-/* ---------- 05: CORPUS & DEFINITION SEARCH ---------- */
+/* ---------- 05: SPEDITØR-REPRÆSENTATION LAB (14 HJØRNER · LEAN 4) ---------- */
+const customsForm = document.getElementById("customsForm");
+const CUSTOMS_PRESETS = {
+  clean: {
+    description: "EU-kunde, direkte repræsentation med gyldig fuldmagt og NSAB 2015",
+    intendedMode: "direct", procedure: "importFreeCirculation", phase: "declared",
+    declaredRepInSubmission: true, hasValidPowerOfAttorney: true, isSubAgent: false, masterPoaAllowsSubstitution: false,
+    clientEstablishedInEU: true, forwarderEstablishedInEU: true, incorrectDataProvided: false, forwarderKnewOrShouldHaveKnown: false,
+    coDebtorGrantedRemission: false, lateDeclaration: false, forwarderActsAsFiscalVatRep: false, clientHasDanishVatRegistration: true,
+    usesForwarderCustomsCreditOrGuarantee: false, isT1TransitPrincipal: false, usesForwarderEIDRAuthorization: false,
+    listedAsCustomsExporterForNonEUClient: false, cbamCoveredGoods: false, forwarderIsAuthorizedCBAMDeclarant: false,
+    grossNegligenceOrIntent: false, hasWrittenNSABAndIndemnity: true, ecommerceLowValueUnder150Eur: false,
+    hasValidIOSSNumber: false, usesSpecialArrangementsCourier: false, eudrCoveredGoods: false,
+    hasValidEudrDdsReference: false, dualUseOrSanctionedWithoutLicense: false,
+  },
+  indirect: {
+    description: "Indirekte repræsentation + egen toldkredit + kundens individuelle eftergivelse (Berel)",
+    intendedMode: "indirect", procedure: "importFreeCirculation", phase: "declared",
+    declaredRepInSubmission: true, hasValidPowerOfAttorney: true, isSubAgent: false, masterPoaAllowsSubstitution: false,
+    clientEstablishedInEU: true, forwarderEstablishedInEU: true, incorrectDataProvided: false, forwarderKnewOrShouldHaveKnown: false,
+    coDebtorGrantedRemission: true, lateDeclaration: true, forwarderActsAsFiscalVatRep: false, clientHasDanishVatRegistration: true,
+    usesForwarderCustomsCreditOrGuarantee: true, isT1TransitPrincipal: false, usesForwarderEIDRAuthorization: false,
+    listedAsCustomsExporterForNonEUClient: false, cbamCoveredGoods: false, forwarderIsAuthorizedCBAMDeclarant: false,
+    grossNegligenceOrIntent: false, hasWrittenNSABAndIndemnity: true, ecommerceLowValueUnder150Eur: false,
+    hasValidIOSSNumber: false, usesSpecialArrangementsCourier: false, eudrCoveredGoods: false,
+    hasValidEudrDdsReference: false, dualUseOrSanctionedWithoutLicense: false,
+  },
+  us_cbam: {
+    description: "US DDP stålimport via direkte repræsentation (CBAM-omfattet, manglende fiskal momsrep)",
+    intendedMode: "direct", procedure: "importFreeCirculation", phase: "declared",
+    declaredRepInSubmission: true, hasValidPowerOfAttorney: true, isSubAgent: false, masterPoaAllowsSubstitution: false,
+    clientEstablishedInEU: false, forwarderEstablishedInEU: true, incorrectDataProvided: false, forwarderKnewOrShouldHaveKnown: false,
+    coDebtorGrantedRemission: false, lateDeclaration: false, forwarderActsAsFiscalVatRep: false, clientHasDanishVatRegistration: false,
+    usesForwarderCustomsCreditOrGuarantee: false, isT1TransitPrincipal: false, usesForwarderEIDRAuthorization: false,
+    listedAsCustomsExporterForNonEUClient: false, cbamCoveredGoods: true, forwarderIsAuthorizedCBAMDeclarant: false,
+    grossNegligenceOrIntent: false, hasWrittenNSABAndIndemnity: false, ecommerceLowValueUnder150Eur: false,
+    hasValidIOSSNumber: false, usesSpecialArrangementsCourier: false, eudrCoveredGoods: false,
+    hasValidEudrDdsReference: false, dualUseOrSanctionedWithoutLicense: false,
+  },
+  subagent_eudr: {
+    description: "Underagent uden substitutionsklausul + EUDR-træ uden DDS-reference",
+    intendedMode: "direct", procedure: "importFreeCirculation", phase: "declared",
+    declaredRepInSubmission: true, hasValidPowerOfAttorney: true, isSubAgent: true, masterPoaAllowsSubstitution: false,
+    clientEstablishedInEU: true, forwarderEstablishedInEU: true, incorrectDataProvided: false, forwarderKnewOrShouldHaveKnown: false,
+    coDebtorGrantedRemission: false, lateDeclaration: false, forwarderActsAsFiscalVatRep: false, clientHasDanishVatRegistration: true,
+    usesForwarderCustomsCreditOrGuarantee: false, isT1TransitPrincipal: false, usesForwarderEIDRAuthorization: false,
+    listedAsCustomsExporterForNonEUClient: false, cbamCoveredGoods: false, forwarderIsAuthorizedCBAMDeclarant: false,
+    grossNegligenceOrIntent: false, hasWrittenNSABAndIndemnity: true, ecommerceLowValueUnder150Eur: false,
+    hasValidIOSSNumber: false, usesSpecialArrangementsCourier: false, eudrCoveredGoods: true,
+    hasValidEudrDdsReference: false, dualUseOrSanctionedWithoutLicense: false,
+  },
+};
+
+document.querySelectorAll("[data-cpreset]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const p = CUSTOMS_PRESETS[btn.dataset.cpreset];
+    if (!p || !customsForm) return;
+    for (const [k, v] of Object.entries(p)) {
+      const el = customsForm.querySelector(`[name="${k}"]`);
+      if (!el) continue;
+      if (el.type === "checkbox") el.checked = Boolean(v);
+      else el.value = v;
+    }
+    runCustomsLab();
+  });
+});
+
+async function runCustomsLab() {
+  if (!customsForm) return;
+  const payload = {};
+  customsForm.querySelectorAll("input, select").forEach((el) => {
+    if (!el.name) return;
+    payload[el.name] = el.type === "checkbox" ? el.checked : el.value;
+  });
+  const outEl = document.getElementById("customsResult");
+  const res = await apiPost("/api/customs", payload);
+  if (res.error) { outEl.innerHTML = `<div class="panel-card"><p style="color:var(--crimson)">${esc(res.error)}</p></div>`; return; }
+
+  const cls = !res.overallPermitted ? "verdict-blocked" :
+    res.customsDebtLiability !== "clientSoleCustomsDebtor" || res.solidaryVatLiability ? "verdict-warn" : "verdict-clear";
+
+  const findings = (res.findings || [])
+    .map((f) => `
+      <div class="blocker-card ${f.severity === "hardBlocker" ? "" : "warn"}">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
+          <strong>Hjørne ${f.corner} · ${renderFormattedAnswer(f.citation)}</strong>
+          <span class="stat-chip">${esc(f.severity)}</span>
+        </div>
+        <div style="margin-bottom:5px;">${esc(f.summary)}</div>
+        <div class="muted" style="font-size:12.2px;"><strong>Mitigation:</strong> ${esc(f.mitigation)}</div>
+      </div>`)
+    .join("");
+
+  outEl.innerHTML = `
+    <div class="verdict-card ${cls}">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <strong style="font-family:var(--serif);font-size:17px;">
+          ${res.overallPermitted ? "✓ Tilladt (se hæftelse nedenfor)" : "✕ Blokeret i Lean 4-kernen"}
+        </strong>
+        <span class="stat-chip"><strong>${res.leanElapsedMs || 0} ms</strong> · ${(res.findings || []).length} fund</span>
+      </div>
+      <dl class="meta-dl" style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;">
+        <div><dt>Effektiv repræsentation</dt><dd><code>${esc(res.effectiveStatus)}</code></dd></div>
+        <div><dt>Toldskyld-hæftelse</dt><dd><code>${esc(res.customsDebtLiability)}</code></dd></div>
+        <div><dt>Solidarisk momshæftelse</dt><dd><strong>${res.solidaryVatLiability ? "JA (ML § 46(8)/kurér)" : "Nej"}</strong></dd></div>
+        <div><dt>Efteropkrævning / Opbevaring</dt><dd><strong>${res.recoveryWindowYears} år</strong> / ${res.minDocumentRetentionYears} år</dd></div>
+        <div><dt>Ekspeditionsafgift (§ 81)</dt><dd><strong>${res.lateFeeDkk} kr.</strong></dd></div>
+      </dl>
+    </div>
+    ${findings || '<div class="panel-card"><strong class="txt-sage">✓ Ingen blokeringer eller solidariske hæftelsesfælder på tværs af alle 14 hjørner.</strong></div>'}
+  `;
+}
+
+if (customsForm) {
+  customsForm.addEventListener("submit", (e) => { e.preventDefault(); runCustomsLab(); });
+}
+
+/* ---------- 06: CORPUS & DEFINITION SEARCH ---------- */
 document.getElementById("searchForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const q = document.getElementById("searchInput").value.trim();
@@ -1021,3 +1138,4 @@ app.canvasCtrl = new ConstellationCanvas(document.getElementById("constellationC
 initStats();
 loadGraph("lta:2024:289");
 runThesisLab();
+runCustomsLab();

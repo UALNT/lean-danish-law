@@ -33,8 +33,11 @@
     <button class="nav-tab" data-tab="thesis">
       <span class="nav-num">04</span> Tax Policy Lab
     </button>
+    <button class="nav-tab" data-tab="customs">
+      <span class="nav-num">05</span> Speditør Lab <span class="nav-tag">14 Hjørner</span>
+    </button>
     <button class="nav-tab" data-tab="search">
-      <span class="nav-num">05</span> Corpus &amp; Definitions
+      <span class="nav-num">06</span> Corpus &amp; Definitions
     </button>
   </nav>
 
@@ -133,6 +136,7 @@
           <button class="hub-pill" data-doc="lta:2014:433">Forvaltningsloven</button>
           <button class="hub-pill" data-doc="lta:2025:1089">Pillar Two Tax</button>
           <button class="hub-pill" data-doc="celex:32013R0575">EU CRR Banking</button>
+          <button class="hub-pill" data-doc="lta:2022:29">Toldloven ↔ UCC</button>
           <button class="hub-pill" data-doc="lta:2025:1294">Straffeloven</button>
         </div>
       </div>
@@ -255,7 +259,97 @@
       </div>
     </section>
 
-    <!-- 05: CORPUS & EUR-LEX SEARCH -->
+    <!-- 05: SPEDITØR-REPRÆSENTATION LAB (14 HJØRNER · LEAN 4) -->
+    <section id="tab-customs" class="view">
+      <div class="thesis-grid">
+        <form id="customsForm" class="panel-card thesis-panel">
+          <div class="eyebrow">Compiled Lean 4 Kernel · DanishLaw.Rules.Told</div>
+          <h2>Speditør-Repræsentation Lab (14 Hjørner)</h2>
+          <p class="muted" style="margin-bottom:12px;">
+            Kører <code>.lake/build/bin/danish-law --test-customs -</code> mod EUTK art. 15/18/19/51/77–84/103/170/182,
+            Toldloven §§ 30a/39/81, Momsloven §§ 46–47, CBAM 2026, EUDR, IOSS og EU-sanktioner.
+          </p>
+
+          <div class="preset-row">
+            <button type="button" class="hub-pill" data-cpreset="clean">✓ EU Direkte (Ren)</button>
+            <button type="button" class="hub-pill" data-cpreset="indirect">⚠ Indirekte + Berel</button>
+            <button type="button" class="hub-pill" data-cpreset="us_cbam">✕ US DDP Stål (CBAM)</button>
+            <button type="button" class="hub-pill" data-cpreset="subagent_eudr">✕ Sub-agent + EUDR</button>
+          </div>
+
+          <label class="f-group">
+            <span>Scenarie</span>
+            <input type="text" name="description" value="US DDP stålimport via direkte repræsentation (CBAM-omfattet, manglende fiskal momsrep)" />
+          </label>
+
+          <div class="f-row">
+            <label class="f-group">
+              <span>Repræsentationsform</span>
+              <select name="intendedMode">
+                <option value="direct" selected>Direkte repræsentation (kode 2)</option>
+                <option value="indirect">Indirekte repræsentation (kode 3)</option>
+              </select>
+            </label>
+            <label class="f-group">
+              <span>Toldprocedure</span>
+              <select name="procedure">
+                <option value="importFreeCirculation" selected>Fri omsætning (Import)</option>
+                <option value="exportProcedure">Eksport ud af EU</option>
+                <option value="transitT1">Forsendelse (T1 Transit)</option>
+                <option value="temporaryAdmission">Midlertidig import</option>
+                <option value="inwardProcessingNoDrawback">Aktiv forædling (No-drawback)</option>
+                <option value="customsWarehouse">Toldoplag</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="f-group">
+            <span>Håndteringsfase (BEK 593/2026 § 19)</span>
+            <select name="phase">
+              <option value="declared" selected>Behørigt angivet (Declared)</option>
+              <option value="preDeclarationCarrier">Før angivelse (Transportørhæftelse)</option>
+              <option value="temporaryStorageFacility">Midlertidigt opbevaringslager (MIG)</option>
+              <option value="postRelease">Efter frigivelse (Post-clearance)</option>
+            </select>
+          </label>
+
+          <div class="check-stack" style="max-height:290px;overflow-y:auto;padding-right:4px;">
+            <label class="check-row"><input type="checkbox" name="declaredRepInSubmission" checked /> 1. Repræsentation erklæret i angivelsen (EUTK art. 19)</label>
+            <label class="check-row"><input type="checkbox" name="hasValidPowerOfAttorney" checked /> 1. Gyldig skriftlig toldfuldmagt</label>
+            <label class="check-row"><input type="checkbox" name="isSubAgent" /> 11. Underagent (sub-agent)</label>
+            <label class="check-row"><input type="checkbox" name="masterPoaAllowsSubstitution" /> 11. Hovedfuldmagt tillader substitution</label>
+            <label class="check-row"><input type="checkbox" name="clientEstablishedInEU" /> 2. Kunden er etableret i EU (EUTK art. 170)</label>
+            <label class="check-row"><input type="checkbox" name="forwarderEstablishedInEU" checked /> 2. Speditøren er etableret i EU</label>
+            <label class="check-row"><input type="checkbox" name="incorrectDataProvided" /> 3/4. Urigtige oplysninger indgivet</label>
+            <label class="check-row"><input type="checkbox" name="forwarderKnewOrShouldHaveKnown" /> 3. Speditør vidste / burde vide det (art. 77(4))</label>
+            <label class="check-row"><input type="checkbox" name="coDebtorGrantedRemission" /> 3. Meddebitor har fået individuel eftergivelse (Berel)</label>
+            <label class="check-row"><input type="checkbox" name="lateDeclaration" /> 5. For sen angivelse (Toldloven § 81 — 550 kr.)</label>
+            <label class="check-row"><input type="checkbox" name="forwarderActsAsFiscalVatRep" /> 6. Speditør fungerer som fiskal momsrepræsentant (ML § 46(8))</label>
+            <label class="check-row"><input type="checkbox" name="clientHasDanishVatRegistration" /> 6. Kunden har dansk momsregistrering</label>
+            <label class="check-row"><input type="checkbox" name="usesForwarderCustomsCreditOrGuarantee" /> 7. Bruger speditørens egen toldkredit / garanti</label>
+            <label class="check-row"><input type="checkbox" name="isT1TransitPrincipal" /> 7. Speditør er T1-forsendelsens hovedforpligtede</label>
+            <label class="check-row"><input type="checkbox" name="usesForwarderEIDRAuthorization" /> 8. Bruger speditørens egen EIDR-bevilling (art. 182)</label>
+            <label class="check-row"><input type="checkbox" name="listedAsCustomsExporterForNonEUClient" /> 8. Speditør anført som "eksportør" for ikke-EU EXW-køber</label>
+            <label class="check-row"><input type="checkbox" name="cbamCoveredGoods" checked /> 9. CBAM-varer (stål, alu, cement, gødning, el, brint)</label>
+            <label class="check-row"><input type="checkbox" name="forwarderIsAuthorizedCBAMDeclarant" /> 9. Speditør er godkendt CBAM-klarerer (EU 2023/956)</label>
+            <label class="check-row"><input type="checkbox" name="grossNegligenceOrIntent" /> 10/12. Grov uagtsomhed / forsæt (Toldloven § 73 · 10-års frist)</label>
+            <label class="check-row"><input type="checkbox" name="hasWrittenNSABAndIndemnity" /> 10. Vedtaget NSAB 2015 / skriftlig regresaftale</label>
+            <label class="check-row"><input type="checkbox" name="ecommerceLowValueUnder150Eur" /> 13. E-handel B2C ≤ €150 (H7)</label>
+            <label class="check-row"><input type="checkbox" name="hasValidIOSSNumber" /> 13. Gyldigt IOSS-nummer</label>
+            <label class="check-row"><input type="checkbox" name="usesSpecialArrangementsCourier" /> 13. Kurér-særordning (opkræver importmoms ved udlevering)</label>
+            <label class="check-row"><input type="checkbox" name="eudrCoveredGoods" /> 14. EUDR-skovrydningsvarer (EU 2023/1115)</label>
+            <label class="check-row"><input type="checkbox" name="hasValidEudrDdsReference" /> 14. Gyldigt EUDR DDS-referencenummer</label>
+            <label class="check-row"><input type="checkbox" name="dualUseOrSanctionedWithoutLicense" /> 14. Dual-Use / sanktionerede varer uden tilladelse</label>
+          </div>
+
+          <button type="submit" class="btn-accent btn-block">Verificér alle 14 hjørner i Lean 4-kernen</button>
+        </form>
+
+        <div id="customsResult" class="thesis-output"></div>
+      </div>
+    </section>
+
+    <!-- 06: CORPUS & EUR-LEX SEARCH -->
     <section id="tab-search" class="view">
       <div class="panel-card search-controls">
         <form id="searchForm" class="inline-form">
