@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import mimetypes
+import queue
 import re
 import subprocess
 import sys
@@ -45,52 +46,78 @@ DEFAULT_ADAPTER = ROOT / "adapters" / "danish-law-lora"
 
 
 class MLXState:
-    """Thread-safe lazy loader for the local Apple Silicon MLX LoRA model."""
+    """Dedicated single-thread MLX worker (avoids per-thread Metal/CPU stream errors under ThreadingHTTPServer)."""
 
     def __init__(self, model_name: str, adapter_path: Optional[Path]) -> None:
         self.model_name = model_name
-        self.adapter_path = adapter_path
-        self.lock = threading.Lock()
+        self.adapter_path = adapter_path.resolve() if adapter_path else None
         self.model = None
         self.tokenizer = None
         self.load_error: Optional[str] = None
         self.loaded = False
+        self._jobs: "queue.Queue[Tuple[str, Any, queue.Queue[Tuple[bool, Any]]]]" = queue.Queue()
+        self._worker = threading.Thread(target=self._run_loop, name="mlx-worker", daemon=True)
+        self._worker.start()
+
+    def _load_on_worker(self) -> None:
+        if self.loaded:
+            return
+        from mlx_lm import load
+
+        adp = str(self.adapter_path) if (self.adapter_path and self.adapter_path.exists()) else None
+        t0 = time.time()
+        print(f"[web] loading MLX model {self.model_name} (adapter={adp}) ...", flush=True)
+        self.model, self.tokenizer = load(self.model_name, adapter_path=adp)
+        self.loaded = True
+        self.load_error = None
+        print(f"[web] MLX model ready in {time.time() - t0:.2f}s", flush=True)
+
+    def _run_loop(self) -> None:
+        from ask_law import answer_question
+
+        while True:
+            op, payload, reply_q = self._jobs.get()
+            try:
+                self._load_on_worker()
+                if op == "preload":
+                    reply_q.put((True, True))
+                elif op == "ask":
+                    t0 = time.time()
+                    eng = LawQueryEngine()
+                    try:
+                        res = answer_question(self.model, self.tokenizer, eng, str(payload))
+                    finally:
+                        eng.close()
+                    res["elapsedMs"] = int((time.time() - t0) * 1000)
+                    res["model"] = self.model_name
+                    if self.adapter_path and self.adapter_path.exists():
+                        try:
+                            res["adapter"] = str(self.adapter_path.relative_to(ROOT.resolve()))
+                        except ValueError:
+                            res["adapter"] = str(self.adapter_path)
+                    else:
+                        res["adapter"] = None
+                    reply_q.put((True, res))
+            except Exception as exc:
+                self.load_error = str(exc)
+                reply_q.put((False, exc))
 
     def ensure_loaded(self) -> None:
         if self.loaded:
             return
-        with self.lock:
-            if self.loaded:
-                return
-            try:
-                from mlx_lm import load
-
-                adp = str(self.adapter_path) if (self.adapter_path and self.adapter_path.exists()) else None
-                t0 = time.time()
-                print(f"[web] loading MLX model {self.model_name} (adapter={adp}) ...", flush=True)
-                self.model, self.tokenizer = load(self.model_name, adapter_path=adp)
-                self.loaded = True
-                self.load_error = None
-                print(f"[web] MLX model ready in {time.time() - t0:.2f}s", flush=True)
-            except Exception as exc:
-                self.load_error = str(exc)
-                raise
+        rq: "queue.Queue[Tuple[bool, Any]]" = queue.Queue(maxsize=1)
+        self._jobs.put(("preload", None, rq))
+        ok, val = rq.get()
+        if not ok:
+            raise val
 
     def ask(self, question: str) -> Dict[str, Any]:
-        from ask_law import answer_question
-
-        self.ensure_loaded()
-        t0 = time.time()
-        with self.lock:
-            eng = LawQueryEngine()
-            try:
-                res = answer_question(self.model, self.tokenizer, eng, question)
-            finally:
-                eng.close()
-        res["elapsedMs"] = int((time.time() - t0) * 1000)
-        res["model"] = self.model_name
-        res["adapter"] = str(self.adapter_path.relative_to(ROOT)) if (self.adapter_path and self.adapter_path.exists()) else None
-        return res
+        rq: "queue.Queue[Tuple[bool, Any]]" = queue.Queue(maxsize=1)
+        self._jobs.put(("ask", question, rq))
+        ok, val = rq.get()
+        if not ok:
+            raise val
+        return val
 
 
 _PROVEN_CACHE: Optional[Dict[str, Any]] = None
